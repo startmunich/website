@@ -1,3 +1,5 @@
+'use client';
+
 import { cva, type VariantProps } from 'class-variance-authority';
 import Image from 'next/image';
 import * as React from 'react';
@@ -34,7 +36,7 @@ export function initials(name: string) {
 type ProfileCardProps = VariantProps<typeof portraitVariants> & {
   name: string;
   role?: React.ReactNode;
-  /** Missing images fall back to the person's initials. */
+  /** Missing or failed-to-load images fall back to the person's initials. */
   imageUrl?: string;
   /** Wraps the card in a link to the person's LinkedIn profile. */
   linkedinUrl?: string;
@@ -52,7 +54,7 @@ type ProfileCardProps = VariantProps<typeof portraitVariants> & {
 /**
  * A person: portrait, name, role. Used for the boards, advisors and batch pages.
  * Member portraits come from the members platform's object storage and are
- * served unoptimised (see `isRemoteImage`).
+ * served through Vercel's image optimizer (see `next.config.js` remotePatterns).
  */
 export function ProfileCard({
   name,
@@ -68,6 +70,13 @@ export function ProfileCard({
   className,
 }: ProfileCardProps) {
   const overlay = variant === 'overlay';
+
+  // Reset the error state whenever the source URL changes so a new portrait
+  // gets a chance to load even if a previous one failed.
+  const [failed, setFailed] = React.useState(false);
+  React.useEffect(() => {
+    setFailed(false);
+  }, [imageUrl]);
 
   const caption = (
     <div
@@ -97,19 +106,21 @@ export function ProfileCard({
     </div>
   );
 
+  const showPortrait = Boolean(imageUrl) && !failed;
+
   const content = (
     <>
       <div className={cn(portraitVariants({ size }), selected && 'border-primary')}>
-        {imageUrl ? (
+        {showPortrait ? (
           <Image
-            src={imageUrl}
+            src={imageUrl as string}
             alt={name}
             fill
             sizes={sizes}
             className="object-cover"
             style={{ objectPosition: imagePosition }}
             referrerPolicy="no-referrer"
-            unoptimized
+            onError={() => setFailed(true)}
             draggable={false}
           />
         ) : (
