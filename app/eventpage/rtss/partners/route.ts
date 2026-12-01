@@ -2,7 +2,7 @@
 // Keep its contact details out of this public repository and its URL out of the sitemap.
 export const dynamic = 'force-static';
 
-const guideSource = 'https://rtss-munich-partners-2026.wutzi240801.chatgpt.site/?version=6';
+const guideSource = 'https://rtss-munich-partners-2026.wutzi240801.chatgpt.site/?version=7';
 
 export async function GET() {
   const response = await fetch(guideSource, {
