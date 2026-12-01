@@ -2,7 +2,7 @@
 // Keep its contact details out of this public repository and its URL out of the sitemap.
 export const dynamic = 'force-static';
 
-const guideSource = 'https://rtss-munich-partners-2026.wutzi240801.chatgpt.site/';
+const guideSource = 'https://rtss-munich-partners-2026.wutzi240801.chatgpt.site/?version=6';
 
 export async function GET() {
   const response = await fetch(guideSource, {
@@ -26,7 +26,7 @@ export async function GET() {
       // Only the reviewed menu/dialog script can run on the first-party domain.
       'Content-Security-Policy': [
         "default-src 'none'",
-        "script-src 'sha256-H32kYRsISCBOSrSdzK586ec7Y1WY1M9X5xicR5TfsY8='",
+        "script-src 'sha256-LKtibPNVxfRu7m58aX5opeoqOCKAznIZ5fe/ZfYqC5U='",
         "style-src 'unsafe-inline'",
         'img-src data:',
         'font-src data:',
