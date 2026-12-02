@@ -1,8 +1,55 @@
+import { rtssConfig } from '../rtss-data';
+
 // Prerender the self-contained guide so partner visits are served by START Munich.
 // Keep its contact details out of this public repository and its URL out of the sitemap.
 export const dynamic = 'force-static';
 
 const guideSource = 'https://rtss-munich-partners-2026.wutzi240801.chatgpt.site/?version=7';
+
+const ticketButton = `
+<a class="partner-ticket" href="${rtssConfig.ticketUrl}">
+  <span class="partner-ticket-icon">
+    <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
+      <path d="M4 7h20v5a3 3 0 0 0 0 6v3H4v-3a3 3 0 0 0 0-6V7Z" stroke="currentColor" stroke-width="1.4"></path>
+      <path d="M12 8v12" stroke="currentColor" stroke-width="1.4"></path>
+    </svg>
+  </span>
+  Tickets
+</a>`;
+
+const ticketStyles = `<style>
+.partner-ticket {
+ display: inline-flex;
+ flex-shrink: 0;
+ align-items: center;
+ gap: 10px;
+ padding: 6px 20px 6px 6px;
+ border-radius: 9999px;
+ background: var(--muted-foreground);
+ color: var(--brand-navy);
+ font-size: 16px;
+ font-weight: 500;
+ line-height: 24px;
+ text-decoration: none;
+ box-shadow: 0 6px 18px -4px color-mix(in srgb, var(--brand-pink) 60%, transparent);
+ transition: background-color .15s;
+}
+.partner-ticket:hover { background: #fff; }
+.partner-ticket:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.partner-ticket-icon {
+ display: grid;
+ width: 40px;
+ height: 40px;
+ place-items: center;
+ border-radius: 50%;
+ background: var(--brand-pink);
+ color: #fff;
+}
+.partner-ticket-icon svg { width: 24px; height: 24px; }
+@media (max-width: 639px) {
+ .partner-ticket-icon svg { width: 20px; height: 20px; }
+}
+</style>`;
 
 export async function GET() {
   const response = await fetch(guideSource, {
@@ -13,9 +60,18 @@ export async function GET() {
     throw new Error(`Could not load the RTSS partner guide (HTTP ${response.status}).`);
   }
 
-  const html = await response.text();
+  let html = await response.text();
   if (!html.includes('id="team"') || !html.includes('id="timetable"')) {
     throw new Error('The published RTSS partner guide is missing its expected sections.');
+  }
+
+  // Add the approved header CTA to guides published before it was introduced.
+  if (!html.includes('class="partner-ticket"')) {
+    const homeLink = /<a\b[^>]*aria-label="START Munich home"[^>]*>[\s\S]*?<\/a>/;
+    if (!homeLink.test(html)) {
+      throw new Error('The published RTSS partner guide is missing its header logo link.');
+    }
+    html = html.replace(homeLink, `$&${ticketButton}`).replace('</head>', `${ticketStyles}</head>`);
   }
 
   return new Response(html, {
