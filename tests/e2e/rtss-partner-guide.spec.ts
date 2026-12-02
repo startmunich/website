@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { rtssConfig } from '../../app/eventpage/rtss/rtss-data';
+
 const guidePath = '/eventpage/rtss/partners';
 
 test('partner link opens the guide and its team contacts', async ({ page }) => {
@@ -7,6 +9,10 @@ test('partner link opens the guide and its team contacts', async ({ page }) => {
   expect(response?.status()).toBe(200);
   expect(response?.headers()['x-robots-tag']).toContain('noindex');
   await expect(page).toHaveURL(new RegExp(`${guidePath}$`));
+  const tickets = page.locator('#top').getByRole('link', { name: 'Tickets', exact: true });
+  await expect(tickets).toHaveCount(1);
+  await expect(tickets).toBeVisible();
+  await expect(tickets).toHaveAttribute('href', rtssConfig.ticketUrl);
   await page.locator('#team button').first().click();
   const profile = page.getByRole('dialog');
   await expect(profile.locator('a[href^="mailto:"]')).toBeVisible();
