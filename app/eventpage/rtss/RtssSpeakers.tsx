@@ -41,17 +41,16 @@ export default function RtssSpeakers() {
           The founders shaping what’s next. The investors backing bold ideas.
         </p>
       </div>
-      <Tabs defaultValue="Speaker" className="mx-auto w-full max-w-7xl flex-col gap-7">
+      <Tabs defaultValue="Speaker" className="w-full max-w-7xl flex-col gap-7">
         <TabsList
           aria-label="Speakers and jury groups"
-          variant="line"
-          className="h-auto w-full justify-start gap-x-5 border-b border-border p-0 pb-2 group-data-horizontal/tabs:h-auto sm:gap-x-8"
+          className="w-full justify-start gap-3 bg-transparent p-0 group-data-horizontal/tabs:h-auto sm:w-fit"
         >
           {groups.map(({ label, category }) => (
             <TabsTrigger
               key={category}
               value={category}
-              className="h-11 flex-none px-0 text-base after:bg-primary aria-selected:text-primary aria-selected:after:absolute aria-selected:after:inset-x-0 aria-selected:after:bottom-0 aria-selected:after:h-0.5 aria-selected:after:opacity-100 max-sm:min-w-11 max-sm:text-sm sm:text-lg"
+              className="h-12 cursor-pointer rounded-full border-border bg-foreground/10 px-6 text-base font-semibold transition-colors hover:border-primary data-active:border-primary data-active:bg-primary data-active:text-primary-foreground sm:min-w-36 sm:flex-none sm:text-lg dark:text-foreground dark:data-active:border-primary dark:data-active:bg-primary dark:data-active:text-primary-foreground"
             >
               {label}
             </TabsTrigger>
@@ -79,7 +78,7 @@ function PersonCard({ person }: { person: (typeof speakersAndJury)[number] }) {
       <Dialog>
         <DialogTrigger
           aria-label={`About ${person.name}`}
-          className="relative block aspect-square w-full cursor-pointer overflow-hidden rounded-2xl bg-card text-left ring-primary hover:ring-3 focus-visible:ring-3 focus-visible:outline-none"
+          className="relative block aspect-square w-full cursor-pointer overflow-hidden rounded-2xl bg-card text-left ring-primary hover:ring-1 focus-visible:ring-3 focus-visible:outline-none"
         >
           <Image
             src={rtssImage(person.image)}
