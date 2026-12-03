@@ -6,6 +6,7 @@ import { trackClick } from '@/lib/analytics';
 import { Pill, rtssImage } from './rtss-ui';
 
 const partners = {
+  'TUM CSO': { url: 'https://www.tumcso.com', image: 'tum-cso.webp' },
   'Harvard Business School': {
     url: 'https://www.hbs.edu/',
     image: 'harvard-business-school.webp',
@@ -43,18 +44,55 @@ const partners = {
     image: 'bits-pretzels-wordmark.webp',
   },
   HORYZN: { url: 'https://horyzn.org', image: 'horyzn.webp' },
-  Robotum: { url: 'https://www.robotum.info', image: 'robotum.webp' },
+  roboTUM: { url: 'https://www.robotum.info', image: 'robotum.webp' },
+  Hypersonica: { url: 'https://www.hypersonica.com/', image: 'hypersonica.webp' },
+  'Gauss Fusion': { url: 'https://gauss-fusion.com/', image: 'gauss-fusion.webp' },
+  'Manex.ai': { url: 'https://www.manex.ai/', image: 'manex-ai.webp' },
+  Baiosphere: { url: 'https://baiosphere.org/', image: 'baiosphere-wordmark.webp' },
+  'Bayerisches Staatsministerium für Wissenschaft und Kunst': {
+    url: 'https://www.stmwk.bayern.de/',
+    image: 'bayerisches-staatsministerium.webp',
+  },
+  Hochsprung: { url: 'https://hoch-sprung.de/', image: 'hochsprung.webp' },
+  'Munich Startup': { url: 'https://www.munich-startup.de/', image: 'munich-startup.webp' },
+  'Techniker Krankenkasse': { url: 'https://www.tk.de/', image: 'techniker-krankenkasse.webp' },
+  'Project A': { url: 'https://www.project-a.vc/', image: 'project-a.webp' },
+  Wilbe: { url: 'https://www.wilbe.com/', image: 'wilbe.webp' },
 };
 
 const groups = [
-  { name: 'Panel', partners: ['TYTAN Technologies', 'Bits & Pretzels'] },
+  { name: 'Headline', partners: ['TUM CSO'] },
+  {
+    name: 'Panel',
+    partners: ['Bits & Pretzels', 'Hypersonica', 'TYTAN Technologies', 'UVC Partners'],
+  },
   {
     name: 'Booth',
-    partners: ['HORYZN', 'Harvard Business School', 'SE3 Labs', 'TYTAN Technologies', 'Robotum'],
+    partners: [
+      'Gauss Fusion',
+      'Harvard Business School',
+      'HORYZN',
+      'Manex.ai',
+      'roboTUM',
+      'SE3 Labs',
+      'TYTAN Technologies',
+    ],
   },
-  { name: 'Ecosystem', partners: ['Media Lab Bayern', 'remberg', 'Lytra'] },
-  { name: 'Jury', partners: ['UVC Partners', 'Climate Founders'] },
-  { name: 'Drink', partners: ['Drink Early', 'Winzergemeinschaft Franken', 'Mio Mio'] },
+  {
+    name: 'Ecosystem',
+    partners: [
+      'Baiosphere',
+      'Bayerisches Staatsministerium für Wissenschaft und Kunst',
+      'Hochsprung',
+      'Lytra',
+      'Media Lab Bayern',
+      'Munich Startup',
+      'remberg',
+      'Techniker Krankenkasse',
+    ],
+  },
+  { name: 'Jury', partners: ['Climate Founders', 'Project A', 'UVC Partners', 'Wilbe'] },
+  { name: 'Drink', partners: ['Drink Early', 'Mio Mio', 'Winzergemeinschaft Franken'] },
 ] as const;
 
 export default function RtssPartners() {
@@ -73,11 +111,11 @@ export default function RtssPartners() {
       >
         Partners
       </h2>
-      <Tabs defaultValue="Panel" className="flex-col gap-7">
+      <Tabs defaultValue="Headline" className="flex-col gap-7">
         <TabsList
           aria-label="Partner groups"
           variant="line"
-          className="h-auto w-full flex-wrap justify-start gap-x-5 gap-y-1 border-b border-border p-0 pb-2 group-data-horizontal/tabs:h-auto max-sm:justify-between max-sm:gap-x-1 sm:gap-x-8"
+          className="h-auto w-full flex-wrap justify-start gap-x-5 gap-y-1 border-b border-border p-0 pb-2 group-data-horizontal/tabs:h-auto max-[375px]:grid max-[375px]:grid-cols-3 max-sm:justify-between max-sm:gap-x-1 sm:gap-x-8"
         >
           {groups.map((group) => (
             <TabsTrigger
@@ -103,7 +141,7 @@ export default function RtssPartners() {
                     rel="noopener noreferrer"
                     aria-label={`Visit ${name} (opens in a new tab)`}
                     {...trackClick('partner_link_clicked', { page: 'rtss', partner: name })}
-                    className="relative grid aspect-square min-w-0 place-items-center rounded-2xl border border-transparent bg-foreground/10 p-3 transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-primary sm:p-5"
+                    className="relative grid aspect-square min-w-0 place-items-center rounded-2xl border border-transparent bg-foreground/10 p-3 transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-primary max-sm:grid-rows-[minmax(0,1fr)_auto] max-sm:gap-1 sm:p-5"
                   >
                     <Image
                       src={rtssImage(`partner-marks/${partner.image}`)}
@@ -111,9 +149,9 @@ export default function RtssPartners() {
                       width={600}
                       height={240}
                       sizes="(max-width: 1023px) 36vw, 24vw"
-                      className="absolute top-1/2 left-1/2 h-auto w-[88%] -translate-x-1/2 -translate-y-1/2"
+                      className="h-auto w-full max-sm:max-h-full max-sm:object-contain sm:absolute sm:top-1/2 sm:left-1/2 sm:w-[88%] sm:-translate-x-1/2 sm:-translate-y-1/2"
                     />
-                    <span className="absolute inset-x-3 bottom-3 text-sm leading-tight font-medium tracking-tight sm:inset-x-5 sm:bottom-5 sm:text-base">
+                    <span className="w-full text-sm leading-tight font-medium tracking-tight sm:absolute sm:inset-x-5 sm:bottom-5 sm:w-auto sm:text-base">
                       {name}
                     </span>
                   </a>

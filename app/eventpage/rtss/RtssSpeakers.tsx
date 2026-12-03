@@ -11,10 +11,16 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { trackClick } from '@/lib/analytics';
 
 import { speakersAndJury } from './rtss-data';
 import { Pill, rtssImage } from './rtss-ui';
+
+const groups = [
+  { label: 'Speakers', category: 'Speaker' },
+  { label: 'Jury', category: 'Jury' },
+] as const;
 
 export default function RtssSpeakers() {
   return (
@@ -35,75 +41,97 @@ export default function RtssSpeakers() {
           The founders shaping what’s next. The investors backing bold ideas.
         </p>
       </div>
-      <div className="mx-auto grid max-w-7xl grid-cols-2 items-start gap-x-3 gap-y-8 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-3 lg:gap-x-16 lg:gap-y-24">
-        {speakersAndJury.map((person) => (
-          <article key={person.name} className="group">
-            <Dialog>
-              <DialogTrigger
-                aria-label={`About ${person.name}`}
-                className="relative block aspect-square w-full cursor-pointer overflow-hidden rounded-2xl bg-card text-left focus-visible:ring-3 focus-visible:ring-primary focus-visible:outline-none"
-              >
-                <Image
-                  src={rtssImage(person.image)}
-                  alt={person.name}
-                  fill
-                  sizes="(max-width: 1023px) 45vw, 30vw"
-                  className="object-cover grayscale transition duration-500 group-hover:scale-105 motion-reduce:transition-none"
-                />
-                <span className="absolute top-4 left-4 rounded-full bg-background px-3 py-1.5 text-sm text-foreground">
-                  {person.category}
-                </span>
-              </DialogTrigger>
-              <DialogPortal>
-                <DialogOverlay className="bg-brand-navy/80 supports-backdrop-filter:backdrop-blur-none" />
-                <DialogPrimitive.Popup className="theme-rtss fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-primary/30 bg-background p-7 text-foreground shadow-card outline-none">
-                  <div className="flex items-center gap-4 pr-8">
-                    <Image
-                      src={rtssImage(person.image)}
-                      alt=""
-                      width={52}
-                      height={52}
-                      sizes="52px"
-                      className="size-13 rounded-full object-cover grayscale"
-                    />
-                    <div>
-                      <DialogTitle className="text-2xl tracking-tight">{person.name}</DialogTitle>
-                      <p className="mt-1 text-xs text-muted-foreground">{person.role}</p>
-                    </div>
-                  </div>
-                  <DialogDescription className="mt-6 text-base leading-relaxed text-foreground">
-                    {person.bio}
-                  </DialogDescription>
-                  <ButtonLink
-                    href={person.linkedin}
-                    {...trackClick('speaker_link_clicked', { page: 'rtss', speaker: person.name })}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    variant="link"
-                    className="mt-6"
-                  >
-                    LinkedIn ↗<span className="sr-only"> (opens in a new tab)</span>
-                  </ButtonLink>
-                  <DialogClose
-                    render={
-                      <Button size="icon-sm" shape="pill" className="absolute top-5 right-5" />
-                    }
-                    aria-label="Close biography"
-                  >
-                    ×
-                  </DialogClose>
-                </DialogPrimitive.Popup>
-              </DialogPortal>
-            </Dialog>
-            <h3 className="mt-3 text-xl font-medium tracking-[-0.04em] sm:mt-5 sm:text-3xl">
-              {person.name}
-            </h3>
-            <p className="mt-2 text-sm leading-snug text-muted-foreground sm:text-base">
-              {person.role}
-            </p>
-          </article>
+      <Tabs defaultValue="Speaker" className="mx-auto w-full max-w-7xl flex-col gap-7">
+        <TabsList
+          aria-label="Speakers and jury groups"
+          variant="line"
+          className="h-auto w-full justify-start gap-x-5 border-b border-border p-0 pb-2 group-data-horizontal/tabs:h-auto sm:gap-x-8"
+        >
+          {groups.map(({ label, category }) => (
+            <TabsTrigger
+              key={category}
+              value={category}
+              className="h-11 flex-none px-0 text-base after:bg-primary aria-selected:text-primary aria-selected:after:absolute aria-selected:after:inset-x-0 aria-selected:after:bottom-0 aria-selected:after:h-0.5 aria-selected:after:opacity-100 max-sm:min-w-11 max-sm:text-sm sm:text-lg"
+            >
+              {label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {groups.map(({ category }) => (
+          <TabsContent key={category} value={category}>
+            <div className="grid grid-cols-2 items-start gap-x-3 gap-y-8 motion-safe:animate-fade-in-up sm:gap-x-6 sm:gap-y-12 lg:grid-cols-3 lg:gap-x-16 lg:gap-y-24">
+              {speakersAndJury
+                .filter((person) => person.category === category)
+                .map((person) => (
+                  <PersonCard key={person.name} person={person} />
+                ))}
+            </div>
+          </TabsContent>
         ))}
-      </div>
+      </Tabs>
     </section>
+  );
+}
+
+function PersonCard({ person }: { person: (typeof speakersAndJury)[number] }) {
+  return (
+    <article className="group">
+      <Dialog>
+        <DialogTrigger
+          aria-label={`About ${person.name}`}
+          className="relative block aspect-square w-full cursor-pointer overflow-hidden rounded-2xl bg-card text-left ring-primary hover:ring-3 focus-visible:ring-3 focus-visible:outline-none"
+        >
+          <Image
+            src={rtssImage(person.image)}
+            alt={person.name}
+            fill
+            sizes="(max-width: 1023px) 45vw, 30vw"
+            className="object-cover grayscale transition duration-500 group-hover:scale-105 motion-reduce:transition-none"
+          />
+        </DialogTrigger>
+        <DialogPortal>
+          <DialogOverlay className="bg-brand-navy/80 supports-backdrop-filter:backdrop-blur-none" />
+          <DialogPrimitive.Popup className="theme-rtss fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-primary/30 bg-background p-7 text-foreground shadow-card outline-none">
+            <div className="flex items-center gap-4 pr-8">
+              <Image
+                src={rtssImage(person.image)}
+                alt=""
+                width={52}
+                height={52}
+                sizes="52px"
+                className="size-13 rounded-full object-cover grayscale"
+              />
+              <div>
+                <DialogTitle className="text-2xl tracking-tight">{person.name}</DialogTitle>
+                <p className="mt-1 text-xs text-muted-foreground">{person.role}</p>
+              </div>
+            </div>
+            <DialogDescription className="mt-6 text-base leading-relaxed text-foreground">
+              {person.bio}
+            </DialogDescription>
+            <ButtonLink
+              href={person.linkedin}
+              {...trackClick('speaker_link_clicked', { page: 'rtss', speaker: person.name })}
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="link"
+              className="mt-6"
+            >
+              LinkedIn ↗<span className="sr-only"> (opens in a new tab)</span>
+            </ButtonLink>
+            <DialogClose
+              render={<Button size="icon-sm" shape="pill" className="absolute top-5 right-5" />}
+              aria-label="Close biography"
+            >
+              ×
+            </DialogClose>
+          </DialogPrimitive.Popup>
+        </DialogPortal>
+      </Dialog>
+      <h3 className="mt-3 text-xl font-medium tracking-[-0.04em] sm:mt-5 sm:text-3xl">
+        {person.name}
+      </h3>
+      <p className="mt-2 text-sm leading-snug text-muted-foreground sm:text-base">{person.role}</p>
+    </article>
   );
 }
