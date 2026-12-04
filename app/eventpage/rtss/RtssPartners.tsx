@@ -150,7 +150,7 @@ export default function RtssPartners() {
                       alt=""
                       width={600}
                       height={240}
-                      sizes="(max-width: 1023px) 36vw, 24vw"
+                      unoptimized
                       className="h-auto w-full max-sm:max-h-full max-sm:object-contain sm:absolute sm:top-1/2 sm:left-1/2 sm:w-[88%] sm:-translate-x-1/2 sm:-translate-y-1/2"
                     />
                     <span className="w-full text-sm leading-tight font-medium tracking-tight sm:absolute sm:inset-x-5 sm:bottom-5 sm:w-auto sm:text-base">
