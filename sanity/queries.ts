@@ -163,9 +163,41 @@ const postImageFragment = /* groq */ `{
 }`;
 
 /**
+ * Conditional projections for every block that can sit inside a post body or
+ * a two-column layout. Spread inside `[] { ..., ${postBlockFragment} }`.
+ * Unknown block types keep their raw fields and are skipped at render.
+ */
+const postBlockFragment = /* groq */ `
+  _type == "postImage" => ${postImageFragment},
+  _type == "videoEmbed" => {
+    _key, _type, title, url, caption, orientation,
+    "fileUrl": file.asset->url,
+    "posterUrl": poster.asset->url
+  },
+  _type == "imageGallery" => {
+    _key, _type, heading, layout,
+    images[] ${postImageFragment}
+  },
+  _type == "cardGrid" => {
+    _key, _type, eyebrow, heading, intro, size,
+    cards[] { _key, title, text, credit, link, "image": image ${postImageFragment} }
+  },
+  _type == "partnerGrid" => {
+    _key, _type, heading, intro,
+    partners[] {
+      _key,
+      _type == "reference" => @->{
+        name,
+        "logoUrl": coalesce(logoNoBackground.asset->url, logo.asset->url)
+      },
+      _type == "customPartner" => { name, url, role, "logoUrl": logo.asset->url }
+    }
+  }
+`;
+
+/**
  * A single news / blog post, with every body block resolved: image and file
  * assets dereferenced to CDN URLs, partner references to name + logo.
- * Blocks the website does not know are passed through and skipped at render.
  */
 export const POST_BY_SLUG_QUERY = defineQuery(/* groq */ `
   *[_type == "post" && slug.current == $slug][0] {
@@ -183,35 +215,11 @@ export const POST_BY_SLUG_QUERY = defineQuery(/* groq */ `
     "author": author->{ name, linkedin, "imageUrl": image ${imageUrlFragment} },
     body[] {
       ...,
-      _type == "postImage" => ${postImageFragment},
-      _type == "videoEmbed" => {
-        _key, _type, title, url, caption,
-        "fileUrl": file.asset->url,
-        "posterUrl": poster.asset->url
-      },
-      _type == "imageGallery" => {
-        _key, _type, heading, layout,
-        images[] ${postImageFragment}
-      },
+      ${postBlockFragment},
       _type == "twoColumn" => {
-        _key, _type, verticalAlign,
-        left[] { ..., _type == "postImage" => ${postImageFragment} },
-        right[] { ..., _type == "postImage" => ${postImageFragment} }
-      },
-      _type == "cardGrid" => {
-        _key, _type, eyebrow, heading, intro,
-        cards[] { _key, title, text, "image": image ${postImageFragment} }
-      },
-      _type == "partnerGrid" => {
-        _key, _type, heading, intro,
-        partners[] {
-          _key,
-          _type == "reference" => @->{
-            name,
-            "logoUrl": coalesce(logoNoBackground.asset->url, logo.asset->url)
-          },
-          _type == "customPartner" => { name, url, role, "logoUrl": logo.asset->url }
-        }
+        _key, _type, ratio, verticalAlign,
+        left[] { ..., ${postBlockFragment} },
+        right[] { ..., ${postBlockFragment} }
       }
     }
   }

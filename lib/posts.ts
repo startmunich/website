@@ -45,6 +45,7 @@ export interface VideoBlock extends Keyed {
   /** An iframe-safe player URL (YouTube nocookie, Vimeo, Drive preview). */
   embedUrl?: string;
   caption?: string;
+  orientation: 'landscape' | 'portrait' | 'square';
 }
 
 export interface GalleryBlock extends Keyed {
@@ -54,11 +55,14 @@ export interface GalleryBlock extends Keyed {
   images: (PostImage & Keyed)[];
 }
 
-/** Rich text inside a column: text blocks and images only. */
-export type ColumnContent = (PortableTextBlock | PostImageBlock)[];
+/** What a column of a two-column layout may hold: everything but another layout. */
+export type ColumnBlock =
+  PortableTextBlock | PostImageBlock | VideoBlock | PartnerGridBlock | CardGridBlock | StatsBlock;
+export type ColumnContent = ColumnBlock[];
 
 export interface TwoColumnBlock extends Keyed {
   _type: 'twoColumn';
+  ratio: 'equal' | 'narrowLeft' | 'narrowRight';
   verticalAlign: 'start' | 'center';
   left: ColumnContent;
   right: ColumnContent;
@@ -74,14 +78,23 @@ export interface CardGridBlock extends Keyed {
   eyebrow?: string;
   heading: string;
   intro?: string;
-  cards: { key: string; title: string; text?: string; image?: PostImage }[];
+  size: 'regular' | 'compact';
+  cards: {
+    key: string;
+    title: string;
+    text?: string;
+    credit?: string;
+    link?: string;
+    image?: PostImage;
+  }[];
 }
 
 export interface PartnerGridBlock extends Keyed {
   _type: 'partnerGrid';
   heading: string;
   intro?: string;
-  partners: { key: string; name: string; logoUrl: string; url?: string; role?: string }[];
+  /** Without a logo the partner renders as a name tile. */
+  partners: { key: string; name: string; logoUrl?: string; url?: string; role?: string }[];
 }
 
 export interface LinkedInBlock extends Keyed {
@@ -146,11 +159,13 @@ interface BlockProjection extends ImageProjection {
   url?: string | null;
   fileUrl?: string | null;
   posterUrl?: string | null;
+  orientation?: string | null;
   // imageGallery
   heading?: string | null;
   layout?: string | null;
   images?: ImageProjection[] | null;
   // twoColumn
+  ratio?: string | null;
   verticalAlign?: string | null;
   left?: BlockProjection[] | null;
   right?: BlockProjection[] | null;
@@ -159,11 +174,14 @@ interface BlockProjection extends ImageProjection {
   // cardGrid
   eyebrow?: string | null;
   intro?: string | null;
+  size?: string | null;
   cards?:
     | {
         _key?: string;
         title?: string | null;
         text?: string | null;
+        credit?: string | null;
+        link?: string | null;
         image?: ImageProjection | null;
       }[]
     | null;
@@ -269,14 +287,19 @@ export function toLinkedInEmbedUrl(raw: string): string | undefined {
   return undefined;
 }
 
+const COLUMN_TYPES = new Set([
+  'block',
+  'postImage',
+  'videoEmbed',
+  'partnerGrid',
+  'cardGrid',
+  'statsRow',
+]);
+
 function transformColumn(entries: BlockProjection[] | null | undefined): ColumnContent {
-  return (entries || []).flatMap((entry): ColumnContent => {
-    if (entry._type === 'postImage') {
-      const image = transformImage(entry, 1200);
-      return image ? [{ _type: 'postImage', _key: entry._key || image.url, ...image }] : [];
-    }
-    return entry._type === 'block' ? [entry as unknown as PortableTextBlock] : [];
-  });
+  return (entries || []).flatMap((entry) =>
+    COLUMN_TYPES.has(entry._type || '') ? (transformBlock(entry) as ColumnContent) : [],
+  );
 }
 
 function transformBlock(block: BlockProjection): PostBodyBlock[] {
@@ -303,6 +326,10 @@ function transformBlock(block: BlockProjection): PostBodyBlock[] {
           posterUrl: block.posterUrl ? sized(block.posterUrl, 1600) : undefined,
           embedUrl,
           caption: block.caption || undefined,
+          orientation:
+            block.orientation === 'portrait' || block.orientation === 'square'
+              ? block.orientation
+              : 'landscape',
         },
       ];
     }
@@ -329,6 +356,8 @@ function transformBlock(block: BlockProjection): PostBodyBlock[] {
         {
           _type: 'twoColumn',
           _key,
+          ratio:
+            block.ratio === 'narrowLeft' || block.ratio === 'narrowRight' ? block.ratio : 'equal',
           verticalAlign: block.verticalAlign === 'start' ? 'start' : 'center',
           left: transformColumn(block.left),
           right: transformColumn(block.right),
@@ -350,6 +379,8 @@ function transformBlock(block: BlockProjection): PostBodyBlock[] {
                 key: c._key || String(i),
                 title: c.title,
                 text: c.text || undefined,
+                credit: c.credit || undefined,
+                link: c.link || undefined,
                 image: transformImage(c.image, 900),
               },
             ]
@@ -363,6 +394,7 @@ function transformBlock(block: BlockProjection): PostBodyBlock[] {
           eyebrow: block.eyebrow || undefined,
           heading: block.heading,
           intro: block.intro || undefined,
+          size: block.size === 'compact' ? 'compact' : 'regular',
           cards,
         },
       ];
@@ -370,12 +402,12 @@ function transformBlock(block: BlockProjection): PostBodyBlock[] {
 
     case 'partnerGrid': {
       const partners = (block.partners || []).flatMap((p, i) =>
-        p.name && p.logoUrl
+        p.name
           ? [
               {
                 key: p._key || String(i),
                 name: p.name,
-                logoUrl: sized(p.logoUrl, 400),
+                logoUrl: p.logoUrl ? sized(p.logoUrl, 400) : undefined,
                 url: p.url || undefined,
                 role: p.role || undefined,
               },

@@ -73,10 +73,28 @@ function Figure({
   );
 }
 
-function Video({ value }: { value: VideoBlock }) {
+const VIDEO_ASPECT: Record<VideoBlock['orientation'], string> = {
+  landscape: 'aspect-video',
+  portrait: 'aspect-9/16',
+  square: 'aspect-square',
+};
+
+function Video({ value, inColumn = false }: { value: VideoBlock; inColumn?: boolean }) {
   return (
-    <figure className="flex flex-col gap-3">
-      <div className="relative aspect-video overflow-hidden rounded-2xl border border-border bg-black">
+    <figure
+      className={cn(
+        'flex flex-col gap-3',
+        // A portrait video on its own would fill the whole screen height; keep it phone-sized.
+        value.orientation === 'portrait' && 'mx-auto w-full max-w-sm',
+        value.orientation === 'portrait' && inColumn && 'md:max-w-none',
+      )}
+    >
+      <div
+        className={cn(
+          'relative overflow-hidden rounded-2xl border border-border bg-black',
+          VIDEO_ASPECT[value.orientation],
+        )}
+      >
         {value.fileUrl ? (
           <video
             controls
@@ -84,7 +102,7 @@ function Video({ value }: { value: VideoBlock }) {
             preload="metadata"
             poster={value.posterUrl}
             aria-label={value.title}
-            className="absolute inset-0 size-full"
+            className="absolute inset-0 size-full object-cover"
           >
             <source src={value.fileUrl} />
           </video>
@@ -170,6 +188,10 @@ const columnComponents: PortableTextComponents = {
   },
   types: {
     postImage: ({ value }) => <Figure image={value} sizes="(max-width: 768px) 100vw, 500px" />,
+    videoEmbed: ({ value }) => <Video value={value} inColumn />,
+    partnerGrid: ({ value }) => <PartnerGrid value={value} inColumn />,
+    cardGrid: ({ value }) => <CardGrid value={value} inColumn />,
+    statsRow: ({ value }) => <Stats value={value} />,
   },
 };
 
@@ -195,11 +217,18 @@ function Column({ content }: { content: ColumnContent }) {
   );
 }
 
+const COLUMN_RATIO: Record<TwoColumnBlock['ratio'], string> = {
+  equal: 'md:grid-cols-2',
+  narrowLeft: 'md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]',
+  narrowRight: 'md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]',
+};
+
 function TwoColumn({ value }: { value: TwoColumnBlock }) {
   return (
     <div
       className={cn(
-        'grid gap-8 md:grid-cols-2 md:gap-12',
+        'grid gap-8 md:gap-12',
+        COLUMN_RATIO[value.ratio],
         value.verticalAlign === 'center' ? 'md:items-center' : 'md:items-start',
       )}
     >
@@ -234,14 +263,16 @@ function SectionIntro({
   eyebrow,
   heading,
   intro,
+  inColumn = false,
 }: {
   eyebrow?: string;
   heading: string;
   intro?: string;
+  inColumn?: boolean;
 }) {
   return (
     // Lines up with the reading column, while the cards below use the full width.
-    <div className={cn(READING, 'flex flex-col gap-3')}>
+    <div className={cn(!inColumn && READING, 'flex flex-col gap-3')}>
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
       <Heading size="h3">{heading}</Heading>
       {intro && <Text>{intro}</Text>}
@@ -249,88 +280,130 @@ function SectionIntro({
   );
 }
 
-function CardGrid({ value }: { value: CardGridBlock }) {
+function CardGrid({ value, inColumn = false }: { value: CardGridBlock; inColumn?: boolean }) {
+  const compact = value.size === 'compact';
   return (
-    <div className="flex flex-col gap-8">
-      <SectionIntro eyebrow={value.eyebrow} heading={value.heading} intro={value.intro} />
-      <div
+    <div className={cn('flex flex-col', compact ? 'gap-6' : 'gap-8')}>
+      <SectionIntro
+        eyebrow={value.eyebrow}
+        heading={value.heading}
+        intro={value.intro}
+        inColumn={inColumn}
+      />
+      <ul
         className={cn(
-          'grid gap-6 sm:grid-cols-2',
-          value.cards.length % 3 === 0 && 'lg:grid-cols-3',
+          'grid sm:grid-cols-2',
+          compact ? 'grid-cols-2 gap-3' : 'gap-6',
+          !inColumn && compact && 'lg:grid-cols-4',
+          !inColumn && !compact && value.cards.length % 3 === 0 && 'lg:grid-cols-3',
         )}
       >
         {value.cards.map((card) => (
-          <Card key={card.key} className="pt-0">
-            {card.image ? (
-              <div data-slot="card-media" className="relative aspect-4/3">
-                <Image
-                  src={card.image.url}
-                  alt={card.image.alt}
-                  fill
-                  unoptimized
-                  sizes="(max-width: 640px) 100vw, 340px"
-                  className="object-cover"
-                />
+          <li key={card.key} className="flex">
+            <Card size={compact ? 'sm' : 'default'} className="w-full pt-0">
+              {card.image ? (
+                <div
+                  data-slot="card-media"
+                  className={cn('relative', compact ? 'aspect-square' : 'aspect-4/3')}
+                >
+                  <Image
+                    src={card.image.url}
+                    alt={card.image.alt}
+                    fill
+                    unoptimized
+                    sizes={
+                      compact ? '(max-width: 640px) 50vw, 240px' : '(max-width: 640px) 100vw, 340px'
+                    }
+                    className="object-cover"
+                  />
+                </div>
+              ) : (
+                <div className="h-1 bg-primary" />
+              )}
+              <div className="flex flex-col gap-1.5 px-(--card-spacing)">
+                <Heading as="h3" size="h4" className={cn(compact && 'text-base')}>
+                  {card.title}
+                </Heading>
+                {card.text && <Text variant="small">{card.text}</Text>}
+                {card.credit && (
+                  <Text variant="small" className="font-semibold text-primary">
+                    {card.link ? <TextLink href={card.link}>{card.credit}</TextLink> : card.credit}
+                  </Text>
+                )}
               </div>
-            ) : (
-              <div className="h-1 bg-primary" />
-            )}
-            <div className="flex flex-col gap-2 px-(--card-spacing)">
-              <Heading as="h3" size="h4">
-                {card.title}
-              </Heading>
-              {card.text && <Text variant="small">{card.text}</Text>}
-            </div>
-          </Card>
+            </Card>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 }
 
-function PartnerGrid({ value }: { value: PartnerGridBlock }) {
+/** Partners grouped by their role, in the order the editor listed them. */
+function groupByRole(partners: PartnerGridBlock['partners']) {
+  const groups = new Map<string, PartnerGridBlock['partners']>();
+  for (const partner of partners) {
+    const role = partner.role ?? '';
+    groups.set(role, [...(groups.get(role) ?? []), partner]);
+  }
+  return [...groups.entries()];
+}
+
+function PartnerGrid({ value, inColumn = false }: { value: PartnerGridBlock; inColumn?: boolean }) {
   return (
     <div className="flex flex-col gap-8">
-      <SectionIntro heading={value.heading} intro={value.intro} />
-      <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-        {value.partners.map((partner) => {
-          const tile = (
-            <Card
-              size="sm"
-              interactive={Boolean(partner.url)}
-              className="h-full items-center justify-center gap-3 text-center"
-            >
-              <div className="relative h-14 w-full">
-                <Image
-                  src={partner.logoUrl}
-                  alt={partner.name}
-                  fill
-                  unoptimized
-                  sizes="200px"
-                  className="object-contain"
-                />
-              </div>
-              {partner.role && <Text variant="label">{partner.role}</Text>}
-            </Card>
-          );
-          return (
-            <li key={partner.key}>
-              {partner.url ? (
-                <a
-                  href={partner.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block h-full"
+      <SectionIntro heading={value.heading} intro={value.intro} inColumn={inColumn} />
+      {groupByRole(value.partners).map(([role, partners]) => (
+        <div key={role || 'partners'} className="flex flex-col gap-3">
+          {role && <Text variant="label">{role}</Text>}
+          <ul
+            className={cn('grid grid-cols-2 gap-3 sm:grid-cols-3', !inColumn && 'lg:grid-cols-4')}
+          >
+            {partners.map((partner) => {
+              const tile = (
+                <Card
+                  size="sm"
+                  interactive={Boolean(partner.url)}
+                  className="h-full items-center justify-center"
                 >
-                  {tile}
-                </a>
-              ) : (
-                tile
-              )}
-            </li>
-          );
-        })}
-      </ul>
+                  {partner.logoUrl ? (
+                    <div className="relative h-12 w-full">
+                      <Image
+                        src={partner.logoUrl}
+                        alt={partner.name}
+                        fill
+                        unoptimized
+                        sizes="200px"
+                        className="object-contain"
+                      />
+                    </div>
+                  ) : (
+                    <span className="flex h-12 items-center text-center text-base leading-tight font-black text-foreground">
+                      {partner.name}
+                    </span>
+                  )}
+                </Card>
+              );
+              return (
+                <li key={partner.key}>
+                  {partner.url ? (
+                    <a
+                      href={partner.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block h-full"
+                    >
+                      {tile}
+                    </a>
+                  ) : (
+                    tile
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
     </div>
   );
 }
