@@ -36,3 +36,26 @@ test('rtss loads the bundled logos in every partner tab', async ({ page }) => {
     }
   }
 });
+
+test('rtss loads Theresa Treffers’s portrait directly in both lineup tabs', async ({ page }) => {
+  await page.goto('/eventpage/rtss#speakers');
+  const lineup = page.getByRole('region', { name: 'Speakers & Jury' });
+  const name = 'Prof. Dr. Theresa Treffers';
+  const source = '/eventpage/rtss/theresa-treffers-portrait.webp';
+
+  for (const group of ['Speakers', 'Jury']) {
+    await lineup.getByRole('tab', { name: group, exact: true }).click();
+    const panel = lineup.getByRole('tabpanel', { name: group, exact: true });
+    const portrait = panel.getByRole('img', { name, exact: true });
+    await expect(portrait).toHaveAttribute('src', source);
+    await portrait.scrollIntoViewIfNeeded();
+    await expect(portrait).not.toHaveJSProperty('naturalWidth', 0);
+
+    await panel.getByRole('button', { name: `About ${name}`, exact: true }).click();
+    const dialog = page.getByRole('dialog', { name, exact: true });
+    const thumbnail = dialog.locator('img');
+    await expect(thumbnail).toHaveAttribute('src', source);
+    await expect(thumbnail).not.toHaveJSProperty('naturalWidth', 0);
+    await dialog.getByRole('button', { name: 'Close biography' }).click();
+  }
+});
