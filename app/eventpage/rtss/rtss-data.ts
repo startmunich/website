@@ -204,7 +204,7 @@ export const speakersAndJury = [
     role: 'CEO, Wilbe Group',
     image: 'ale-maiano.webp',
     linkedin: 'https://www.linkedin.com/in/apmaiano/',
-    bio: 'Ale is CEO of Wilbe Group, which he co-founded in 2020 to help scientists and engineers turn their research into companies. Wilbe provides early funding, founder support and lab space.',
+    bio: 'Ale Maiano is CEO and co-founder of Wilbe Capital, investing at inception in scientists and engineers going after moonshots. He was on the founding team and wrote the first check in Proxima Fusion and Apoha. Through Wilbe Foundation, nearly 2,000 researchers have access to TTO negotiation support and free founder know-how.',
   },
   { ...theresaTreffers, category: 'Jury' },
 ] as const;
