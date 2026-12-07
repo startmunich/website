@@ -31,6 +31,12 @@ describe('toVideoEmbedUrl', () => {
     expect(toVideoEmbedUrl('https://example.com/video.mp4')).toBeUndefined();
     expect(toVideoEmbedUrl('not a url')).toBeUndefined();
   });
+
+  test('rejects look-alike YouTube hosts and malformed ids', () => {
+    expect(toVideoEmbedUrl('https://evilyoutube.com/watch?v=abc123')).toBeUndefined();
+    expect(toVideoEmbedUrl('https://youtube.com.evil.example/watch?v=abc123')).toBeUndefined();
+    expect(toVideoEmbedUrl('https://youtu.be/abc123/extra')).toBeUndefined();
+  });
 });
 
 describe('toLinkedInEmbedUrl', () => {

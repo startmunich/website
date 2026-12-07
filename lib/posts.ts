@@ -242,6 +242,9 @@ function transformImage(image: ImageProjection | null | undefined, width = 1600)
   return result;
 }
 
+const YOUTUBE_HOSTS = new Set(['youtube.com', 'm.youtube.com', 'music.youtube.com']);
+const YOUTUBE_ID = /^[\w-]{6,}$/;
+
 /**
  * Turn a pasted video link into an embeddable player URL, or `undefined` when
  * the host is not one we embed. YouTube goes through `youtube-nocookie.com`.
@@ -257,12 +260,12 @@ export function toVideoEmbedUrl(raw: string): string | undefined {
 
   if (host === 'youtu.be') {
     const id = url.pathname.slice(1);
-    return id ? `https://www.youtube-nocookie.com/embed/${id}` : undefined;
+    return YOUTUBE_ID.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : undefined;
   }
-  if (host.endsWith('youtube.com')) {
+  if (YOUTUBE_HOSTS.has(host)) {
     const id =
       url.searchParams.get('v') || url.pathname.match(/^\/(?:embed|shorts|live)\/([^/?]+)/)?.[1];
-    return id ? `https://www.youtube-nocookie.com/embed/${id}` : undefined;
+    return id && YOUTUBE_ID.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : undefined;
   }
   if (host === 'vimeo.com' || host === 'player.vimeo.com') {
     const id = url.pathname.match(/(\d{6,})/)?.[1];
