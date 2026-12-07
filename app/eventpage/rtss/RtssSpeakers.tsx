@@ -73,6 +73,10 @@ export default function RtssSpeakers() {
 }
 
 function PersonCard({ person }: { person: (typeof speakersAndJury)[number] }) {
+  const portrait = rtssImage(person.image);
+  // These WebP portraits are already compressed and can be served directly.
+  const unoptimized = person.image.endsWith('.webp');
+
   return (
     <article className="group">
       <Dialog>
@@ -81,7 +85,8 @@ function PersonCard({ person }: { person: (typeof speakersAndJury)[number] }) {
           className="relative block aspect-square w-full cursor-pointer overflow-hidden rounded-2xl bg-card text-left ring-primary hover:ring-1 focus-visible:ring-3 focus-visible:outline-none"
         >
           <Image
-            src={rtssImage(person.image)}
+            src={portrait}
+            unoptimized={unoptimized}
             alt={person.name}
             fill
             sizes="(max-width: 1023px) 45vw, 30vw"
@@ -93,7 +98,8 @@ function PersonCard({ person }: { person: (typeof speakersAndJury)[number] }) {
           <DialogPrimitive.Popup className="theme-rtss fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-primary/30 bg-background p-7 text-foreground shadow-card outline-none">
             <div className="flex items-center gap-4 pr-8">
               <Image
-                src={rtssImage(person.image)}
+                src={portrait}
+                unoptimized={unoptimized}
                 alt=""
                 width={52}
                 height={52}
