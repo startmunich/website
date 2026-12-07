@@ -131,6 +131,14 @@ export const faqs: FaqItem[] = [
   },
 ];
 
+const theresaTreffers = {
+  name: 'Prof. Dr. Theresa Treffers',
+  role: 'Professor of Management & Entrepreneurship, Seeburg Castle University',
+  image: 'theresa-treffers-portrait.webp',
+  linkedin: 'https://www.linkedin.com/in/prof-dr-theresa-treffers/',
+  bio: 'Theresa is a professor of management and entrepreneurship at Seeburg Castle University and a senior academic councillor at TUM School of Management. Her research focuses on deep tech and impact entrepreneurship, startup teams, and AI in the workplace.',
+};
+
 /** Verified public profiles; portrait and biography sources accompany the local assets. */
 export const speakersAndJury = [
   {
@@ -165,6 +173,7 @@ export const speakersAndJury = [
     linkedin: 'https://www.linkedin.com/in/benjaminerhart/',
     bio: 'Benjamin is a managing partner at UVC Partners, where he invests in early-stage deep tech and engineering software companies. Since joining the firm in 2017, he has led investments in companies including Tacto, Proxima Fusion and planqc.',
   },
+  { ...theresaTreffers, category: 'Speaker' },
   {
     name: 'Mika Voss',
     category: 'Jury',
@@ -197,4 +206,5 @@ export const speakersAndJury = [
     linkedin: 'https://www.linkedin.com/in/apmaiano/',
     bio: 'Ale is CEO of Wilbe Group, which he co-founded in 2020 to help scientists and engineers turn their research into companies. Wilbe provides early funding, founder support and lab space.',
   },
+  { ...theresaTreffers, category: 'Jury' },
 ] as const;

@@ -10,7 +10,8 @@
     "benjamin-erhart.webp": "https://cdn.prod.website-files.com/613a9d4591f4adb73c2f0475/6a3cdd88d0488eead0b4dc8c_20260519-UVC_Benjamin%20Erhart-12_website.jpg",
     "omar-hedeya.webp": "https://cdn.sanity.io/images/nykgtoh6/production/7044a0db8e1b171123b1bba7775fa6616a48e090-1190x1266.png",
     "ale-maiano.webp": "https://iatercfyoclqxmohyyke.supabase.co/storage/v1/render/image/public/team/Ale.jpg?width=600&height=600&resize=cover&quality=80",
-    "partner-marks/mtz.webp": "https://mtz.de/wp-content/themes/mtz-wireframe/assets/mtz_logo_night.svg (white version to match the supplied ecosystem partner artwork)"
+    "partner-marks/mtz.webp": "https://mtz.de/wp-content/themes/mtz-wireframe/assets/mtz_logo_night.svg (white version to match the supplied ecosystem partner artwork)",
+    "theresa-treffers-portrait.webp": "User-supplied portrait"
   },
   "media-lab-bayern.svg": "https://www.media-lab.de/de/ (original inline header SVG)",
   "bios": [
@@ -21,6 +22,7 @@
     "https://www.hypersonica.com/en/company/",
     "https://oti.eng.ox.ac.uk/research/research-groups/hypersonics-group",
     "https://www.project-a.vc/approach/new-frontiers?personaModal=omar-hedeya",
-    "https://www.wilbe.com/about"
+    "https://www.wilbe.com/about",
+    "https://www.tumcso.com/team/theresa-treffers"
   ]
 }
