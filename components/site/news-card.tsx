@@ -1,10 +1,22 @@
-import { ArrowUpRightIcon } from 'lucide-react';
+import { ArrowRightIcon, ArrowUpRightIcon } from 'lucide-react';
 import Image from 'next/image';
+import Link from 'next/link';
 
 import type { NewsItem } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
-/** A portrait news tile linking out to the post (LinkedIn, Instagram, press). */
+/**
+ * Links to our own pages (a `/news/...` post) stay in the tab; anything else
+ * (LinkedIn, Instagram, press) opens a new one. Absolute startmunich.de URLs
+ * are made relative so they work on preview deployments too.
+ */
+function toInternalPath(url: string): string | undefined {
+  if (url.startsWith('/')) return url;
+  const match = url.match(/^https:\/\/(?:www\.)?startmunich\.de(\/.*)?$/);
+  return match ? match[1] || '/' : undefined;
+}
+
+/** A portrait news tile linking to a post on our site or out to LinkedIn, Instagram, press. */
 export function NewsCard({
   item,
   sizes = '380px',
@@ -14,13 +26,15 @@ export function NewsCard({
   sizes?: string;
   className?: string;
 }) {
-  return (
-    <a
-      href={item.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={cn('group/news relative block aspect-4/5 overflow-hidden rounded-2xl', className)}
-    >
+  const internalPath = toInternalPath(item.url);
+  const Icon = internalPath ? ArrowRightIcon : ArrowUpRightIcon;
+  const tileClassName = cn(
+    'group/news relative block aspect-4/5 overflow-hidden rounded-2xl',
+    className,
+  );
+
+  const content = (
+    <>
       {item.imageUrl ? (
         <Image
           src={item.imageUrl}
@@ -40,8 +54,18 @@ export function NewsCard({
         <p className="text-sm text-white/70">{item.description}</p>
       </div>
       <span className="absolute top-6 right-6 flex size-8 items-center justify-center rounded-full bg-white/20 text-white opacity-0 backdrop-blur-xs transition-opacity group-hover/news:opacity-100">
-        <ArrowUpRightIcon className="size-4" />
+        <Icon className="size-4" />
       </span>
+    </>
+  );
+
+  return internalPath ? (
+    <Link href={internalPath} className={tileClassName}>
+      {content}
+    </Link>
+  ) : (
+    <a href={item.url} target="_blank" rel="noopener noreferrer" className={tileClassName}>
+      {content}
     </a>
   );
 }

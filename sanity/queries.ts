@@ -150,3 +150,85 @@ export const NEWS_ITEMS_QUERY = defineQuery(/* groq */ `
     "imageUrl": image ${imageUrlFragment}
   }
 `);
+
+/**
+ * Projection for a `postImage` inside a post body — the image plus its
+ * editorial alt text and caption.
+ */
+const postImageFragment = /* groq */ `{
+  _key,
+  alt,
+  caption,
+  "asset": asset->{ url, "lqip": metadata.lqip, "dimensions": metadata.dimensions }
+}`;
+
+/**
+ * Conditional projections for every block that can sit inside a post body or
+ * a two-column layout. Spread inside `[] { ..., ${postBlockFragment} }`.
+ * Unknown block types keep their raw fields and are skipped at render.
+ */
+const postBlockFragment = /* groq */ `
+  _type == "postImage" => ${postImageFragment},
+  _type == "videoEmbed" => {
+    _key, _type, title, url, caption, orientation,
+    "fileUrl": file.asset->url,
+    "posterUrl": poster.asset->url
+  },
+  _type == "imageGallery" => {
+    _key, _type, heading, layout,
+    images[] ${postImageFragment}
+  },
+  _type == "cardGrid" => {
+    _key, _type, eyebrow, heading, intro, size,
+    cards[] { _key, title, text, credit, link, "image": image ${postImageFragment} }
+  },
+  _type == "partnerGrid" => {
+    _key, _type, heading, intro,
+    partners[] {
+      _key,
+      _type == "reference" => @->{
+        name,
+        "logoUrl": coalesce(logoNoBackground.asset->url, logo.asset->url)
+      },
+      _type == "customPartner" => { name, url, role, "logoUrl": logo.asset->url }
+    }
+  }
+`;
+
+/**
+ * A single news / blog post, with every body block resolved: image and file
+ * assets dereferenced to CDN URLs, partner references to name + logo.
+ */
+export const POST_BY_SLUG_QUERY = defineQuery(/* groq */ `
+  *[_type == "post" && slug.current == $slug][0] {
+    _id,
+    title,
+    "slug": slug.current,
+    category,
+    description,
+    publishedAt,
+    "theme": coalesce(theme, "default"),
+    "image": image {
+      alt,
+      "asset": asset->{ url, "lqip": metadata.lqip, "dimensions": metadata.dimensions }
+    },
+    "author": author->{ name, linkedin, "imageUrl": image ${imageUrlFragment} },
+    body[] {
+      ...,
+      ${postBlockFragment},
+      _type == "twoColumn" => {
+        _key, _type, ratio, verticalAlign,
+        left[] { ..., ${postBlockFragment} },
+        right[] { ..., ${postBlockFragment} }
+      }
+    }
+  }
+`);
+
+/** Slugs of every post, for the sitemap. */
+export const POST_SLUGS_QUERY = defineQuery(/* groq */ `
+  *[_type == "post" && defined(slug.current)] | order(publishedAt desc) {
+    "slug": slug.current,
+    "updatedAt": _updatedAt
+  }
+`);
