@@ -58,7 +58,7 @@ const partners = {
   'Munich Startup': { url: 'https://www.munich-startup.de/', image: 'munich-startup.webp' },
   'Techniker Krankenkasse': { url: 'https://www.tk.de/', image: 'techniker-krankenkasse.webp' },
   'Project A': { url: 'https://www.project-a.vc/', image: 'project-a.webp' },
-  Wilbe: { url: 'https://www.wilbe.com/', image: 'wilbe.webp' },
+  'Wilbe Capital': { url: 'https://www.wilbe.com/', image: 'wilbe.webp' },
 };
 
 const groups = [
@@ -93,7 +93,10 @@ const groups = [
       'Techniker Krankenkasse',
     ],
   },
-  { name: 'Jury', partners: ['Climate Founders', 'Project A', 'UVC Partners', 'Wilbe'] },
+  {
+    name: 'Jury',
+    partners: ['Climate Founders', 'Project A', 'UVC Partners', 'Wilbe Capital', 'TUM CSO'],
+  },
   { name: 'Drink', partners: ['Drink Early', 'Mio Mio', 'Winzergemeinschaft Franken'] },
 ] as const;
 
