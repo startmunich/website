@@ -41,7 +41,7 @@ export type Session = {
 export const schedule: Session[] = [
   {
     start: '17:00',
-    title: 'Doors open',
+    title: 'Booth exploring & Food',
     description: 'Arrive, explore the booths, and enjoy food, drinks, Glühwein, and relaxed beats.',
   },
   {
@@ -61,28 +61,33 @@ export const schedule: Session[] = [
   },
   {
     start: '19:35',
-    title: 'First Break',
+    title: 'Pitches Pt.1',
+    description: 'Watch the first group of startups pitch live on stage.',
+  },
+  {
+    start: '20:05',
+    title: 'Break',
     description: 'Recharge, meet fellow founders, and visit the booths.',
   },
   {
-    start: '20:00',
-    title: 'Pitches',
-    description: 'Watch the next wave of startups pitch live on stage.',
+    start: '20:25',
+    title: 'Pitches Pt.2',
+    description: 'Watch the remaining startups pitch live on stage.',
   },
   {
-    start: '21:30',
-    title: 'Jury deliberation',
+    start: '21:25',
+    title: 'Jury Deliberation',
     description: 'Our jury picks the winner while you mingle.',
   },
   {
-    start: '21:45',
-    title: 'Announcement',
+    start: '21:40',
+    title: 'Winner',
     description: 'Find out who wins, then celebrate with snacks.',
   },
   {
     start: '22:00',
-    title: 'End of event',
-    description: 'Wrap up the night with good company and one last DJ set.',
+    title: 'Networking',
+    description: 'Meet fellow attendees and continue the conversation.',
   },
 ];
 
