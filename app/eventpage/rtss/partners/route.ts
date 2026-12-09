@@ -1,4 +1,4 @@
-import { rtssConfig } from '../rtss-data';
+import { rtssConfig, schedule } from '../rtss-data';
 
 // Prerender the self-contained guide so partner visits are served by START Munich.
 // Keep its contact details out of this public repository and its URL out of the sitemap.
@@ -51,6 +51,34 @@ const ticketStyles = `<style>
 }
 </style>`;
 
+function escapeHtml(text: string) {
+  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+}
+
+function updateTimetable(html: string) {
+  const section = /<section\b[^>]*\sid="timetable"[^>]*>[\s\S]*?<\/section>/;
+  const rows = /(?:<article\b[^>]*>[\s\S]*?<\/article>\s*)+/;
+  const timetable = html.match(section)?.[0];
+  if (!timetable || !rows.test(timetable)) {
+    throw new Error('The published RTSS partner guide is missing its timetable rows.');
+  }
+
+  const sessions = schedule
+    .map(
+      ({ start, title, description }) => `
+<article class="grid gap-4 border-t border-border py-8 sm:grid-cols-[8rem_1fr]">
+  <p class="text-xl tracking-tight tabular-nums">${escapeHtml(start)}</p>
+  <div>
+    <h3 class="text-[clamp(25px,2.4vw,32px)] leading-tight font-medium tracking-[-0.04em]">${escapeHtml(title)}</h3>
+    <p class="my-3 text-lg leading-snug text-muted-foreground">${escapeHtml(description)}</p>
+  </div>
+</article>`,
+    )
+    .join('');
+
+  return html.replace(section, () => timetable.replace(rows, () => sessions));
+}
+
 export async function GET() {
   const response = await fetch(guideSource, {
     redirect: 'error',
@@ -74,7 +102,7 @@ export async function GET() {
     html = html.replace(homeLink, `$&${ticketButton}`).replace('</head>', `${ticketStyles}</head>`);
   }
 
-  return new Response(html, {
+  return new Response(updateTimetable(html), {
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
       'X-Robots-Tag': 'noindex, nofollow, noarchive',
