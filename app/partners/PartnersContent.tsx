@@ -14,6 +14,7 @@ import { Container, Section } from '@/components/ui/section';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Heading } from '@/components/ui/typography';
+import { siteLinks } from '@/lib/site';
 
 interface Partner {
   id: string;
@@ -219,7 +220,7 @@ export default function PartnersContent() {
           title="Join the Ecosystem"
           description="Become a partner and connect with the most ambitious talents from Munich's leading universities. Collaborate on sponsor events, host workshops, and gain access to a vibrant community of future innovators."
           actions={[
-            { label: 'View Partnership Benefits', href: '/for-partners' },
+            { label: 'View Partnership Benefits', href: siteLinks.deals },
             { label: 'Contact Us', href: 'https://tally.so/r/3xpGQG' },
           ]}
         />

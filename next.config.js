@@ -44,6 +44,11 @@ const nextConfig = {
         destination: '/eventpage/bayarea',
         permanent: false,
       },
+      {
+        source: '/for-partners',
+        destination: 'https://deals.startmunich.de',
+        permanent: false,
+      },
     ];
   },
   skipTrailingSlashRedirect: true,
