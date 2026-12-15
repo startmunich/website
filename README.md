@@ -120,7 +120,8 @@ Pages (App Router, `app/`):
 | `/startups`                          | Filterable startup directory                         |
 | `/startup-details/[id]`              | Company detail page                                  |
 | `/events`                            | Events from the members platform, Luma as fallback   |
-| `/partners`, `/for-partners`         | Partner showcase and partner CTA                     |
+| `/partners`                          | Partner showcase                                     |
+| `/for-partners`                      | Redirects to `https://deals.startmunich.de`          |
 | `/apply`, `/join-start/2026`         | Application + waitlist flows                         |
 | `/labs`                              | Labs programme                                       |
 | `/start-goes-bay-area`               | Redirects to `/eventpage/bayarea`                    |

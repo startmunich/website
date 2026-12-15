@@ -4,6 +4,7 @@
  */
 
 export const siteLinks = {
+  deals: 'https://deals.startmunich.de',
   linkedin: 'https://www.linkedin.com/company/start-munich/',
   instagram: 'https://www.instagram.com/startmunich/',
   jobs: 'https://jobs.startmunich.de/jobs',
@@ -83,7 +84,7 @@ export const mainNav: NavEntry[] = [
   {
     label: 'Partners',
     items: [
-      { label: 'For Partners', href: '/for-partners' },
+      { label: 'For Partners', href: siteLinks.deals, external: true },
       { label: 'Our Partners', href: '/partners' },
     ],
   },

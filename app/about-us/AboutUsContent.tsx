@@ -309,7 +309,7 @@ export default async function AboutUsContent() {
           actions={[
             { label: 'Our Member Journey', href: '/member-journey', variant: 'soft' },
             { label: 'Contact Us', href: siteLinks.contact, variant: 'soft' },
-            { label: 'Become a Partner', href: '/for-partners', variant: 'soft' },
+            { label: 'Become a Partner', href: siteLinks.deals, variant: 'soft' },
           ]}
         />
       </Section>
