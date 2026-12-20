@@ -14,12 +14,12 @@ overrides:
   fast-uri: ^3.1.9
   fflate: ^0.8.4
   js-yaml: ^4.3.3
-  "minimatch@>=7.0.0": ^11.0.12
-  postcss: ^8.5.34
+  "minimatch@>=7.0.0": ^11.0.13
+  postcss: ^8.5.35
   postcss-selector-parser: ^6.1.6
   sharp: ^0.35.6
   smol-toml: ^1.9.1
-  systeminformation: ^5.33.33
+  systeminformation: ^5.33.34
   "@modelcontextprotocol/server": ^2.5.0
   undici: ^7.30.5
   uuid: ^11.1.1
