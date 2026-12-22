@@ -6,13 +6,15 @@ import { expect, test } from '@playwright/test';
  */
 
 test('a detail page opened directly links back to its parent index', async ({ page }) => {
-  const response = await page.goto('/members/ws25');
-  if (response?.status() === 404) return; // batch not on the platform in this environment
+  await page.goto('/startups');
+  const href = await page.locator('a[href^="/startup-details/"]').first().getAttribute('href');
+  if (!href) return; // no startups in this environment
+  await page.goto(href);
   const back = page.locator('[data-slot="back-link"]');
-  await expect(back).toHaveAttribute('href', '/members');
-  await expect(back).toHaveText(/back to members/i);
+  await expect(back).toHaveAttribute('href', '/startups');
+  await expect(back).toHaveText(/back to startups/i);
   await back.click();
-  await expect(page).toHaveURL(/\/members$/);
+  await expect(page).toHaveURL(/\/startups$/);
 });
 
 test('the back link returns to the page the visitor came from', async ({ page }) => {

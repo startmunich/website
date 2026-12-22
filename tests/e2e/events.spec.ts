@@ -112,12 +112,11 @@ test.describe('event cards', () => {
         await expect(page.getByTestId('past-events-empty')).toBeVisible();
         return;
       }
-      const heights = await page
-        .getByTestId('past-events')
-        .locator(':scope > ul > li > *')
-        .evaluateAll((cards) =>
-          cards.map((card) => Math.round(card.getBoundingClientRect().height)),
-        );
+      const cards = page.getByTestId('past-events').locator(':scope > ul > li > *');
+      await expect(cards.first()).toBeVisible();
+      const heights = await cards.evaluateAll((cards) =>
+        cards.map((card) => Math.round(card.getBoundingClientRect().height)),
+      );
       expect(heights.length).toBeGreaterThan(0);
       expect(new Set(heights).size, `card heights: ${heights.join(', ')}`).toBe(1);
     });
