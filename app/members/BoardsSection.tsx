@@ -6,6 +6,7 @@ import type { Board, BoardSeat } from '@/lib/memberTypes';
 
 const toPeople = (seats: BoardSeat[]) =>
   seats.map((seat) => ({
+    id: seat.id,
     name: seat.name,
     role: seat.role,
     image: seat.imageUrl,

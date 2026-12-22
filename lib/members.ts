@@ -122,14 +122,15 @@ function byPortraitThenName(a: MemberProfile, b: MemberProfile) {
   return Number(!a.imageUrl) - Number(!b.imageUrl) || a.name.localeCompare(b.name, 'de');
 }
 
-function toBatch(key: BatchKey, members: MemberProfile[]): MemberBatch {
+function toBatch(key: BatchKey, members: MemberProfile[] | null): MemberBatch {
   const slug = batchSlug(key);
   const photo = BATCH_PHOTOS[slug];
   return {
     slug,
     name: batchName(key),
     groupImageUrl: photo ? `/ourMembers/batches_group_pictures/${photo}` : FALLBACK_IMAGE,
-    members: [...members].sort(byPortraitThenName),
+    members: [...(members ?? [])].sort(byPortraitThenName),
+    membersAvailable: members !== null,
   };
 }
 
@@ -143,8 +144,9 @@ async function fetchMembers(keys: BatchKey[]) {
 /**
  * All batches with at least one member, newest first — one platform request for the lot.
  *
- * If the platform is unreachable, the batches that have a group photo are still listed (without
- * members), so the page degrades to what it showed before rather than going blank.
+ * If the platform is unreachable, the batches that have a group photo are still listed with
+ * `membersAvailable: false`, so the page can say the member lists are unavailable instead of
+ * going blank or implying the batches are empty.
  */
 export async function getMemberBatches(): Promise<MemberBatch[]> {
   const keys = candidateBatches();
@@ -162,13 +164,14 @@ export async function getMemberBatches(): Promise<MemberBatch[]> {
 
   return keys
     .filter((key) => (rows ? byBatch.has(platformKey(key)) : Boolean(BATCH_PHOTOS[batchSlug(key)])))
-    .map((key) => toBatch(key, byBatch.get(platformKey(key)) ?? []));
+    .map((key) => toBatch(key, rows ? (byBatch.get(platformKey(key)) ?? []) : null));
 }
 
 /**
  * One batch by its URL slug (`ws26`). `null` means there is no such batch — the slug is malformed,
  * or the platform answered and nobody is in that semester (yet) — which the page turns into a 404.
- * A batch whose members could not be fetched (platform down) comes back with none instead.
+ * A batch whose members could not be fetched (platform down) comes back with
+ * `membersAvailable: false` instead.
  */
 export async function getMemberBatch(slug: string): Promise<MemberBatch | null> {
   const key = parseBatchSlug(slug);
@@ -177,11 +180,11 @@ export async function getMemberBatch(slug: string): Promise<MemberBatch | null> 
   const rows = await fetchMembers([key]);
   if (rows && rows.length === 0) return null;
 
-  const members = (rows ?? [])
-    .map(toProfile)
+  const members = rows
+    ?.map(toProfile)
     .filter((profile): profile is MemberProfile => profile !== null);
 
-  return toBatch(key, members);
+  return toBatch(key, members ?? null);
 }
 
 function toSeat(raw: PlatformBoardMember): BoardSeat | null {
@@ -190,8 +193,11 @@ function toSeat(raw: PlatformBoardMember): BoardSeat | null {
   return { ...profile, role: str(raw.role) ?? str(raw.department?.name) ?? '' };
 }
 
-/** Every board term on the platform, newest first, with its seats split by level. */
-export async function getBoards(): Promise<Board[]> {
+/**
+ * Every board term on the platform, newest first, with its seats split by level. `null` when the
+ * platform could not be read, so the page can say so rather than show an empty list.
+ */
+export async function getBoards(): Promise<Board[] | null> {
   const currentYear = new Date().getFullYear();
   const years = Array.from({ length: currentYear - FIRST_YEAR + 1 }, (_, i) => FIRST_YEAR + i);
 
@@ -199,9 +205,10 @@ export async function getBoards(): Promise<Board[]> {
     `/api/v1/public/board?termStartYears=${years.join(',')}`,
     { tags: [MEMBERS_PLATFORM_TAG] },
   );
+  if (!rows) return null;
 
   const terms = new Map<string, PlatformBoardMember[]>();
-  for (const row of rows ?? []) {
+  for (const row of rows) {
     const start = str(row.termStart);
     if (!start || !/^\d{4}$/.test(start)) continue;
     const list = terms.get(start);

@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 /**
@@ -63,7 +66,7 @@ describe('getMemberBatches', () => {
     const batches = await getMemberBatches();
 
     expect(batches.length).toBeGreaterThan(0);
-    expect(batches.every((b) => b.members.length === 0)).toBe(true);
+    expect(batches.every((b) => b.members.length === 0 && !b.membersAvailable)).toBe(true);
     expect(batches.map((b) => b.slug)).toContain('ws26');
   });
 
@@ -87,9 +90,13 @@ describe('getMemberBatch', () => {
     expect(await getMemberBatch('ws26')).toBeNull();
   });
 
-  test('returns an empty batch rather than null when the platform is down', async () => {
+  test('returns an unavailable batch rather than null when the platform is down', async () => {
     fetchFromPlatform.mockResolvedValue(null);
-    expect(await getMemberBatch('WS26')).toMatchObject({ slug: 'ws26', members: [] });
+    expect(await getMemberBatch('WS26')).toMatchObject({
+      slug: 'ws26',
+      members: [],
+      membersAvailable: false,
+    });
   });
 });
 
@@ -122,7 +129,7 @@ describe('getBoards', () => {
       seat('old', '2023', 'executive', 'President, MD People'),
     ]);
 
-    const boards = await getBoards();
+    const boards = (await getBoards()) ?? [];
 
     expect(boards.map((b) => b.id)).toEqual(['26-27', '25-26', '23-24']);
     expect(boards[0]).toMatchObject({
@@ -146,7 +153,7 @@ describe('getBoards', () => {
       seat('p25', '2025', 'executive', 'President'),
     ]);
 
-    const boards = await getBoards();
+    const boards = (await getBoards()) ?? [];
 
     expect(boards.map((b) => [b.id, b.current])).toEqual([
       ['26-27', false],
@@ -154,8 +161,88 @@ describe('getBoards', () => {
     ]);
   });
 
-  test('is empty when the platform is down', async () => {
+  test('is null (unavailable), not empty, when the platform is down', async () => {
     fetchFromPlatform.mockResolvedValue(null);
+    expect(await getBoards()).toBeNull();
+  });
+
+  test('is empty when the platform has no boards', async () => {
+    fetchFromPlatform.mockResolvedValue([]);
     expect(await getBoards()).toEqual([]);
+  });
+});
+
+/**
+ * Against the platform's real response shape: `tests/fixtures/members-platform/*.json` is an
+ * anonymised copy of `GET /api/v1/public/{members,board}` that satisfies the platform's strict
+ * response schemas (`src/server/lib/public-api/schemas.ts` in members-platform). If the platform
+ * renames a field, update the fixture and these fail instead of the page going blank.
+ */
+describe('with the recorded platform response shape', () => {
+  const fixture = (name: 'members' | 'board') =>
+    (
+      JSON.parse(
+        readFileSync(
+          fileURLToPath(new URL(`../fixtures/members-platform/${name}.json`, import.meta.url)),
+          'utf8',
+        ),
+      ) as { data: Record<string, unknown>[] }
+    ).data;
+
+  /** The platform filters by `batches=` itself; the fake does the same. */
+  const membersFor = (path: string) => {
+    const wanted = decodeURIComponent(path.split('batches=')[1]).split(',');
+    return fixture('members').filter((row) => wanted.includes(String(row.batch)));
+  };
+
+  test('lists every batch that has members, each with all of its members', async () => {
+    fetchFromPlatform.mockImplementation(async (path) => membersFor(path));
+    const batches = await getMemberBatches();
+
+    expect(batches.map((b) => [b.slug, b.members.length])).toEqual([
+      ['ws26', 9],
+      ['ss26', 6],
+      ['ws25', 5],
+      ['ss25', 4],
+      ['ws24', 3],
+      ['ws21', 2],
+    ]);
+    expect(batches.every((b) => b.membersAvailable)).toBe(true);
+    // Two people may share a name; both are kept, told apart by id.
+    const twins = batches[0].members.filter((m) => m.name === 'Sam Twin');
+    expect(new Set(twins.map((m) => m.id)).size).toBe(2);
+  });
+
+  test('a batch page gets its members, public LinkedIn links included', async () => {
+    fetchFromPlatform.mockImplementation(async (path) => membersFor(path));
+    const batch = await getMemberBatch('ss26');
+
+    expect(batch?.members).toHaveLength(6);
+    expect(batch?.members.every((m) => m.id && m.name)).toBe(true);
+    expect(batch?.members.some((m) => m.linkedinUrl?.startsWith('https://www.linkedin.com/'))).toBe(
+      true,
+    );
+    // Members without a portrait come last.
+    expect(batch?.members.at(-1)?.imageUrl).toBeUndefined();
+  });
+
+  test('builds every board with its executive and department seats', async () => {
+    fetchFromPlatform.mockResolvedValue(fixture('board'));
+    const boards = await getBoards();
+
+    expect(boards?.map((b) => [b.id, b.executiveBoard.length, b.departmentBoard.length])).toEqual([
+      ['26-27', 3, 4],
+      ['25-26', 2, 1],
+      ['23-24', 2, 0],
+      ['21-22', 1, 0],
+    ]);
+    expect(boards?.[0].current).toBe(true);
+    expect(boards?.[0].executiveBoard.map((s) => s.role)).toEqual([
+      'President',
+      'Vice President',
+      'CFO',
+    ]);
+    // A department seat without a role title is labelled with its department.
+    expect(boards?.[0].departmentBoard.map((s) => s.role)).toContain('Technology & Operations');
   });
 });

@@ -36,7 +36,8 @@ export class PlatformError extends Error {
  * GET a member-platform endpoint, returning the parsed `{ data: [...] }` envelope.
  *
  * Returns `null` — never throws — when the key is missing or the call fails, so a caller can
- * degrade to empty rather than take the page down. AGENTS.md asks for exactly this: a missing
+ * degrade rather than take the page down; `null` always means "unavailable", never "empty", and
+ * is logged server-side (status and the platform's error message, never the key). AGENTS.md asks for exactly this: a missing
  * token or an unreachable upstream must still render.
  *
  * `tags` lets a caller flush its reads on demand (`revalidateTag`) instead of waiting out the ISR
@@ -47,7 +48,10 @@ export async function fetchFromPlatform<T>(
   { tags }: { tags?: string[] } = {},
 ): Promise<T[] | null> {
   const apiKey = process.env.STARTMUNICH_API_KEY;
-  if (!apiKey) return null;
+  if (!apiKey) {
+    warnMissingKeyOnce();
+    return null;
+  }
 
   try {
     const response = await fetch(`${platformBaseUrl()}${path}`, {
@@ -57,19 +61,49 @@ export async function fetchFromPlatform<T>(
     });
 
     if (!response.ok) {
+      // The platform answers errors as `{ error: "Invalid or revoked API key" }`: safe to log, and
+      // it says which of key, scope or rate limit is wrong. Never log the key itself.
+      const reason = await errorMessage(response);
       console.error(
-        'Members platform %s failed: %d %s',
+        'Members platform %s failed: %d %s%s',
         path,
         response.status,
-        response.statusText,
+        reason ?? response.statusText,
+        response.status === 401 || response.status === 403
+          ? ' (check STARTMUNICH_API_KEY for this environment)'
+          : '',
       );
       return null;
     }
 
     const body = (await response.json()) as { data?: unknown };
-    return Array.isArray(body.data) ? (body.data as T[]) : null;
+    if (!Array.isArray(body.data)) {
+      console.error('Members platform %s answered without a data array', path);
+      return null;
+    }
+    return body.data as T[];
   } catch (error) {
     console.error('Error fetching %s from the members platform:', path, error);
     return null;
+  }
+}
+
+let warnedMissingKey = false;
+
+/** Once per server instance: an unset key is a configuration problem, not a per-request one. */
+function warnMissingKeyOnce() {
+  if (warnedMissingKey) return;
+  warnedMissingKey = true;
+  console.warn(
+    'STARTMUNICH_API_KEY is not set: members, boards and platform events are unavailable.',
+  );
+}
+
+async function errorMessage(response: Response): Promise<string | undefined> {
+  try {
+    const body = (await response.json()) as { error?: unknown };
+    return typeof body.error === 'string' ? body.error.slice(0, 200) : undefined;
+  } catch {
+    return undefined;
   }
 }
