@@ -1,18 +1,10 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { PeopleGrid } from '@/components/blocks/people-grid';
+import { BackLink } from '@/components/site/back-link';
 import { EmbedHeightReporter } from '@/components/site/embed-height-reporter';
 import { Photo } from '@/components/site/photo';
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { Section } from '@/components/ui/section';
 import { getMemberBatch } from '@/lib/members';
@@ -51,17 +43,7 @@ export default async function BatchDetailPage({ params }: PageProps) {
     <>
       <EmbedHeightReporter />
       <section className="page-container flex flex-col gap-10 pt-12 pb-16 md:pt-16 md:pb-24">
-        <Breadcrumb>
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink render={<Link href="/members" />}>Members</BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>{batch.name}</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
+        <BackLink href="/members" label="members" />
         <div className="flex flex-col gap-4">
           <h1 className="text-display-40 text-foreground md:text-display-56">
             {batch.name} <span className="text-muted-foreground">batch</span>
