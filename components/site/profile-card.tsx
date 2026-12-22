@@ -150,6 +150,7 @@ export function ProfileCard({
 
   if (onSelect) {
     return (
+      // eslint-disable-next-line no-restricted-syntax -- the whole profile card is the button.
       <button type="button" onClick={onSelect} aria-pressed={selected} className={classes}>
         {content}
       </button>

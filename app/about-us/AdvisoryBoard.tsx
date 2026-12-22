@@ -4,12 +4,12 @@ import { XIcon } from 'lucide-react';
 import Image from 'next/image';
 import { useRef, useState } from 'react';
 
+import { Button } from '@/components/primitives/button';
+import { Card } from '@/components/primitives/card';
+import { Reveal } from '@/components/primitives/reveal';
+import { Section, SectionHeader } from '@/components/primitives/section';
+import { Heading, Text } from '@/components/primitives/typography';
 import { ProfileCard } from '@/components/site/profile-card';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Reveal } from '@/components/ui/reveal';
-import { Section, SectionHeader } from '@/components/ui/section';
-import { Heading, Text } from '@/components/ui/typography';
 
 const advisoryBoard = [
   {

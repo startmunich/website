@@ -4,13 +4,13 @@ import Image from 'next/image';
 import posthog from 'posthog-js';
 import { useEffect, useState } from 'react';
 
+import { ButtonLink } from '@/components/primitives/button';
+import { Card } from '@/components/primitives/card';
+import { Section, SectionHeader } from '@/components/primitives/section';
+import { Heading, Text } from '@/components/primitives/typography';
 import { EventCard } from '@/components/site/event-card';
 import { HorizontalScroller } from '@/components/site/horizontal-scroller';
 import { PageHero } from '@/components/site/page-hero';
-import { ButtonLink } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Section, SectionHeader } from '@/components/ui/section';
-import { Heading, Text } from '@/components/ui/typography';
 import { cn } from '@/lib/utils';
 
 import { WaitlistForm } from './WaitlistForm';

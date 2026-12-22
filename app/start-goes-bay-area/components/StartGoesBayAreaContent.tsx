@@ -1,8 +1,8 @@
+import { Section, SectionHeader } from '@/components/primitives/section';
+import { Text } from '@/components/primitives/typography';
 import { CtaBanner } from '@/components/site/cta-banner';
 import { Faq, type FaqItem } from '@/components/site/faq';
 import { PageHero } from '@/components/site/page-hero';
-import { Section, SectionHeader } from '@/components/ui/section';
-import { Text } from '@/components/ui/typography';
 
 import BayAreaYearTabs from './BayAreaYearTabs';
 

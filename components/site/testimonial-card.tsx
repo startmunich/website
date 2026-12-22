@@ -1,7 +1,7 @@
 import Image from 'next/image';
 
+import { Card, CardMedia } from '@/components/primitives/card';
 import { LogoImage } from '@/components/site/logo-image';
-import { Card, CardMedia } from '@/components/ui/card';
 
 export interface Testimonial {
   id: string;

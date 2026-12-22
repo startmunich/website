@@ -4,12 +4,12 @@ import { ArrowRightIcon, ChevronLeftIcon } from 'lucide-react';
 import Image from 'next/image';
 import { useState } from 'react';
 
+import { Badge } from '@/components/primitives/badge';
+import { Button } from '@/components/primitives/button';
+import { Card, CardMedia } from '@/components/primitives/card';
+import { Reveal } from '@/components/primitives/reveal';
+import { Eyebrow, Text } from '@/components/primitives/typography';
 import { ProfileCard } from '@/components/site/profile-card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardMedia } from '@/components/ui/card';
-import { Reveal } from '@/components/ui/reveal';
-import { Eyebrow, Text } from '@/components/ui/typography';
 import type { Board, BoardSeat } from '@/lib/memberTypes';
 
 function BoardGroup({ title, members }: { title: string; members: BoardSeat[] }) {
@@ -73,6 +73,7 @@ export function BoardsSection({ boards }: { boards: Board[] }) {
           <Card
             interactive
             className="group/card w-full gap-0 py-0 text-left"
+            // eslint-disable-next-line no-restricted-syntax -- the whole Card is the button (Base UI `render`).
             render={<button type="button" onClick={() => setExpandedBoard(b.id)} />}
           >
             <CardMedia className="h-52">

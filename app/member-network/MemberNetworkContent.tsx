@@ -2,14 +2,14 @@
 
 import { useEffect, useState } from 'react';
 
+import { Section } from '@/components/primitives/section';
+import { Heading, Text } from '@/components/primitives/typography';
 import { BrandPanel } from '@/components/site/cta-banner';
 import { EmbedHeightReporter } from '@/components/site/embed-height-reporter';
 import { EmptyState } from '@/components/site/empty-state';
 import { LogoImage, LogoTile } from '@/components/site/logo-image';
 import { PageHero } from '@/components/site/page-hero';
-import { Section } from '@/components/ui/section';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Heading, Text } from '@/components/ui/typography';
 
 interface Company {
   id: string;
@@ -105,7 +105,7 @@ export default function MemberNetworkContent() {
                         name={company.name}
                         sizes="(max-width: 768px) 50vw, 25vw"
                         className="h-14 w-full"
-                        fallbackClassName="text-lg text-brand-navy/70"
+                        fallbackClassName="text-lg text-brand-stratos/70"
                       />
                     </LogoTile>
                   ))}

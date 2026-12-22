@@ -4,9 +4,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
+import { Container } from '@/components/primitives/section';
+import { Eyebrow, Heading, Text } from '@/components/primitives/typography';
 import { PostBody } from '@/components/site/post-body';
-import { Container } from '@/components/ui/section';
-import { Eyebrow, Heading, Text } from '@/components/ui/typography';
 import { OG_IMAGES } from '@/lib/metadata';
 import { getPostBySlug, type PostTheme } from '@/lib/posts';
 import { cn } from '@/lib/utils';

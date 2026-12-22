@@ -3,17 +3,17 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
+import { Badge } from '@/components/primitives/badge';
+import { BulletList } from '@/components/primitives/bullet-list';
+import { Card, CardMedia } from '@/components/primitives/card';
+import { Container, Section, SectionHeader } from '@/components/primitives/section';
+import { Heading, Text } from '@/components/primitives/typography';
 import { CtaBanner } from '@/components/site/cta-banner';
 import { EmbedHeightReporter } from '@/components/site/embed-height-reporter';
 import { HorizontalScroller } from '@/components/site/horizontal-scroller';
 import { PageHero } from '@/components/site/page-hero';
 import { HeroStat, HeroStats } from '@/components/site/stat';
 import { TestimonialCard } from '@/components/site/testimonial-card';
-import { Badge } from '@/components/ui/badge';
-import { BulletList } from '@/components/ui/bullet-list';
-import { Card, CardMedia } from '@/components/ui/card';
-import { Container, Section, SectionHeader } from '@/components/ui/section';
-import { Heading, Text } from '@/components/ui/typography';
 
 import { memberStories, timelineEvents } from './data';
 import { DepartmentPicker } from './DepartmentPicker';

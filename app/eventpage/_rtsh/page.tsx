@@ -2,12 +2,12 @@ import { ArrowRightIcon } from 'lucide-react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 
+import { ButtonLink } from '@/components/primitives/button';
+import { Card } from '@/components/primitives/card';
+import { Container, Section, SectionHeader } from '@/components/primitives/section';
+import { Eyebrow, Heading, Text } from '@/components/primitives/typography';
 import { Faq, type FaqItem } from '@/components/site/faq';
 import { MicrositeFooter } from '@/components/site/microsite-footer';
-import { ButtonLink } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Container, Section, SectionHeader } from '@/components/ui/section';
-import { Eyebrow, Heading, Text } from '@/components/ui/typography';
 import { cn } from '@/lib/utils';
 
 import BrevoForm from './BrevoForm';

@@ -28,14 +28,14 @@ export default function RtssContent() {
       <RtssMotionProvider>
         <a
           href="#about"
-          className="fixed top-[-80px] left-5 z-100 bg-white px-4 py-4 text-brand-navy focus:top-2.5"
+          className="fixed top-[-80px] left-5 z-100 bg-white px-4 py-4 text-brand-stratos focus:top-2.5"
         >
           Skip to content
         </a>
 
         <RtssHero />
 
-        <div className="bg-[linear-gradient(to_bottom,var(--brand-navy),var(--background)),linear-gradient(to_bottom,var(--background),var(--brand-navy))] bg-[length:100%_180px] bg-[position:center_top,center_bottom] bg-no-repeat max-sm:bg-[length:100%_100px]">
+        <div className="bg-[linear-gradient(to_bottom,var(--brand-stratos),var(--background)),linear-gradient(to_bottom,var(--background),var(--brand-stratos))] bg-[length:100%_180px] bg-[position:center_top,center_bottom] bg-no-repeat max-sm:bg-[length:100%_100px]">
           <RtssAbout />
           <RtssSpeakers />
           <RtssSchedule />

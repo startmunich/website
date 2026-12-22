@@ -3,8 +3,8 @@ import Image from 'next/image';
 import * as React from 'react';
 
 import Aura from '@/components/aura';
-import { Container } from '@/components/ui/section';
-import { Heading, Text } from '@/components/ui/typography';
+import { Container } from '@/components/primitives/section';
+import { Heading, Text } from '@/components/primitives/typography';
 import { cn } from '@/lib/utils';
 
 const pageHeroVariants = cva('relative flex w-full flex-col overflow-hidden', {

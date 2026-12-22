@@ -1,7 +1,7 @@
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 import Image from 'next/image';
 
-import { Button, ButtonLink } from '@/components/ui/button';
+import { Button, ButtonLink } from '@/components/primitives/button';
 import {
   Dialog,
   DialogClose,
@@ -50,7 +50,7 @@ export default function RtssSpeakers() {
             <TabsTrigger
               key={category}
               value={category}
-              className="h-12 cursor-pointer rounded-full border-border bg-foreground/10 px-6 text-base font-semibold transition-colors hover:border-primary data-active:border-primary data-active:bg-primary data-active:text-primary-foreground sm:min-w-36 sm:flex-none sm:text-lg dark:text-foreground dark:data-active:border-primary dark:data-active:bg-primary dark:data-active:text-primary-foreground"
+              className="h-12 cursor-pointer rounded-full border-border bg-foreground/10 px-6 text-base font-semibold transition-colors hover:border-primary sm:min-w-36 sm:flex-none sm:text-lg dark:text-foreground data-active:border-primary data-active:bg-primary data-active:text-primary-foreground dark:data-active:border-primary dark:data-active:bg-primary dark:data-active:text-primary-foreground"
             >
               {label}
             </TabsTrigger>
@@ -94,7 +94,7 @@ function PersonCard({ person }: { person: (typeof speakersAndJury)[number] }) {
           />
         </DialogTrigger>
         <DialogPortal>
-          <DialogOverlay className="bg-brand-navy/80 supports-backdrop-filter:backdrop-blur-none" />
+          <DialogOverlay className="bg-brand-stratos/80 supports-backdrop-filter:backdrop-blur-none" />
           <DialogPrimitive.Popup className="theme-rtss fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-primary/30 bg-background p-7 text-foreground shadow-card outline-none">
             <div className="flex items-center gap-4 pr-8">
               <Image

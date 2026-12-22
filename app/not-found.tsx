@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
-import { ButtonLink } from '@/components/ui/button';
-import { Section } from '@/components/ui/section';
-import { Eyebrow, Heading, Text } from '@/components/ui/typography';
+import { ButtonLink } from '@/components/primitives/button';
+import { Section } from '@/components/primitives/section';
+import { Eyebrow, Heading, Text } from '@/components/primitives/typography';
 
 export const metadata: Metadata = {
   title: 'Page not found',

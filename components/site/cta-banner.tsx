@@ -1,7 +1,7 @@
 import * as React from 'react';
 
-import { ButtonLink } from '@/components/ui/button';
-import { Heading, Text } from '@/components/ui/typography';
+import { ButtonLink } from '@/components/primitives/button';
+import { Heading, Text } from '@/components/primitives/typography';
 import { trackClick } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
 

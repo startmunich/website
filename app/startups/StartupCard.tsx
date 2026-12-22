@@ -3,12 +3,12 @@
 import Link from 'next/link';
 import posthog from 'posthog-js';
 
+import { Badge } from '@/components/primitives/badge';
+import { Card, CardMedia } from '@/components/primitives/card';
+import { Text } from '@/components/primitives/typography';
 import { LogoImage } from '@/components/site/logo-image';
 import { initials } from '@/components/site/profile-card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardMedia } from '@/components/ui/card';
-import { Text } from '@/components/ui/typography';
 import { cn } from '@/lib/utils';
 
 interface Founder {

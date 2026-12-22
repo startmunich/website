@@ -5,15 +5,15 @@ import { useRouter } from 'next/navigation';
 import posthog from 'posthog-js';
 import type { ReactNode } from 'react';
 
+import { Badge } from '@/components/primitives/badge';
+import { Button, ButtonLink } from '@/components/primitives/button';
+import { Card } from '@/components/primitives/card';
+import { Section } from '@/components/primitives/section';
+import { Heading, Text } from '@/components/primitives/typography';
 import { LinkedInIcon } from '@/components/site/brand-icons';
 import { LogoImage } from '@/components/site/logo-image';
 import { initials } from '@/components/site/profile-card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
-import { Button, ButtonLink } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Section } from '@/components/ui/section';
-import { Heading, Text } from '@/components/ui/typography';
 import type { Company } from '@/lib/types';
 
 function DetailBlock({ title, children }: { title: string; children: ReactNode }) {

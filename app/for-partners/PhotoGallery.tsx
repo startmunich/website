@@ -5,8 +5,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
 
-import { Button } from '@/components/ui/button';
-import { SectionHeader } from '@/components/ui/section';
+import { Button } from '@/components/primitives/button';
+import { SectionHeader } from '@/components/primitives/section';
 
 const PAGE_SIZE = 6;
 

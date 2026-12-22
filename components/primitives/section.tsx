@@ -1,7 +1,7 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import * as React from 'react';
 
-import { Eyebrow, Heading, Text } from '@/components/ui/typography';
+import { Eyebrow, Heading, Text } from '@/components/primitives/typography';
 import { cn } from '@/lib/utils';
 
 /**

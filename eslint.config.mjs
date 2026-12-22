@@ -6,6 +6,8 @@ import simpleImportSort from 'eslint-plugin-simple-import-sort';
 // @ts-expect-error -- no types for this plugin
 import unusedImports from 'eslint-plugin-unused-imports';
 
+import { designSystem } from './eslint.design-system.js';
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
@@ -25,6 +27,13 @@ const config = [
       'playwright-report',
       'test-results',
       'public',
+      // Vendored from the START Munich design system registry: never edited here.
+      'components/ui',
+      'components/logo.tsx',
+      'components/theme-provider.tsx',
+      'lib/fonts.ts',
+      'lib/utils.ts',
+      'eslint.design-system.js',
     ],
   },
   ...compat.extends('next/core-web-vitals', 'next/typescript'),
@@ -54,10 +63,9 @@ const config = [
       'simple-import-sort/imports': 'error',
       'simple-import-sort/exports': 'error',
 
-      // `cn` is our own helper in `@/lib/utils`. There is also an unrelated
-      // npm package called `cn`, which resolves to a different implementation
-      // that silently ships duplicate class-merging logic. Keep the import
-      // alias-only so a stray `from 'cn'` fails at review time, not at runtime.
+      // `@/lib/utils` re-exports `cn` from shadcn's `cn` package (installed by
+      // the design system). App code imports it from the alias so there is one
+      // place to change; only the vendored registry files import 'cn' directly.
       'no-restricted-imports': [
         'error',
         {
@@ -86,6 +94,20 @@ const config = [
     files: ['next.config.js'],
     rules: {
       '@typescript-eslint/no-require-imports': 'off',
+    },
+  },
+  // START Munich design system guardrails (tokens, radius, fonts, Base UI, Lucide).
+  ...designSystem({ css: 'app/globals.css', files: ['**/*.{ts,tsx}'] }),
+  {
+    // Classes that are real but not Tailwind utilities: the static `dark` on
+    // <html>, the sub-brand theme scopes in globals.css, and Cloudflare
+    // Turnstile's mount point.
+    files: ['**/*.{ts,tsx}'],
+    rules: {
+      'better-tailwindcss/no-unknown-classes': [
+        'error',
+        { ignore: ['^dark$', '^theme-(labs|rtsh|rtss)$', '^cf-turnstile$'] },
+      ],
     },
   },
 ];

@@ -2,9 +2,9 @@
 
 import { useState } from 'react';
 
-import { BulletList } from '@/components/ui/bullet-list';
-import { Card } from '@/components/ui/card';
-import { Heading, Text } from '@/components/ui/typography';
+import { BulletList } from '@/components/primitives/bullet-list';
+import { Card } from '@/components/primitives/card';
+import { Heading, Text } from '@/components/primitives/typography';
 import { cn } from '@/lib/utils';
 
 import { type Department, departments } from './data';
@@ -133,6 +133,7 @@ export function DepartmentPicker() {
           {departments.map((dept) => {
             const isActive = dept.id === activeId;
             return (
+              // eslint-disable-next-line no-restricted-syntax -- icon tile picker, not a UI control.
               <button
                 key={dept.id}
                 type="button"

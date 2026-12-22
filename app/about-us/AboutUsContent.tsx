@@ -1,16 +1,16 @@
 import { EyeIcon, ZapIcon } from 'lucide-react';
 import Image from 'next/image';
 
+import { Card } from '@/components/primitives/card';
+import { IconTile } from '@/components/primitives/icon-tile';
+import { Reveal } from '@/components/primitives/reveal';
+import { Container, Section, SectionHeader } from '@/components/primitives/section';
+import { Eyebrow, Heading, Text } from '@/components/primitives/typography';
 import { CtaBanner } from '@/components/site/cta-banner';
 import { PageHero } from '@/components/site/page-hero';
 import { ProfileCard } from '@/components/site/profile-card';
 import { HeroStat, HeroStats } from '@/components/site/stat';
-import { Card } from '@/components/ui/card';
-import { IconTile } from '@/components/ui/icon-tile';
-import { Reveal } from '@/components/ui/reveal';
-import { Container, Section, SectionHeader } from '@/components/ui/section';
 import { Separator } from '@/components/ui/separator';
-import { Eyebrow, Heading, Text } from '@/components/ui/typography';
 import { getCurrentBoard } from '@/lib/members';
 import { siteLinks } from '@/lib/site';
 import { cn } from '@/lib/utils';

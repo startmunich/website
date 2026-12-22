@@ -3,6 +3,20 @@
 import { BriefcaseIcon, MapPinIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
+import { Badge } from '@/components/primitives/badge';
+import { Button } from '@/components/primitives/button';
+import { Card } from '@/components/primitives/card';
+import { IconTile } from '@/components/primitives/icon-tile';
+import { Input } from '@/components/primitives/input';
+import { Section } from '@/components/primitives/section';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/primitives/select';
+import { Heading, Text } from '@/components/primitives/typography';
 import { BrandPanel, CtaBanner } from '@/components/site/cta-banner';
 import { EmbedHeightReporter } from '@/components/site/embed-height-reporter';
 import { EmptyState } from '@/components/site/empty-state';
@@ -10,22 +24,8 @@ import { InfoPopover } from '@/components/site/info-popover';
 import { PageHero } from '@/components/site/page-hero';
 import { Pager } from '@/components/site/pager';
 import { HeroStat, HeroStats } from '@/components/site/stat';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Field, FieldLabel } from '@/components/ui/field';
-import { IconTile } from '@/components/ui/icon-tile';
-import { Input } from '@/components/ui/input';
-import { Section } from '@/components/ui/section';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Heading, Text } from '@/components/ui/typography';
 import { siteLinks } from '@/lib/site';
 import type { Company } from '@/lib/types';
 

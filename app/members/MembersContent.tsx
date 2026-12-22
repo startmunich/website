@@ -3,17 +3,17 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
+import { Card, CardMedia } from '@/components/primitives/card';
+import { IconTile } from '@/components/primitives/icon-tile';
+import { Reveal } from '@/components/primitives/reveal';
+import { Container, Section, SectionHeader } from '@/components/primitives/section';
+import { Eyebrow } from '@/components/primitives/typography';
 import { EmbedHeightReporter } from '@/components/site/embed-height-reporter';
 import { EmptyState } from '@/components/site/empty-state';
 import { PageHero } from '@/components/site/page-hero';
 import { HeroStat, HeroStats } from '@/components/site/stat';
-import { Card, CardMedia } from '@/components/ui/card';
-import { IconTile } from '@/components/ui/icon-tile';
 import { Progress } from '@/components/ui/progress';
-import { Reveal } from '@/components/ui/reveal';
-import { Container, Section, SectionHeader } from '@/components/ui/section';
 import { Separator } from '@/components/ui/separator';
-import { Eyebrow } from '@/components/ui/typography';
 import { getBoards, getMemberBatches } from '@/lib/members';
 
 import { BoardsSection } from './BoardsSection';

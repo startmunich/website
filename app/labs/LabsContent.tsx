@@ -1,9 +1,9 @@
 import Image from 'next/image';
 
+import { NoiseTexture } from '@/components/primitives/noise-texture';
+import { Container } from '@/components/primitives/section';
 import { EmbedHeightReporter } from '@/components/site/embed-height-reporter';
 import { Faq } from '@/components/site/faq';
-import { NoiseTexture } from '@/components/ui/noise-texture';
-import { Container } from '@/components/ui/section';
 import { trackClick } from '@/lib/analytics';
 
 import { Glow, LabsCard, LabsCta, LabsHeading, LabsLabel, LabsSection } from './components';

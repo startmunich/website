@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
-import { Prose } from '@/components/ui/prose';
-import { Section } from '@/components/ui/section';
-import { Heading } from '@/components/ui/typography';
+import { Prose } from '@/components/primitives/prose';
+import { Section } from '@/components/primitives/section';
+import { Heading } from '@/components/primitives/typography';
 import { OG_IMAGES } from '@/lib/metadata';
 
 export const metadata: Metadata = {

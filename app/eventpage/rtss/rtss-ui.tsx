@@ -43,14 +43,14 @@ export function TicketCta({ location }: { location: 'header' | 'schedule' | 'fin
       href={rtssConfig.ticketUrl}
       {...trackClick('ticket_cta_clicked', { page: 'rtss', location })}
       className={cn(
-        'inline-flex shrink-0 items-center gap-2.5 rounded-full bg-muted-foreground py-1.5 pr-5 pl-1.5 text-base text-brand-navy transition-colors hover:bg-white',
-        location !== 'finale' && 'shadow-[0_6px_18px_-4px] shadow-brand-pink/60',
+        'inline-flex shrink-0 items-center gap-2.5 rounded-full bg-muted-foreground py-1.5 pr-5 pl-1.5 text-base text-brand-stratos transition-colors hover:bg-white',
+        location !== 'finale' && 'shadow-[0_6px_18px_-4px] shadow-brand-razzmatazz/60',
       )}
     >
       <span
         className={cn(
           'grid size-10 place-items-center rounded-full text-white',
-          location === 'finale' ? 'bg-brand-navy' : 'bg-brand-pink',
+          location === 'finale' ? 'bg-brand-stratos' : 'bg-brand-razzmatazz',
         )}
       >
         <TicketIcon className="size-6 max-sm:size-5" />

@@ -4,9 +4,9 @@ import Script from 'next/script';
 import posthog from 'posthog-js';
 import { type FormEvent, useState } from 'react';
 
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/primitives/button';
+import { Input } from '@/components/primitives/input';
 import { Field, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
@@ -84,7 +84,7 @@ export function WaitlistForm() {
             onChange={(e) => setWaitlistEmail(e.target.value)}
             disabled={disabled}
             placeholder="Email address"
-            className="h-12 flex-1 bg-foreground text-background placeholder:text-background/50"
+            className="h-12 flex-1 bg-foreground text-background placeholder:text-background/50 dark:bg-foreground"
           />
           <Button
             type="submit"

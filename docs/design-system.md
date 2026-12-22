@@ -1,42 +1,47 @@
 # Design system
 
-The START Munich site is built from one set of tokens and one set of components. This page is the
-reference for both. If you are about to write a hex value, a `rounded-[…]`, an inline `style`, or a
-hand-styled `<button>`, there is almost certainly a token or component for it below.
+The START Munich site is built on the shared
+[START Munich design system](https://github.com/startmunich/design-system) (private): a shadcn/ui
+registry with the START CI colours, the Geist type family and the `base-nova` components on Base UI.
+This page is the website's reference on top of it. If you are about to write a hex value, a
+`rounded-[…]`, an inline `style`, or a hand-styled `<button>`, there is almost certainly a token or
+component for it below, and `pnpm lint` will tell you so (`eslint.design-system.js`).
 
 Stack: **Tailwind CSS 4** (CSS-first config, no `tailwind.config.ts`) + **shadcn/ui on Base UI**
-(`base-nova` style, `@base-ui/react`) + **React 19**.
+(`base-nova` style, `@base-ui/react`) + **React 19**. The agent-facing rules are in
+`.claude/skills/start-design-system/SKILL.md`, installed from the registry.
 
 ## Tokens
 
-All tokens live in [`app/globals.css`](../app/globals.css), in three layers. Each layer may only
-reference the one above it.
+All tokens live in [`app/globals.css`](../app/globals.css), in three layers:
 
-1. **Brand palette** (`--brand-pink`, `--brand-navy`, `--brand-blue`, `--brand-indigo`): raw
-   colours.
-2. **Semantic tokens** (`--background`, `--primary`, …): what components use. Defined on `:root`
-   because the site is dark-only.
+1. **Design-system tokens** (`:root` light, `.dark` dark): installed by
+   `pnpm dlx shadcn@latest init startmunich/design-system/base`. Don't edit them here; change them
+   in the design-system repo and re-run the init. The site is dark-only, so `<html>` always carries
+   `.dark` and only the dark values apply.
+2. **Website layer**: the site-only tokens (`--surface`, `--success`) and the sub-brand themes.
 3. **Tailwind theme** (`@theme inline`): exposes the tokens as utilities (`bg-primary`,
    `text-muted-foreground`, `rounded-2xl`, `shadow-glow`, …).
 
 ### Colour
 
-| Utility                              | Role                                                      |
-| ------------------------------------ | --------------------------------------------------------- |
-| `bg-background` / `text-foreground`  | Page background (navy `#00002c`) and body text (white)    |
-| `bg-primary` / `text-primary`        | Brand pink `#d0006f`: CTAs, eyebrows, affixes, highlights |
-| `text-primary-foreground`            | Text on a primary fill                                    |
-| `bg-secondary`                       | Brand blue `#011152`                                      |
-| `bg-card`                            | Translucent raised surface (5% white)                     |
-| `bg-surface`                         | Opaque raised surface (indigo), for gradients and panels  |
-| `bg-popover`                         | Opaque floating surface (menus, popovers, sheets)         |
-| `bg-muted` / `text-muted-foreground` | Subdued fill / secondary text (68% white)                 |
-| `bg-accent`                          | Hover fill for interactive surfaces                       |
-| `border-border` / `border-input`     | Hairlines / form-control borders                          |
-| `ring-ring`                          | Focus ring                                                |
-| `text-success` / `text-destructive`  | Status                                                    |
-| `bg-brand-pink`, `text-brand-navy`   | Raw palette, only where a colour must not follow a theme  |
-| `text-linkedin`, `text-instagram`    | Third-party marks                                         |
+| Utility                                     | Role                                                        |
+| ------------------------------------------- | ----------------------------------------------------------- |
+| `bg-background` / `text-foreground`         | Page background (Stratos `#00002c`) and body text           |
+| `bg-primary` / `text-primary`               | Munich Razzmatazz `#d0006f`: CTAs, eyebrows, affixes        |
+| `text-primary-foreground`                   | Text on a primary fill                                      |
+| `bg-secondary`                              | Quiet navy fill                                             |
+| `bg-card`                                   | Raised surface (navy, one step up from the page)            |
+| `bg-surface`                                | Site-only alias of `card`, for `Card variant="solid"`       |
+| `bg-popover`                                | Floating surface (menus, popovers, sheets)                  |
+| `bg-muted` / `text-muted-foreground`        | Subdued fill / secondary text                               |
+| `bg-accent`                                 | Hover fill for interactive surfaces                         |
+| `border-border` / `border-input`            | Hairlines / form-control borders                            |
+| `ring-ring`                                 | Focus ring                                                  |
+| `text-success` / `text-destructive`         | Status (`success` is site-only; the CI defines none)        |
+| `bg-chart-1` … `bg-chart-5`                 | Data series (CI network colours), e.g. event kinds          |
+| `bg-brand-razzmatazz`, `text-brand-stratos` | Raw CI palette, only where a colour must not follow a theme |
+| `text-linkedin`, `text-instagram`           | Third-party marks                                           |
 
 Use opacity modifiers for tiers (`text-foreground/80`, `border-primary/30`) rather than new colours.
 White text over photography (`text-white`) is the one intentional exception, because it must not
@@ -44,7 +49,8 @@ follow a theme.
 
 ### Radius
 
-One knob, `--radius` (`0.75rem`); the scale is derived from it.
+One knob, `--radius` (`0.625rem`, shadcn's default, from the design system); the scale is derived
+from it with shadcn's multipliers.
 
 | Utility        | Used for                                   |
 | -------------- | ------------------------------------------ |
@@ -59,8 +65,12 @@ No arbitrary radii (`rounded-[1.75rem]`). A sub-brand that needs squarer or roun
 
 ### Typography
 
-Avenir Next (500 body, 600/700 UI emphasis, 900 display) and JetBrains Mono (Labs only), both loaded
-with `next/font` in [`app/fonts.ts`](../app/fonts.ts). Use the components, not raw sizes:
+The **Geist** family from the design system: `font-sans` (Geist) for everything, `font-mono` (Geist
+Mono) for Labs and figures, `font-serif` / `font-pixel` available but unused. They are loaded once
+by `fontVariables` from [`lib/fonts.ts`](../lib/fonts.ts) (vendored) on `<html>`. The one addition
+is a static Geist Black cut in [`app/fonts.ts`](../app/fonts.ts), used only by `text-outline`: the
+variable font's overlapping contours show through `-webkit-text-stroke`. Use the components, not raw
+sizes:
 
 | Component                  | Renders                                                |
 | -------------------------- | ------------------------------------------------------ |
@@ -105,40 +115,61 @@ semantic tokens under a class, so every shared component works inside them uncha
 | ------------- | ------------------------------------------------------- |
 | `.theme-labs` | Black, teal accent, mono body copy, near-square corners |
 | `.theme-rtsh` | Deep teal, mint accent                                  |
-| `.theme-rtss` | Midnight navy, brand-pink accent, Figtree display face  |
+| `.theme-rtss` | Midnight navy, Razzmatazz accent, poster-style layout   |
 
 Wrap the microsite root in the class. Do not hard-code a sub-brand's colours in markup.
 
-**Re-declare every token a sub-brand changes.** `:root` defines `--card-foreground` and
-`--popover-foreground` as `var(--foreground)`, and that `var()` is substituted _at `:root`_ — the
-resulting value is then inherited down, so overriding only `--foreground` leaves cards and popovers
-on the old colour. A theme that changes `--foreground` must set `--card-foreground` and
-`--popover-foreground` alongside it. Same for `--ring: var(--primary)`: declare it per theme rather
-than relying on the `:root` substitution.
+These three are campaign looks specific to the website and live in `app/globals.css`, not in the
+design system (which ships its own `theme-global`, `theme-hack`, `theme-summit` and
+`theme-fellowship` from the CI).
+
+**Re-declare every token a sub-brand changes.** A `var()` in a custom property is substituted where
+it is declared and the result is inherited, so a theme that changes `--foreground` must set
+`--card-foreground` and `--popover-foreground` alongside it, and declare `--ring` itself.
 
 ## Components
 
-### Primitives: `components/ui/`
+### Design-system components: `components/ui/` (vendored)
 
-shadcn/ui `base-nova` components on Base UI, adapted to the tokens. They follow the current shadcn
-shape: plain function components with a `data-slot` attribute, `cva` variants, and a `cn(...)`
-className that callers can extend. Polymorphism goes through Base UI's `render` prop
-(`<Card render={<Link href="…" />}>`), not `asChild`.
+shadcn/ui `base-nova` components on Base UI, installed verbatim from the design-system registry.
+**Never edit them here**: they are overwritten on update, and ESLint and Prettier skip them so
+`--diff` shows only real upstream changes. Polymorphism goes through Base UI's `render` prop, not
+`asChild`.
 
-| Component                                                                                                                                                                                                                            | Notes                                                                                                                                                                                 |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Button`, `ButtonLink`                                                                                                                                                                                                               | Variants `default`, `inverse`, `outline`, `soft`, `ghost`, `link`, `destructive`; sizes `sm`/`default`/`lg`/`icon*`; `shape="pill"`. `ButtonLink` handles internal vs external links. |
-| `Badge`                                                                                                                                                                                                                              | `default`, `secondary`, `soft`, `outline`, `glass`, `success`, `destructive`                                                                                                          |
-| `Card` (+ `CardMedia`, `CardHeader`, …)                                                                                                                                                                                              | `variant` `default`/`highlight`/`glass`/`solid`, `size`, `interactive`                                                                                                                |
-| `Heading`, `Eyebrow`, `Text`                                                                                                                                                                                                         | The type scale                                                                                                                                                                        |
-| `Section`, `Container`, `SectionHeader`                                                                                                                                                                                              | Layout                                                                                                                                                                                |
-| `Reveal`, `Marquee`                                                                                                                                                                                                                  | Scroll-in and infinite ticker                                                                                                                                                         |
-| `IconTile`, `BulletList`, `Prose`                                                                                                                                                                                                    | Small content patterns                                                                                                                                                                |
-| `Accordion`, `Tabs`, `NavigationMenu`, `Sheet`, `Dialog`, `Popover`, `Tooltip`, `Select`, `ToggleGroup`, `ScrollArea`, `Pagination`, `Progress`, `Avatar`, `Input`, `Textarea`, `Field`, `Skeleton`, `Spinner`, `Empty`, `Separator` | shadcn/Base UI                                                                                                                                                                        |
+```bash
+pnpm dlx shadcn@latest add startmunich/design-system/<name>              # add one
+pnpm dlx shadcn@latest add startmunich/design-system/<name> --diff       # what changed upstream
+pnpm dlx shadcn@latest add startmunich/design-system/<name> --overwrite  # update
+```
 
-Add more with `pnpm dlx shadcn@latest add <name>`, then check the generated imports: the CLI
-sometimes writes `from "cn"`, which must be `from "@/lib/utils"`. It will also offer to overwrite
-`button.tsx`; decline, because ours carries the brand variants.
+Never plain `shadcn add <name>`: that pulls stock shadcn, not START's. Also vendored:
+`components/logo.tsx` (`Logo`, `LogoMark`), `components/theme-provider.tsx`, `lib/fonts.ts`,
+`lib/utils.ts`, `eslint.design-system.js`.
+
+In use: `Accordion`, `Avatar`, `Dialog`, `Empty`, `Field`, `Input`, `NavigationMenu`, `Popover`,
+`Progress`, `Select`, `Separator`, `Sheet`, `Skeleton`, `Spinner`, `Tabs`, `ToggleGroup`, `Tooltip`
+(plus `Button` under the site button).
+
+### Website primitives: `components/primitives/`
+
+The site's own building blocks, composed from `components/ui/` where it fits:
+
+| Component                                         | Notes                                                                                                                                                                                                                                      |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Button`, `ButtonLink`                            | The design-system `Button` with the site's sizes and variants `default`, `inverse`, `outline`, `soft`, `ghost`, `link`, `destructive`; sizes `sm`/`default`/`lg`/`icon*`; `shape="pill"`. `ButtonLink` handles internal vs external links. |
+| `Input`, `SelectTrigger` (+ the other `Select*`)  | Design-system controls at the site's 44px control size                                                                                                                                                                                     |
+| `FilterChip`                                      | Pill `ToggleGroupItem` for category filters                                                                                                                                                                                                |
+| `Badge`                                           | `default`, `secondary`, `soft`, `outline`, `glass`, `success`, `destructive`; two sizes                                                                                                                                                    |
+| `Card` (+ `CardMedia`, `CardHeader`, …)           | `variant` `default`/`highlight`/`glass`/`solid`, `size`, `interactive`, `render` for whole-card links                                                                                                                                      |
+| `Pagination`, `ScrollArea`                        | Button-based pager and a scroll area with a `viewportRef`, for `Pager` and `HorizontalScroller`                                                                                                                                            |
+| `Heading`, `Eyebrow`, `Text`                      | The type scale                                                                                                                                                                                                                             |
+| `Section`, `Container`, `SectionHeader`           | Layout                                                                                                                                                                                                                                     |
+| `Reveal`, `Marquee`                               | Scroll-in and infinite ticker                                                                                                                                                                                                              |
+| `IconTile`, `BulletList`, `Prose`, `NoiseTexture` | Small content patterns                                                                                                                                                                                                                     |
+
+`Badge`, `Card`, `Pagination` and `ScrollArea` are app-owned (built on Base UI) because the
+design-system versions lack what the site uses; each file says why. Before adding another one, check
+whether the registry already has it.
 
 ### Site composites: `components/site/`
 
@@ -169,12 +200,13 @@ Pages render Server Components by default and keep interactivity in small client
 
 ## Rules
 
-- **No hex values or arbitrary colours in markup.** Use a semantic token; if none fits, add one to
-  `globals.css`.
+- **No hex values or arbitrary colours in markup.** Use a semantic token. Brand colours belong in
+  the design system; site-only tokens go in the website layer of `globals.css`.
 - **No inline `style`** except for values computed at runtime (a CMS colour, a marker position, a
   stagger delay). Leave a comment saying why.
 - **No hand-styled interactive elements.** Buttons, links-as-buttons, toggles, tabs, accordions and
-  menus come from `components/ui/`.
+  menus come from `components/ui/` or `components/primitives/`. The few whole-surface `<button>`s
+  (profile cards, timeline nodes, picker tiles) carry an `eslint-disable-next-line` with the reason.
 - **One `<main>` per page**, owned by `SiteChrome`. Pages render sections, not `<main>`.
 - **Navigation and site links** (`siteLinks`, `mainNav`, `standaloneRoutes`) live in
   [`lib/site.ts`](../lib/site.ts).

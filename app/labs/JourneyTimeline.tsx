@@ -21,6 +21,7 @@ export function JourneyTimeline() {
           {timelineItems.map((milestone, index) => {
             const active = expanded === index;
             return (
+              // eslint-disable-next-line no-restricted-syntax -- timeline node (dot + labels), not a UI control.
               <button
                 key={milestone.week}
                 type="button"

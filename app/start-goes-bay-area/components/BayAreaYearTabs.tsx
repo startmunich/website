@@ -4,12 +4,12 @@ import { ArrowRightIcon } from 'lucide-react';
 import Image from 'next/image';
 import type { ReactNode } from 'react';
 
+import { Card } from '@/components/primitives/card';
+import { Reveal } from '@/components/primitives/reveal';
+import { SectionHeader } from '@/components/primitives/section';
+import { Eyebrow, Heading, Text } from '@/components/primitives/typography';
 import { ProfileCard } from '@/components/site/profile-card';
-import { Card } from '@/components/ui/card';
-import { Reveal } from '@/components/ui/reveal';
-import { SectionHeader } from '@/components/ui/section';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Eyebrow, Heading, Text } from '@/components/ui/typography';
 import { bayAreaYearContent } from '@/lib/startGoesBayAreaData';
 import { cn } from '@/lib/utils';
 
@@ -179,7 +179,7 @@ function YearPanel({ year }: { year: BayAreaYearContent }) {
             <p className="mb-6 flex items-center gap-2 text-xs font-bold tracking-[0.18em] text-primary uppercase">
               Scroll <ArrowRightIcon className="size-4" />
             </p>
-            <div className="no-scrollbar -mx-5 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:px-8">
+            <div className="-mx-5 no-scrollbar overflow-x-auto px-5 pb-2 sm:-mx-8 sm:px-8">
               <div className="flex gap-7">
                 {year.teamMembers.map((member) => (
                   <ProfileCard

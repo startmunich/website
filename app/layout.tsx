@@ -3,10 +3,12 @@ import './globals.css';
 import type { Metadata, Viewport } from 'next';
 
 import { SiteChrome } from '@/components/site/site-chrome';
+import { ThemeProvider } from '@/components/theme-provider';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { fontVariables } from '@/lib/fonts';
 import { cn } from '@/lib/utils';
 
-import { avenir, figtree, jetbrainsMono } from './fonts';
+import { geistOutline } from './fonts';
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -71,16 +73,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       suppressHydrationWarning
-      // The site is dark-only: `color-scheme: dark` and the semantic tokens live
-      // on `:root`. The `dark` class is what `@custom-variant dark
-      // (&:is(.dark *))` matches, so without it every `dark:` branch in
-      // components/ui/ is dead code.
-      className={cn('dark', avenir.variable, figtree.variable, jetbrainsMono.variable)}
+      // The site is dark-only. `dark` is on <html> from the first byte (no flash) and
+      // ThemeProvider pins it, so the design system's `.dark` tokens always apply.
+      // Fonts: the Geist family from the design system (`lib/fonts.ts`), plus the
+      // static Geist Black cut that `text-outline` needs (see `./fonts.ts`).
+      className={cn('dark', fontVariables, geistOutline.variable, 'antialiased')}
     >
       <body className="flex min-h-screen flex-col">
-        <TooltipProvider>
-          <SiteChrome>{children}</SiteChrome>
-        </TooltipProvider>
+        <ThemeProvider forcedTheme="dark" enableSystem={false}>
+          <TooltipProvider>
+            <SiteChrome>{children}</SiteChrome>
+          </TooltipProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

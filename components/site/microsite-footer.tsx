@@ -1,4 +1,4 @@
-import { Container } from '@/components/ui/section';
+import { Container } from '@/components/primitives/section';
 import { cn } from '@/lib/utils';
 
 const links = [

@@ -4,9 +4,9 @@ import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { Badge } from '@/components/primitives/badge';
+import { Button } from '@/components/primitives/button';
+import { Card } from '@/components/primitives/card';
 import { cn } from '@/lib/utils';
 
 import { internalEvents, moreImages } from './data';
@@ -33,6 +33,7 @@ function EventRow({
   onSelect: () => void;
 }) {
   return (
+    // eslint-disable-next-line no-restricted-syntax -- selectable list row (icon + text block), not a UI control.
     <button
       type="button"
       aria-pressed={active}

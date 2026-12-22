@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { Card } from '@/components/ui/card';
+import { Card } from '@/components/primitives/card';
 import { groupMarkersByMonth, monthLabels } from '@/lib/eventCalendar';
 import { cn } from '@/lib/utils';
 
@@ -40,13 +40,13 @@ function TimelineMarker({ marker, hovered, onHover }: TimelineMarkerProps) {
       onMouseLeave={() => onHover(null)}
     >
       <div className="relative">
-        {/* Event colour comes from the CMS, so it is set at runtime. */}
+        {/* The colour depends on the event's kind, so it is passed in as a variable. */}
         <div
-          className="size-4 rounded-full transition-all"
-          style={{
-            backgroundColor: marker.color,
-            boxShadow: hovered ? `0 0 0 4px ${marker.color}80` : undefined,
-          }}
+          className={cn(
+            'size-4 rounded-full bg-(--marker) transition-all',
+            hovered && 'shadow-[0_0_0_4px_color-mix(in_oklab,var(--marker)_50%,transparent)]',
+          )}
+          style={{ '--marker': marker.color } as React.CSSProperties}
         />
         <div
           className={cn(
@@ -113,8 +113,8 @@ export function EventTimeline({ markers }: { markers: Marker[] }) {
                 {group.markers.map((marker) => (
                   <div key={marker.eventId} className="flex items-center gap-2">
                     <div
-                      className="size-3 shrink-0 rounded-full"
-                      style={{ backgroundColor: marker.color }}
+                      className="size-3 shrink-0 rounded-full bg-(--marker)"
+                      style={{ '--marker': marker.color } as React.CSSProperties}
                     />
                     <span className="text-sm text-foreground">{marker.title}</span>
                   </div>

@@ -3,9 +3,9 @@
 import { ChevronDownIcon } from 'lucide-react';
 import { useState } from 'react';
 
+import { Button } from '@/components/primitives/button';
 import { EmptyState } from '@/components/site/empty-state';
 import { EventCard } from '@/components/site/event-card';
-import { Button } from '@/components/ui/button';
 import type { StartEvent } from '@/lib/eventTypes';
 import { cn } from '@/lib/utils';
 

@@ -1,5 +1,5 @@
+import { Button, ButtonLink } from '@/components/primitives/button';
 import { InstagramIcon, LinkedInIcon } from '@/components/site/brand-icons';
-import { Button, ButtonLink } from '@/components/ui/button';
 import { siteLinks } from '@/lib/site';
 import { cn } from '@/lib/utils';
 

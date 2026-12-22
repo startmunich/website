@@ -28,7 +28,7 @@ export default function RtssAbout() {
           <h2 className="text-[88px] leading-[1.03] font-medium tracking-[-0.055em] max-[1100px]:text-[76px] max-sm:text-[clamp(2.5rem,11vw,3.5rem)] max-sm:tracking-[-0.06em]">
             Pitch.
             <br />
-            <span className="text-brand-pink">Learn.</span>
+            <span className="text-brand-razzmatazz">Learn.</span>
             <br />
             Connect.
           </h2>

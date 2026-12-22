@@ -8,7 +8,7 @@
 //     transparent. So the field is suppressed over an ellipse that follows the
 //     copy, and the ellipse is derived from the canvas aspect instead of being
 //     a fixed constant. Without this the glow fights the headline.
-//  2. The site decorates with big `bg-brand-pink/10 blur-3xl` divs. This layer
+//  2. The site decorates with big `bg-brand-razzmatazz/10 blur-3xl` divs. This layer
 //     exists to look better than that and cost less, which is why it renders at
 //     a fraction of the canvas size (see `fieldDimensions`) and why the browser
 //     is left to interpolate it upward: at this scale the field is smooth

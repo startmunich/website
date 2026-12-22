@@ -1,10 +1,10 @@
 import * as React from 'react';
 
-import { ButtonLink } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { NoiseTexture } from '@/components/ui/noise-texture';
-import { Reveal } from '@/components/ui/reveal';
-import { Container } from '@/components/ui/section';
+import { ButtonLink } from '@/components/primitives/button';
+import { Card } from '@/components/primitives/card';
+import { NoiseTexture } from '@/components/primitives/noise-texture';
+import { Reveal } from '@/components/primitives/reveal';
+import { Container } from '@/components/primitives/section';
 import { cn } from '@/lib/utils';
 
 /**

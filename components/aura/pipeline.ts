@@ -4,8 +4,8 @@
  * Simpler than the flare pipeline by design. There is no scene texture, no
  * target ping-pong and no logo to rasterize, so the whole pass is a single
  * `frame().pass()` with the shared blue-noise texture and a 64-byte uniform
- * block. The colour and drift values are the `--brand-pink` and
- * `--brand-blue` tokens from `app/globals.css`.
+ * block. The colours are the CI's Razzmatazz (`--brand-razzmatazz`) and a
+ * deep navy-blue the shader blends towards.
  */
 import { type Effect, effect, frame, type Gpu, type Target } from 'vgpu';
 
@@ -13,9 +13,9 @@ import { bestEffort, createBlueNoiseTexture, type Point, runCleanups } from '@/l
 
 import fieldWgsl from './field.wgsl';
 
-/** `--brand-pink` (`#d0006f`). */
+/** `--brand-razzmatazz` (`#d0006f`). */
 const PINK = [208 / 255, 0, 111 / 255] as const;
-/** `--brand-blue` (`#011152`). */
+/** Deep navy-blue (`#011152`), the website's pre-design-system `--brand-blue`. */
 const BLUE = [1 / 255, 17 / 255, 82 / 255] as const;
 
 /**

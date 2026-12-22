@@ -51,6 +51,7 @@ export default function RtssFaq() {
           return (
             <div key={faq.question} className="border-t border-border">
               <h3 className="font-medium">
+                {/* eslint-disable-next-line no-restricted-syntax -- RTSS campaign FAQ disclosure: poster-scale type, not a UI control. */}
                 <button
                   type="button"
                   id={`faq-question-${index}`}
@@ -60,7 +61,7 @@ export default function RtssFaq() {
                   // `group` so the "+" can read the button's own aria-expanded;
                   // on itself `aria-expanded:rotate-45` matched nothing, so it
                   // never turned.
-                  className="group flex w-full cursor-pointer items-center justify-between gap-5 py-[42px] text-left text-[24px] leading-[1.3] tracking-[-0.045em] transition-colors group-aria-expanded:pb-4 hover:text-brand-pink max-[1100px]:text-[22px] max-sm:py-[27px] max-sm:text-[20px] max-sm:tracking-[-0.035em]"
+                  className="group flex w-full cursor-pointer items-center justify-between gap-5 py-[42px] text-left text-[24px] leading-[1.3] tracking-[-0.045em] transition-colors group-aria-expanded:pb-4 hover:text-brand-razzmatazz max-[1100px]:text-[22px] max-sm:py-[27px] max-sm:text-[20px] max-sm:tracking-[-0.035em]"
                 >
                   {faq.question}
                   <span
@@ -91,7 +92,7 @@ export default function RtssFaq() {
                           href={link.href}
                           {...faqLinkEvent(link.href)}
                           tabIndex={isOpen ? 0 : -1}
-                          className="text-foreground underline decoration-brand-pink decoration-2 underline-offset-4"
+                          className="text-foreground underline decoration-brand-razzmatazz decoration-2 underline-offset-4"
                         >
                           {link.label}
                         </a>

@@ -1,7 +1,7 @@
 import Image from 'next/image';
 
-import { ButtonLink } from '@/components/ui/button';
-import { Card, CardMedia } from '@/components/ui/card';
+import { ButtonLink } from '@/components/primitives/button';
+import { Card, CardMedia } from '@/components/primitives/card';
 import { trackClick } from '@/lib/analytics';
 import { isRemoteImage } from '@/lib/images';
 import { cn } from '@/lib/utils';

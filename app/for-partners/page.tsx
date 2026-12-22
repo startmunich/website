@@ -3,17 +3,17 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 
+import { ButtonLink } from '@/components/primitives/button';
+import { Card } from '@/components/primitives/card';
+import { Marquee } from '@/components/primitives/marquee';
+import { Container, Section, SectionHeader } from '@/components/primitives/section';
+import { Eyebrow, Heading, Text } from '@/components/primitives/typography';
 import { BrandPanel } from '@/components/site/cta-banner';
 import { EmbedHeightReporter } from '@/components/site/embed-height-reporter';
 import { Faq } from '@/components/site/faq';
 import { FeatureCard } from '@/components/site/feature-card';
 import { LogoImage, LogoTile } from '@/components/site/logo-image';
 import { PageHero } from '@/components/site/page-hero';
-import { ButtonLink } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Marquee } from '@/components/ui/marquee';
-import { Container, Section, SectionHeader } from '@/components/ui/section';
-import { Eyebrow, Heading, Text } from '@/components/ui/typography';
 import { OG_IMAGES } from '@/lib/metadata';
 import { getAllPartners } from '@/lib/sanityContent';
 

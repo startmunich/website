@@ -2,22 +2,24 @@
 
 Working notes for coding agents on the START Munich website.
 
-Next.js 15 (App Router) + React 19 + TypeScript 5.9 (strict) + Tailwind 4 + shadcn/ui on Base UI,
-deployed to Vercel. Content is **not** in the repo — it is fetched at request time from Sanity, the
-members platform, and Luma. NocoDB survives only for the waitlist write (see "The waitlist
-exception" below).
+Next.js 15 (App Router) + React 19 + TypeScript 5.9 (strict) + Tailwind 4 + the START Munich design
+system (shadcn/ui `base-nova` on Base UI, Geist, Lucide), deployed to Vercel. Content is **not** in
+the repo — it is fetched at request time from Sanity, the members platform, and Luma. NocoDB
+survives only for the waitlist write (see "The waitlist exception" below).
 
 - `README.md` is the human-facing reference (setup, env vars, routes, deployment). Read it before
   touching anything non-trivial.
-- `docs/design-system.md` is the reference for tokens, components and styling rules. Read it before
-  touching any UI.
-- `.github/copilot-instructions.md` is **stale** (it still describes a Next.js 14 "company list"
-  app). Do not trust it; this file and `README.md` win.
+- `.claude/skills/start-design-system/SKILL.md` (from the design-system registry) and
+  `docs/design-system.md` (this site's layer on top) are the UI references. Read both before
+  touching any UI; see "UI: START design system" below.
+- `CLAUDE.md` only imports this file; keep agent instructions here. `.claude/settings.json`
+  pre-approves the check commands below.
 
 ## Commands
 
 Use `pnpm` only. A `preinstall` hook (`scripts/enforce-pnpm.cjs`) fails the install under `npm` or
-`yarn`. Node 24 is required (`.nvmrc` pins the exact patch version).
+`yarn`. Use the Node version in `.nvmrc` (CI reads it via `node-version-file`); `package.json`
+`engines` still says 24, and both currently install and build.
 
 ```bash
 pnpm install                # deps (add with `pnpm add <pkg>`)
@@ -32,17 +34,18 @@ pnpm start                  # serve the production build
 | `pnpm lint` / `pnpm lint:fix` | ESLint 9 flat config                          |
 | `pnpm format:check`           | Prettier check                                |
 | `pnpm format:write`           | Prettier write                                |
+| `pnpm test`                   | Vitest unit tests (`tests/unit/`)             |
 | `pnpm test:e2e`               | Playwright — needs a server on `:3000` first  |
 | `pnpm test:e2e:ui`            | Playwright UI mode                            |
 | `pnpm package-manager:check`  | Asserts pnpm hygiene (e.g. no `package-lock`) |
 
 ### Before you open a PR
 
-These four are exactly what CI runs (`.github/workflows/quality.yml`), in fail-fast order. They must
-all pass locally:
+These are what CI runs (`.github/workflows/quality.yml`), in fail-fast order. They must all pass
+locally, along with the unit tests and a production build for anything that touches pages:
 
 ```bash
-pnpm format:check && pnpm typecheck && pnpm lint
+pnpm format:check && pnpm typecheck && pnpm lint && pnpm test && pnpm build
 ```
 
 CI additionally runs `commitlint` on every commit message and `pnpm package-manager:check`, so
@@ -52,8 +55,10 @@ commit messages must be Conventional Commits (`feat(startups): ...`, `fix: ...`)
 
 ```
 app/            Routes (App Router), layouts, API route handlers
-components/ui/  Primitives: shadcn/ui (base-nova, Base UI) + typography/layout primitives
-components/site/ Site composites (header, footer, hero, cards, CTA, FAQ…) built from ui/
+components/ui/  Design-system components, vendored from startmunich/design-system (never edit)
+components/primitives/ The site's Button/ButtonLink, Card, Badge, Input, typography and layout
+components/site/ Site composites (header, footer, hero, cards, CTA, FAQ…)
+components/logo.tsx, components/theme-provider.tsx, lib/fonts.ts, lib/utils.ts  Vendored too
 components/aura, components/flare  WebGPU visuals (vgpu)
 lib/            Data fetching, types, shared metadata, hooks
 sanity/         Sanity client (client.ts) and GROQ queries (queries.ts)
@@ -136,22 +141,45 @@ See `docs/design-system.md` for the full reference. The short version:
 - Tokens live in `app/globals.css` (Tailwind 4, CSS-first; there is no `tailwind.config.ts`). Use
   the semantic utilities (`bg-background`, `text-primary`, `bg-card`, `text-muted-foreground`,
   `border-border`, `rounded-2xl`, `shadow-glow`…), never hex literals or arbitrary colours. The raw
-  palette (`brand-pink`, `brand-navy`, `brand-blue`) is for the rare colour that must not follow a
+  CI palette (`brand-razzmatazz`, `brand-stratos`, …) is for the rare colour that must not follow a
   theme.
 - Compose pages from components: `Section`/`Container`/`SectionHeader` for layout,
-  `Heading`/`Eyebrow`/`Text` for type, `Button`/`ButtonLink`/`Badge`/`Card` and the
-  `components/site/` composites for everything else. Don't hand-style interactive elements.
+  `Heading`/`Eyebrow`/`Text` for type, `Button`/`ButtonLink`/`Badge`/`Card` from
+  `components/primitives/` and the `components/site/` composites for everything else. Don't
+  hand-style interactive elements.
 - Sub-brand microsites (`/labs`, `/eventpage/rtsh`, `/eventpage/rtss`) wrap their root in
   `.theme-labs` / `.theme-rtsh` / `.theme-rtss`, which re-map the same tokens. Don't hard-code their
   colours.
-- Fonts are loaded with `next/font` in `app/fonts.ts` (Avenir Next, JetBrains Mono for Labs).
+- Fonts: the Geist family, loaded once by `fontVariables` from `@/lib/fonts` on `<html>`
+  (`font-sans`, `font-mono` for Labs). `app/fonts.ts` adds only the static Geist Black cut that
+  `text-outline` needs. No other faces.
 - Merge conditional classes with `cn()` from `@/lib/utils` (`clsx` + `tailwind-merge`) rather than
   string concatenation.
-- `components/ui/` follows the current shadcn/ui (`base-nova`) shape: plain function components with
-  a `data-slot`, `cva` variants, and a `cn(...)` className callers can extend. Polymorphism uses
-  Base UI's `render` prop (`<Card render={<Link href="…" />}>`), not `asChild`. Add components with
-  `pnpm dlx shadcn@latest add <name>`, fix any `from "cn"` import to `@/lib/utils`, and never let
-  the CLI overwrite `button.tsx` (it carries the brand variants).
+- Polymorphism uses Base UI's `render` prop (`<Card render={<Link href="…" />}>`,
+  `<Button nativeButton={false} render={<Link href="…" />}>`), not `asChild`.
+
+### UI: START design system
+
+UI comes from [`startmunich/design-system`](https://github.com/startmunich/design-system), a private
+shadcn/ui registry (base-nova on **Base UI**, START CI tokens, Geist, Lucide). **Read
+`.claude/skills/start-design-system/SKILL.md` before writing or reviewing UI**;
+`docs/design-system.md` covers what this site adds on top (dark-only, sub-brand microsites,
+`components/primitives/`).
+
+- `components/ui/`, `components/logo.tsx`, `components/theme-provider.tsx`, `lib/fonts.ts`,
+  `lib/utils.ts`, `eslint.design-system.js`, the design-system tokens in `app/globals.css` and that
+  skill are vendored from the registry: never edit them here. Fix things in the design-system repo,
+  then update with `pnpm dlx shadcn@latest add startmunich/design-system/<name> --overwrite` (needs
+  `gh auth login`). Check drift with `--diff`. ESLint and Prettier skip the vendored files.
+- Missing component? `pnpm dlx shadcn@latest add startmunich/design-system/<name>`, never plain
+  `shadcn add <name>` (that pulls stock shadcn, not START's).
+- Site-specific variants and sizes go in a wrapper in `components/primitives/` (see `button.tsx`),
+  not in `components/ui/`.
+- Colours are semantic tokens only (`bg-primary`, `text-muted-foreground`, `bg-chart-1`); no Radix,
+  no `asChild`, Lucide icons only. `pnpm lint` enforces this via `eslint.design-system.js`; a
+  genuine exception gets an `eslint-disable-next-line` with the reason.
+- The site is dark-only: `<html>` always has `dark`, and `ThemeProvider` pins it (`forcedTheme`).
+  Don't add a mode toggle without a decision to ship light mode.
 
 ### Types
 
@@ -210,12 +238,26 @@ configures no event source and takes the empty/Luma-fallback path.
 - Native build permissions and CVE pins for transitive deps go in `pnpm-workspace.yaml`
   (`allowBuilds` / `overrides`), **not** `package.json`.
 
+## Deployment
+
+- Vercel, connected to the GitHub repo: every PR gets a preview deployment, `main` deploys to
+  production (www.startmunich.de). There is no `vercel.json`; config is in `next.config.js`.
+- `.github/workflows/e2e.yml` runs the Playwright smoke suite against each successful preview
+  (Vercel's `deployment_status` event; previews are protected, so it uses
+  `VERCEL_AUTOMATION_BYPASS_SECRET`). Production deploys are skipped.
+- CMS edits go live through the Sanity webhook to `/api/revalidate` (tag-based, needs
+  `SANITY_REVALIDATE_SECRET`), otherwise within the one-hour ISR window. Never write to the Sanity
+  dataset from this repo or from an agent session: content is edited in Sanity Studio (`website-cms`
+  repo).
+
 ## Gotchas
 
 - `pnpm-workspace.yaml` is not a workspace config in the usual sense — it's where the dependency
   `overrides` live. Editing `package.json` to pin a transitive dep does nothing.
 - There is no `vercel.json`. Redirects, image config, and the permanent `/home` → `/` redirect all
   live in `next.config.js`.
+- The `.dark` class on `<html>` matters: without it the design-system tokens fall back to their
+  light values and every `dark:` variant in `components/ui/` stops applying.
 - Tailwind 4 is configured in CSS (`app/globals.css`) via `@tailwindcss/postcss`; there is no
   `tailwind.config.ts`. Prettier's Tailwind plugin reads the same file (`tailwindStylesheet` in
   `prettier.config.mjs`), so custom tokens sort correctly.
