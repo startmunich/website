@@ -93,7 +93,8 @@ function transformStartup(row: StartupProjection): Company {
             name: founder.name,
             role: founder.role || 'Founder',
             batch: (founder.batch || '').trim(),
-            imageUrl: imageUrl(founder.imageUrl, 160) ?? fallbackAvatar(founder.name, 80, '4f46e5'),
+            // No photo: the avatar shows the founder's initials (PersonAvatar), not a generated image.
+            imageUrl: imageUrl(founder.imageUrl, 160),
             linkedinUrl: founder.linkedin || undefined,
           },
         ]
@@ -320,6 +321,21 @@ export async function getNewsItems(): Promise<NewsItem[]> {
 
 /* ----------------------------------------------------------- member stories */
 
+/**
+ * Stock portraits uploaded with the seed `memberStory` documents (Dorian Wegner,
+ * Lucas Meyer, Anna Schmidt). They are not photos of real members, so they are
+ * never shown: those stories fall back to initials until a real headshot is
+ * uploaded in Sanity (a new upload gets a new asset id and shows up again).
+ */
+const STOCK_PORTRAIT_ASSETS = [
+  'fb953a300d93831e29fe389b2fe767fb94ebe81d',
+  '02cd34e8e5893e8c597d698e4360a6142beec2a4',
+  '8c2a722ed05bd12a1c12e816c09fa90fab1e801c',
+];
+
+const isStockPortrait = (url: string | undefined) =>
+  !!url && STOCK_PORTRAIT_ASSETS.some((asset) => url.includes(asset));
+
 export async function getMemberStories(): Promise<MemberStory[]> {
   try {
     const rows = await sanityFetch<
@@ -342,7 +358,9 @@ export async function getMemberStories(): Promise<MemberStory[]> {
         name: row.name || '',
         role: [row.role, row.company].filter(Boolean).join(', '),
         quote: (row.quote || '').trim(),
-        portraitUrl: imageUrl(row.portrait, 160),
+        portraitUrl: isStockPortrait(row.portrait?.asset?.url)
+          ? undefined
+          : imageUrl(row.portrait, 160),
       }));
   } catch (error) {
     console.error('Error fetching member stories from Sanity:', error);

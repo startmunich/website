@@ -3,13 +3,13 @@ import { HeroSplit } from '@/components/blocks/hero-split';
 import { TestimonialGrid } from '@/components/blocks/testimonial-grid';
 import { EmbedHeightReporter } from '@/components/site/embed-height-reporter';
 import { joinAction } from '@/components/site/join-action';
+import { PersonAvatar } from '@/components/site/person-avatar';
 import { Photo } from '@/components/site/photo';
 import { TextLink } from '@/components/site/text-link';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Section, SectionHeader } from '@/components/ui/section';
-import { getMemberStories } from '@/lib/sanityContent';
+import { getAllMemberStories } from '@/lib/memberStories';
 
-import { memberStories, timelineEvents } from './data';
+import { timelineEvents } from './data';
 import { DepartmentPicker } from './DepartmentPicker';
 import { InternalEvents } from './InternalEvents';
 
@@ -31,35 +31,13 @@ const specials = [
   },
 ];
 
-function Portrait({ name, src }: { name: string; src?: string }) {
-  return (
-    <Avatar className="size-12">
-      {src && <AvatarImage src={src} alt="" className="object-cover" />}
-      <AvatarFallback>{name.slice(0, 1)}</AvatarFallback>
-    </Avatar>
-  );
-}
-
 export default async function MemberJourneyContent() {
-  // Hand-picked alumni stories from this repo first, then any added in Sanity (`memberStory`).
-  const cmsStories = await getMemberStories();
-  const curatedNames = new Set(memberStories.map((story) => story.name));
-  const stories = [
-    ...memberStories.map((story) => ({
-      quote: story.story,
-      name: story.name,
-      role: `${story.role}, ${story.company.replace(' | ', ' and ')}`,
-      media: <Portrait name={story.name} src={story.image} />,
-    })),
-    ...cmsStories
-      .filter((story) => !curatedNames.has(story.name))
-      .map((story) => ({
-        quote: story.quote,
-        name: story.name,
-        role: story.role,
-        media: <Portrait name={story.name} src={story.portraitUrl} />,
-      })),
-  ];
+  const stories = (await getAllMemberStories()).map((story) => ({
+    quote: story.quote,
+    name: story.name,
+    role: story.role,
+    media: <PersonAvatar name={story.name} src={story.portraitUrl} className="size-12" />,
+  }));
   const join = joinAction();
 
   return (

@@ -35,17 +35,6 @@ export interface InternalEvent {
   images: string[];
 }
 
-export interface MemberStory {
-  id: string;
-  name: string;
-  role: string;
-  company: string;
-  image: string;
-  story: string;
-  department: string;
-  logos?: { src: string; url?: string }[];
-}
-
 export const timelineEvents: TimelineEvent[] = [
   {
     id: 'application',
@@ -216,60 +205,5 @@ export const internalEvents: InternalEvent[] = [
     category: 'Networking',
     frequency: '',
     images: ['/memberJourney/startupVisit/1-opt.png', '/memberJourney/startupVisit/2-opt.png'],
-  },
-];
-
-export const memberStories: MemberStory[] = [
-  {
-    id: 'story-1',
-    name: 'Felix Haas',
-    role: 'Founder & Investor',
-    company: 'IDNow | Bits & Pretzels',
-    image: '/memberJourney/alumni/FelixHaas-opt.png',
-    story:
-      'At START Munich, I laid the foundation for my current network. From this starting point, I built several companies, invested in more than 80 start-ups and helped set up Bits & Pretzels.',
-    department: 'Alumni',
-    logos: [
-      {
-        src: 'https://cdn.prod.website-files.com/65f98ea7c70b10b668ccbeb3/65f98ea7c70b10b668ccbeea_Vectors-Wrapper.svg',
-        url: 'https://www.idnow.io/',
-      },
-      {
-        src: 'https://cdn.prod.website-files.com/65f98ea7c70b10b668ccbeb3/65f98ea7c70b10b668ccbece_logo.svg',
-        url: 'https://www.bitsandpretzels.com/',
-      },
-    ],
-  },
-  {
-    id: 'story-3',
-    name: 'Elisabeth Goebel',
-    role: 'Early Operator',
-    company: 'ZeitAI | CDTM',
-    image: '/memberJourney/alumni/Elisa-opt.png',
-    story:
-      'START is where things actually happen. I co-founded ISAR Unfiltered, met people who think and move the way I do, and built a network that directly led me to where I am today: Early Operator at a YC-backed AI startup.',
-    department: 'People',
-    logos: [
-      {
-        src: 'https://cdn.prod.website-files.com/6902359088cc8683c4db0171/69249d98617b1b96682cca65_44a5d2ba9e6004a1281eed9068c62a95_zeitai-logo-opt.png',
-        url: 'https://www.zeit.ai/',
-      },
-    ],
-  },
-  {
-    id: 'story-2',
-    name: 'Joshua Cornelius',
-    role: 'Co-Founder',
-    company: 'Freeletics | CDTM',
-    image: '/memberJourney/alumni/JoshuaCornelius-opt.png',
-    story:
-      'Before we founded Freeletics, START Munich - in addition to CDTM - gave my co-founder and me the ideal opportunity to make first contacts in the Munich startup scene.',
-    department: 'Alumni',
-    logos: [
-      {
-        src: 'https://cdn.prod.website-files.com/65f98ea7c70b10b668ccbeb3/65f98ea7c70b10b668ccbeef_5eb3c929c8c4590004435152-opt.png',
-        url: 'https://www.freeletics.com/',
-      },
-    ],
   },
 ];
