@@ -21,8 +21,13 @@ export function formatEventDate(startAt: string, timeZone?: string | null): stri
 /**
  * One event as a square-cornered hairline card, the same family as the news
  * cards: the Luma cover on top (covers are square), then kind and date, the
- * title and the place. Below sm the cover becomes a thumbnail beside the text. With a registration URL the whole card links out in a
+ * title and the place. Below sm the cover becomes a thumbnail beside the text,
+ * as tall as the card. With a registration URL the whole card links out in a
  * new tab; without one it is a plain card, never `href="#"`.
+ *
+ * Every card in a grid has the same height at every width: the meta row never
+ * wraps, the title is clamped to two lines and the place to one (both keep
+ * their height when short or missing; the full text is in `title`).
  */
 export function EventTile({
   event,
@@ -34,7 +39,7 @@ export function EventTile({
   const place = event.isOnline ? 'Online' : event.location;
   const body = (
     <>
-      <div className="relative aspect-square w-28 shrink-0 self-start overflow-hidden border-r bg-surface-subtle sm:w-auto sm:self-auto sm:border-r-0 sm:border-b">
+      <div className="relative w-28 shrink-0 overflow-hidden border-r bg-surface-subtle sm:aspect-square sm:w-auto sm:border-r-0 sm:border-b">
         {event.coverImageUrl ? (
           <Image
             src={event.coverImageUrl}
@@ -53,21 +58,29 @@ export function EventTile({
       </div>
       <div className="flex min-w-0 flex-1 items-start gap-4 p-4 sm:p-5">
         <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <Badge variant="secondary">{EVENT_KIND_LABELS[event.kind]}</Badge>
+          <div className="flex min-w-0 items-center gap-3">
+            <Badge variant="secondary" className="shrink-0">
+              {EVENT_KIND_LABELS[event.kind]}
+            </Badge>
             {date && (
               <time
                 dateTime={event.startAt}
-                className="text-label-13 text-muted-foreground tabular-nums"
+                className="truncate text-label-13 text-muted-foreground tabular-nums"
               >
                 {date}
               </time>
             )}
           </div>
-          <h3 className="line-clamp-3 text-heading-16 text-foreground sm:text-heading-20">
+          <h3
+            title={event.title}
+            className="line-clamp-2 min-h-[2lh] text-heading-16 text-foreground sm:text-heading-20"
+          >
             {event.title}
           </h3>
-          {place && <p className="line-clamp-1 text-copy-14 text-muted-foreground">{place}</p>}
+          <p title={place || undefined} className="truncate text-copy-14 text-muted-foreground">
+            {/* Reserve the line when there is no place, so the card keeps its height. */}
+            {place || '\u00a0'}
+          </p>
         </div>
         {event.registrationUrl && (
           <ArrowUpRightIcon

@@ -101,3 +101,25 @@ test.describe('events page', () => {
     await expect(page.getByTestId('event-count').first()).toHaveText(/^[1-9]\d*$/);
   });
 });
+
+test.describe('event cards', () => {
+  // Long titles and missing places used to make cards in one grid different heights.
+  for (const width of [390, 768, 1440]) {
+    test(`every past-event card has the same height at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/events');
+      if (await sectionIsEmpty(page, 'past')) {
+        await expect(page.getByTestId('past-events-empty')).toBeVisible();
+        return;
+      }
+      const heights = await page
+        .getByTestId('past-events')
+        .locator(':scope > ul > li > *')
+        .evaluateAll((cards) =>
+          cards.map((card) => Math.round(card.getBoundingClientRect().height)),
+        );
+      expect(heights.length).toBeGreaterThan(0);
+      expect(new Set(heights).size, `card heights: ${heights.join(', ')}`).toBe(1);
+    });
+  }
+});
