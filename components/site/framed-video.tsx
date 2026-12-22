@@ -4,13 +4,26 @@ import { PauseIcon, PlayIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 /**
- * The hero film: muted, looping, framed like any START photo. It only plays
- * on its own when the visitor allows motion, and it always has a pause
+ * A muted, looping film framed like any START photo (microsite heroes). It only
+ * plays on its own when the visitor allows motion, and it always has a pause
  * control (start-brand: no loop over five seconds without one).
  */
-export function LabsVideo() {
+export function FramedVideo({
+  src,
+  poster,
+  label,
+  className,
+}: {
+  src: string;
+  poster: string;
+  /** What the film shows, for screen readers. */
+  label: string;
+  /** Box classes, e.g. the aspect ratio (default 16:9). */
+  className?: string;
+}) {
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
 
@@ -36,18 +49,23 @@ export function LabsVideo() {
   }
 
   return (
-    <div className="relative aspect-video overflow-hidden rounded-lg bg-muted shadow-border">
+    <div
+      className={cn(
+        'relative aspect-video overflow-hidden rounded-lg bg-muted shadow-border',
+        className,
+      )}
+    >
       <video
         ref={ref}
         muted
         loop
         playsInline
         preload="metadata"
-        poster="/labs/videos/START_LABS_poster.jpg"
-        aria-label="START Labs participants at an event"
+        poster={poster}
+        aria-label={label}
         className="size-full object-cover"
       >
-        <source src="/labs/videos/START_LABS_trimmed_video.mp4" type="video/mp4" />
+        <source src={src} type="video/mp4" />
       </video>
       <Button
         variant="contrast"

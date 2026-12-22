@@ -2,6 +2,7 @@ import { CheckIcon, XIcon } from 'lucide-react';
 
 import { Faq } from '@/components/blocks/faq';
 import { EmbedHeightReporter } from '@/components/site/embed-height-reporter';
+import { FramedVideo } from '@/components/site/framed-video';
 import { MicrositeFooter, MicrositeHeader } from '@/components/site/microsite-chrome';
 import { buttonVariants } from '@/components/ui/button';
 import { Container, Section, SectionHeader } from '@/components/ui/section';
@@ -10,7 +11,6 @@ import { cn } from '@/lib/utils';
 import { ApplyLink, LabsLabel } from './components';
 import { criteria, formatSpecs, labsFaqs } from './data';
 import { JourneyTimeline } from './JourneyTimeline';
-import { LabsVideo } from './LabsVideo';
 
 const navLinks = [
   { label: 'About', href: '#about' },
@@ -60,7 +60,11 @@ function Hero() {
             </p>
           </div>
         </div>
-        <LabsVideo />
+        <FramedVideo
+          src="/labs/videos/START_LABS_trimmed_video.mp4"
+          poster="/labs/videos/START_LABS_poster.jpg"
+          label="START Labs participants pitching and meeting at an event"
+        />
         <div className="flex flex-col items-center gap-4 py-12 sm:flex-row sm:justify-center sm:gap-8">
           <p className="text-label-13 text-muted-foreground">This edition is organised by</p>
           <div className="flex items-center gap-6">

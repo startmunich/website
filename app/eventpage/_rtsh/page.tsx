@@ -1,17 +1,15 @@
-import { ArrowRightIcon } from 'lucide-react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 
-import { ButtonLink } from '@/components/primitives/button';
-import { Card } from '@/components/primitives/card';
-import { Container, Section, SectionHeader } from '@/components/primitives/section';
-import { Eyebrow, Heading, Text } from '@/components/primitives/typography';
-import { Faq, type FaqItem } from '@/components/site/faq';
-import { MicrositeFooter } from '@/components/site/microsite-footer';
+import { Faq, type FaqItem } from '@/components/blocks/faq';
+import { StatsRow } from '@/components/blocks/stats-row';
+import { FramedVideo } from '@/components/site/framed-video';
+import { MicrositeFooter, MicrositeHeader } from '@/components/site/microsite-chrome';
+import { buttonVariants } from '@/components/ui/button';
+import { Container, Section, SectionHeader } from '@/components/ui/section';
 import { cn } from '@/lib/utils';
 
 import BrevoForm from './BrevoForm';
-import HeroVideo from './HeroVideo';
 
 export const metadata: Metadata = {
   title: 'Join the Waitlist for START Hack Munich 2026',
@@ -29,23 +27,23 @@ export const metadata: Metadata = {
         url: '/eventpage/rtsh/og-image.jpg',
         width: 1200,
         height: 800,
-        alt: 'START Hack Munich 2026 — 24 hours from idea to demo',
+        alt: 'START Hack Munich 2026: 24 hours from idea to demo',
       },
     ],
   },
 };
 
 const facts = [
-  { label: 'When', value: '21–22 Nov', sub: '2026 · Sat–Sun' },
+  { label: 'When', value: '21–22 Nov 2026', sub: 'Saturday–Sunday' },
   { label: 'Where', value: 'Audimax', sub: 'TU Munich' },
-  { label: 'Who', value: '250 builders', sub: 'all fields welcome' },
-  { label: 'Format', value: '24h build', sub: 'demo on stage' },
+  { label: 'Who', value: '250 builders', sub: 'All fields welcome' },
+  { label: 'Format', value: '24-hour build', sub: 'Demo on stage' },
 ];
 
 const stats = [
-  { value: '24h', label: 'to build' },
-  { value: '250', label: 'builders' },
-  { value: '1', label: 'demo you’re proud of' },
+  { value: '24h', label: 'To build' },
+  { value: '250', label: 'Builders' },
+  { value: '1', label: 'Demo you’re proud of' },
 ];
 
 const challengePartners = [
@@ -53,201 +51,208 @@ const challengePartners = [
   { name: 'revel8', logo: '/eventpage/rtsh/revel8_logo.svg' },
 ];
 
+const navLinks = [
+  { label: 'About', href: '#about' },
+  { label: 'Partners', href: '#partners' },
+  { label: 'FAQ', href: '#faq' },
+  { label: 'Waitlist', href: '#waitlist' },
+];
+
+const mailClass = 'font-medium text-foreground underline underline-offset-4';
+
 const faqs: FaqItem[] = [
   {
-    id: 'waitlist',
     question: "What's the waitlist?",
     answer:
       'Applications for the hackathon open on Luma in October 2026, with limited spots. Join the waitlist now and we’ll get you in first when it goes live, before the wider announcement.',
   },
   {
-    id: 'when',
     question: 'When and where will the hackathon take place?',
     answer:
       '21–22 November 2026 (Saturday–Sunday), in the Audimax at TU München, Arcisstraße 21, 80333 Munich. The full schedule and the challenges drop closer to the day.',
   },
   {
-    id: 'who',
     question: 'Who can join?',
     answer:
-      'Any student with curiosity and a spark of creativity! Whether you’re studying engineering, computer science, physics, math, business, or management, if you love solving real-world problems, this hackathon is for you.',
+      'Any student with curiosity and a spark of creativity. Whether you’re studying engineering, computer science, physics, math, business, or management, if you love solving real-world problems, this hackathon is for you.',
   },
   {
-    id: 'cost',
     question: 'What does it cost, and what do I bring?',
     answer:
       'Taking part is free. Bring a laptop, a charger and a good mood. We’ve got the food, drinks and the space. A blanket helps if you plan to build through the night.',
   },
   {
-    id: 'team',
     question: 'Do I need to have a team in advance?',
     answer:
-      'Nope! You can apply solo. We’ll have a matchmaking session at the start of the event, so there’s plenty of time to find your dream team.',
+      'No. You can apply solo. We’ll have a matchmaking session at the start of the event, so there’s plenty of time to find your dream team.',
   },
   {
-    id: 'alone',
     question: 'Can I participate alone?',
     answer:
-      'You can apply alone, but you’ll need a team to compete. Don’t worry, we’ll help you find one!',
+      'You can apply alone, but you’ll need a team to compete. Don’t worry, we’ll help you find one.',
   },
   {
-    id: 'contact',
     question: 'Still have questions?',
     answer: (
       <>
         Talk to us any time:{' '}
-        <a href="mailto:s.nalliboyana@startmunich.de">s.nalliboyana@startmunich.de</a> or{' '}
-        <a href="mailto:s.park@startmunich.de">s.park@startmunich.de</a>.
+        <a className={mailClass} href="mailto:s.nalliboyana@startmunich.de">
+          s.nalliboyana@startmunich.de
+        </a>{' '}
+        or{' '}
+        <a className={mailClass} href="mailto:s.park@startmunich.de">
+          s.park@startmunich.de
+        </a>
+        .
       </>
     ),
   },
 ];
 
-/** START Hack Munich microsite. Everything inside `.theme-hack` picks up the START Hack sub-brand. */
+/**
+ * START Hack Munich microsite (unrouted while the event is between editions;
+ * `/eventpage/rtsh` redirects elsewhere). Everything inside `.theme-hack`
+ * picks up the START Hack sub-brand and stays dark.
+ */
 export default function RtshPage() {
   return (
-    <div id="top" className="theme-hack [--radius:1rem]">
-      <section className="relative flex min-h-[92svh] flex-col justify-center overflow-hidden pt-32 pb-10">
-        <HeroVideo src="/eventpage/rtsh/green-video.mp4" poster="/eventpage/rtsh/og-image.jpg" />
-        <div className="absolute inset-0 bg-linear-to-b from-background/95 via-background/80 to-background" />
-        <div className="absolute inset-0 bg-[radial-gradient(120%_75%_at_50%_45%,color-mix(in_oklab,var(--background)_88%,transparent)_0%,transparent_62%)]" />
-
-        <Container size="narrow" className="relative z-10">
-          <Heading size="display" className="mt-5 max-w-[15ch] lg:text-7xl">
-            START Hack Munich 2026
-          </Heading>
-          <Text variant="lead" className="mt-6 max-w-[46ch]">
-            Munich&apos;s most entrepreneurial hackathon is back. 250 builders, one weekend, real
-            challenges from real startups,{' '}
-            <span className="text-foreground">21–22 November 2026 at the TUM Audimax.</span>
-          </Text>
-          <ButtonLink
+    <div className="theme-hack min-h-svh overflow-x-clip">
+      <MicrositeHeader
+        name="START Hack Munich 2026"
+        shortName="START Hack"
+        links={navLinks}
+        skipTo="#about"
+        action={
+          <a
             href="#waitlist"
-            size="lg"
-            shape="pill"
-            className="mt-8 hover:-translate-y-0.5"
+            className={cn(buttonVariants({ variant: 'contrast' }), 'rounded-full')}
           >
-            Join the waitlist <ArrowRightIcon />
-          </ButtonLink>
-        </Container>
+            Join the waitlist
+          </a>
+        }
+      />
 
-        <Container size="narrow" className="relative z-10 mt-16">
-          <dl className="grid grid-cols-2 border-t border-border/60 sm:grid-cols-4">
-            {facts.map((fact, i) => (
-              <div
-                key={fact.label}
-                className={cn(
-                  'border-border/60 py-7 pr-4 pl-5 sm:px-6',
-                  i < 2 && 'border-b sm:border-b-0',
-                  i < 3 && 'sm:border-r',
-                )}
-              >
-                <dt className="text-2xs font-bold tracking-[0.2em] text-muted-foreground/80 uppercase">
-                  {fact.label}
-                </dt>
-                <dd className="mt-2.5 text-xl leading-tight font-black text-primary uppercase">
-                  {fact.value}
-                  <small className="mt-0.5 block text-sm font-medium text-muted-foreground normal-case">
-                    {fact.sub}
-                  </small>
+      <section aria-labelledby="rtsh-title">
+        <Container>
+          <div className="grid-page gap-y-8 pt-16 pb-12 md:pt-24 lg:pt-32 lg:pb-16">
+            <h1
+              id="rtsh-title"
+              className="col-span-full text-display-40 text-foreground md:text-display-56 lg:col-span-7 lg:text-display-64"
+            >
+              START Hack Munich 2026
+              <span className="block text-muted-foreground">
+                From hello world to hello users in 24 hours.
+              </span>
+            </h1>
+            <div className="col-span-full flex flex-col gap-8 lg:col-span-4 lg:col-start-9 lg:self-end">
+              <p className="text-copy-18 text-muted-foreground">
+                Munich&rsquo;s most entrepreneurial hackathon is back. 250 builders, one weekend,
+                real challenges from real startups, 21–22 November 2026 at the TUM Audimax.
+              </p>
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <a href="#waitlist" className={cn(buttonVariants({ size: 'xl' }), 'rounded-full')}>
+                  Join the waitlist
+                </a>
+                <a
+                  href="#faq"
+                  className={cn(buttonVariants({ variant: 'outline', size: 'xl' }), 'rounded-full')}
+                >
+                  Read the FAQ
+                </a>
+              </div>
+            </div>
+          </div>
+          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg bg-border shadow-border md:grid-cols-4">
+            {facts.map((fact) => (
+              <div key={fact.label} className="flex flex-col gap-1 bg-background p-4 md:p-6">
+                <dt className="text-label-13 text-muted-foreground">{fact.label}</dt>
+                <dd className="flex flex-col gap-0.5">
+                  <span className="text-label-16 font-medium text-foreground tabular-nums md:text-label-18">
+                    {fact.value}
+                  </span>
+                  <span className="text-label-13 text-muted-foreground">{fact.sub}</span>
                 </dd>
               </div>
             ))}
           </dl>
+          <FramedVideo
+            src="/eventpage/rtsh/green-video.mp4"
+            poster="/eventpage/rtsh/og-image.jpg"
+            label="Teams building at START Hack Munich"
+            className="mt-4"
+          />
         </Container>
       </section>
 
-      <Section spacing="lg" container="narrow">
+      <Section id="about" className="scroll-mt-16">
         <SectionHeader
-          className="max-w-[62ch]"
-          title={
-            <span className="text-primary normal-case">
-              Turn a simple idea into something people can click.
-            </span>
-          }
-          size="h3"
-          description="START Hack Munich brings together 250 innovators from all fields and backgrounds together to solve real-world challenges in just 24 hours. We help you keep the scope tight, mentors jump in when you are stuck, and the room stays friendly and focused. You prototype, test with people nearby, and polish just enough to show it. No experience required. Bring your laptop and curiosity. By the end you can say hello users for real, with a demo you are proud to share and a path to keep going."
+          align="split"
+          label="About"
+          title="Turn a simple idea into something people can click."
+          description="START Hack Munich brings together 250 builders from all fields and backgrounds to solve real-world challenges in just 24 hours. We help you keep the scope tight, mentors jump in when you are stuck, and the room stays friendly and focused. You prototype, test with people nearby, and polish just enough to show it. No experience required: bring your laptop and curiosity. By the end you can say hello users for real, with a demo you are proud to share and a path to keep going."
         />
+        <StatsRow items={stats} className="mt-12 md:mt-16" />
       </Section>
 
-      <Section spacing="none" container="narrow" className="pb-20">
-        <div className="grid gap-4 sm:grid-cols-3">
-          {stats.map((stat) => (
-            <Card
-              key={stat.label}
-              variant="solid"
-              size="lg"
-              className="items-center text-center shadow-2xl shadow-scrim/20"
-            >
-              <div className="px-(--card-spacing)">
-                <div className="text-5xl leading-none font-black tracking-tight text-primary uppercase sm:text-6xl">
-                  {stat.value}
-                </div>
-                <div className="mt-3 text-xs font-bold tracking-widest text-muted-foreground uppercase">
-                  {stat.label}
-                </div>
-              </div>
-            </Card>
-          ))}
-        </div>
-      </Section>
-
-      <Section spacing="none" container="narrow" className="pb-20">
-        <Heading size="h3" className="text-primary/75">
-          Challenge Partners
-        </Heading>
-        <div className="mt-9 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-input bg-input md:grid-cols-4">
+      <Section id="partners" divider aria-labelledby="partners-heading" className="scroll-mt-16">
+        <SectionHeader
+          title={<span id="partners-heading">Challenge partners</span>}
+          description="The companies setting this year’s challenges. More to be announced."
+        />
+        <ul className="mt-12 grid grid-cols-2 border-t border-l md:grid-cols-4">
           {challengePartners.map((partner) => (
-            <div
+            <li
               key={partner.name}
-              className="flex min-h-23 items-center justify-center bg-surface p-7"
+              className="flex aspect-3/2 items-center justify-center border-r border-b p-6"
             >
               <Image
                 src={partner.logo}
                 alt={partner.name}
                 width={240}
                 height={90}
-                className="max-h-10 w-auto max-w-full object-contain"
+                className="h-10 w-auto max-w-full object-contain"
               />
-            </div>
+            </li>
           ))}
-          {Array.from({ length: 2 }).map((_, i) => (
-            <div
-              key={i}
-              className="flex min-h-23 items-center justify-center bg-surface p-7 text-xs font-bold tracking-[0.08em] text-muted-foreground uppercase"
+          {['first', 'second'].map((slot) => (
+            <li
+              key={slot}
+              className="flex aspect-3/2 items-center justify-center border-r border-b p-6 text-label-14 text-muted-foreground"
             >
-              coming soon
-            </div>
+              Coming soon
+            </li>
           ))}
+        </ul>
+      </Section>
+
+      <Faq id="faq" className="scroll-mt-16 border-t" title="Questions and answers" items={faqs} />
+
+      <Section id="waitlist" divider aria-labelledby="waitlist-heading" className="scroll-mt-16">
+        <div className="grid-page gap-y-10">
+          <div className="col-span-full flex flex-col gap-4 lg:col-span-5">
+            <p className="text-label-14 font-medium text-muted-foreground">Limited to 250 spots</p>
+            <h2
+              id="waitlist-heading"
+              className="text-display-32 text-foreground md:text-display-48"
+            >
+              Sign up for the waiting list
+            </h2>
+            <p className="text-copy-18 text-muted-foreground">
+              The waitlist gets first pick. Register now, and we&rsquo;ll bring you in the moment
+              applications open.
+            </p>
+          </div>
+          <div className="col-span-full flex justify-center rounded-lg bg-card p-4 shadow-border sm:p-8 lg:col-span-6 lg:col-start-7">
+            <BrevoForm />
+          </div>
         </div>
       </Section>
 
-      <Section spacing="none" container="narrow" className="pb-20" containerClassName="max-w-4xl">
-        <SectionHeader
-          align="center"
-          title={<span className="text-primary">Frequently Asked Questions</span>}
-          size="h3"
-        />
-        <Faq items={faqs} defaultValue={['waitlist']} />
-      </Section>
-
-      <Section id="waitlist" spacing="none" container="narrow" className="scroll-mt-24 pb-24">
-        <Card className="items-center gap-4 border-border bg-linear-to-br from-secondary to-surface px-6 py-12 text-center shadow-2xl shadow-scrim/20 sm:px-12 sm:py-16">
-          <Eyebrow className="tracking-[0.24em]">Limited to 250 spots</Eyebrow>
-          <Heading size="h3" className="text-primary">
-            Sign up for the waiting list.
-          </Heading>
-          <Text variant="lead" className="max-w-[44ch]">
-            The waitlist gets first pick. Register now, and we&apos;ll bring you in the moment
-            applications open.
-          </Text>
-          <div className="mt-6 flex w-full justify-center">
-            <BrevoForm />
-          </div>
-        </Card>
-      </Section>
-
-      <MicrositeFooter label="START Hack Munich" />
+      <MicrositeFooter
+        name="START Hack Munich 2026"
+        description="Munich’s most entrepreneurial hackathon: 250 builders, 24 hours, 21–22 November 2026 at the TUM Audimax."
+        links={navLinks}
+      />
     </div>
   );
 }
