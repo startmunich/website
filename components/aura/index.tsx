@@ -48,7 +48,12 @@ export function Aura({ className }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [live, setLive] = useState(false);
   // The field is a navy-and-pink veil tuned for the dark hero; over the washed-out
-  // light hero it only muddies the photo, so light mode skips it (and the GPU work).
+  // light hero it only muddies the photo, so light mode hides it and skips the GPU
+  // work. The markup must not depend on the theme: the server cannot know it, so
+  // rendering differently on the client's first pass is a hydration mismatch
+  // (React #418). CSS hides the field instead (`hidden dark:block`; next-themes sets
+  // the `dark` class before hydration), and only the effect, which runs after
+  // mount, reads the resolved theme.
   const { resolvedTheme } = useTheme();
   const off = resolvedTheme === 'light';
 
@@ -78,13 +83,17 @@ export function Aura({ className }: { className?: string }) {
     return () => {
       disposed = true;
       renderer?.dispose();
+      // Back to the fallback, so a later switch to dark crossfades in again.
+      setLive(false);
     };
   }, [off]);
 
-  if (off) return null;
-
   return (
-    <div aria-hidden data-aura="" className={cn('pointer-events-none absolute inset-0', className)}>
+    <div
+      aria-hidden
+      data-aura=""
+      className={cn('pointer-events-none absolute inset-0 hidden dark:block', className)}
+    >
       <div className={cn(FALLBACK_CLASSES, FADE_CLASSES, live ? 'opacity-0' : 'opacity-100')} />
       <canvas
         ref={canvasRef}
