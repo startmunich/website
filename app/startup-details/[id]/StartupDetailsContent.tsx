@@ -1,195 +1,149 @@
-'use client';
-
-import { ExternalLinkIcon, XIcon } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import posthog from 'posthog-js';
-import type { ReactNode } from 'react';
-
-import { Badge } from '@/components/primitives/badge';
-import { Button, ButtonLink } from '@/components/primitives/button';
-import { Card } from '@/components/primitives/card';
-import { Section } from '@/components/primitives/section';
-import { Heading, Text } from '@/components/primitives/typography';
-import { LinkedInIcon } from '@/components/site/brand-icons';
+import { ArticleLayout } from '@/components/blocks/article-layout';
+import { CtaBand } from '@/components/blocks/cta-band';
+import { initials } from '@/components/site/initials';
 import { LogoImage } from '@/components/site/logo-image';
-import { initials } from '@/components/site/profile-card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { applicationsOpen } from '@/lib/applications';
 import type { Company } from '@/lib/types';
 
-function DetailBlock({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="flex flex-col gap-3">
-      <Heading as="h2" size="h4">
-        {title}
-      </Heading>
-      {children}
-    </section>
-  );
+import { StartupLinks } from './StartupLinks';
+import { websiteUrl } from './website';
+
+function formatUpdated(value?: string) {
+  if (!value) return undefined;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return undefined;
+  return `Updated ${date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`;
 }
 
+/** The profile as Markdown, for the layout's "Copy page" (agents and notes). */
+function toMarkdown(company: Company, facts: Array<[string, string]>) {
+  return [
+    `# ${company.name}`,
+    company.summary,
+    facts.map(([label, value]) => `- ${label}: ${value}`).join('\n'),
+    company.website ? `Website: ${websiteUrl(company.website)}` : '',
+    company.description ? `## About\n\n${company.description}` : '',
+    company.founders.length > 0
+      ? `## Founders\n\n${company.founders
+          .map((founder) => `- ${founder.name}${founder.role ? `, ${founder.role}` : ''}`)
+          .join('\n')}`
+      : '',
+    `Source: https://www.startmunich.de/startup-details/${company.id}`,
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+}
+
+/**
+ * `/startup-details/[id]` on the article layout: breadcrumb, name, logo and summary with the
+ * company's links, a ruled fact box, the description and the founders. "Copy page" in the aside
+ * copies the profile as Markdown.
+ */
 export default function StartupDetailsContent({ company }: { company: Company }) {
-  const router = useRouter();
-
-  const handleBack = () => {
-    // Prefer browser history so the previous scroll position is restored.
-    // Fall back to /startups for direct entries (e.g. shared link).
-    if (typeof window !== 'undefined' && window.history.length > 1) {
-      router.back();
-    } else {
-      router.push('/startups');
-    }
-  };
-
   const programmes =
     company.supportingPrograms
       ?.split(',')
-      .map((p) => p.trim())
+      .map((programme) => programme.trim())
       .filter(Boolean) ?? [];
 
+  const facts: Array<[string, string]> = [
+    ['Founded', String(company.foundingYear ?? '')],
+    ['Category', company.category.join(', ')],
+    ['Programmes', programmes.join(', ')],
+    ['Location', company.isMTZ ? 'MTZ, Munich' : ''],
+  ].filter((fact): fact is [string, string] => Boolean(fact[1]));
+
+  const open = applicationsOpen();
+
   return (
-    <Section spacing="sm" container="narrow" className="pt-8">
-      <Card size="lg" variant="solid" className="gap-8">
-        <Button
-          variant="outline"
-          size="icon-sm"
-          shape="pill"
-          onClick={handleBack}
-          aria-label="Back to startups"
-          className="absolute top-4 right-4 z-10"
-        >
-          <XIcon className="size-5" />
-        </Button>
-
-        <div className="flex flex-col gap-6 px-(--card-spacing) md:flex-row">
-          <div className="flex h-48 w-full shrink-0 items-center justify-center rounded-xl border-2 border-border bg-logo-surface p-6 transition-colors hover:border-primary md:w-48">
-            {/* Variable-aspect company logo; max-w/max-h with auto-sizing. */}
-            <LogoImage
-              src={company.logoUrl}
-              name={company.name}
-              alt={`${company.name} logo`}
-              className="h-auto max-h-full w-auto max-w-full object-contain"
-            />
+    <ArticleLayout
+      title={company.name}
+      breadcrumbs={[{ label: 'Startups', href: '/startups' }]}
+      date={formatUpdated(company.lastUpdated)}
+      markdown={toMarkdown(company, facts)}
+      byline={
+        <div className="flex flex-col gap-6">
+          <div className="flex items-center gap-4">
+            <span className="flex size-16 shrink-0 items-center justify-center rounded-lg bg-surface-subtle p-2 shadow-border">
+              <LogoImage
+                src={company.logoUrl}
+                name={company.name}
+                alt={`${company.name} logo`}
+                loading="eager"
+                className="max-h-full w-auto max-w-full"
+                fallbackClassName="text-label-13"
+              />
+            </span>
+            {company.summary && <p className="text-copy-18 text-foreground">{company.summary}</p>}
           </div>
-
-          <div className="flex flex-1 flex-col gap-4">
-            <Heading size="h1" className="normal-case">
-              {company.name}
-            </Heading>
-            <div className="flex flex-wrap gap-2">
-              {company.category.map((cat) => (
-                <Badge key={cat} variant="soft" size="sm">
-                  {cat}
-                </Badge>
-              ))}
-            </div>
-            {company.lastUpdated && (
-              <Text variant="small">
-                Information Updated{' '}
-                {new Date(company.lastUpdated).toLocaleDateString('en-US', {
-                  year: 'numeric',
-                  month: 'short',
-                  day: 'numeric',
-                })}
-              </Text>
-            )}
-            <div className="flex flex-wrap gap-2">
-              {company.website && (
-                <ButtonLink
-                  href={`https://${company.website}`}
-                  variant="soft"
-                  size="sm"
-                  onClick={() =>
-                    posthog.capture('startup_website_clicked', {
-                      startup_id: company.id,
-                      startup_name: company.name,
-                      website: company.website,
-                    })
-                  }
-                >
-                  <ExternalLinkIcon />
-                  Visit Website
-                </ButtonLink>
-              )}
-              {company.companyLinkedin && (
-                <ButtonLink href={company.companyLinkedin} variant="soft" size="sm">
-                  <LinkedInIcon className="size-4" />
-                  Visit LinkedIn
-                </ButtonLink>
-              )}
-            </div>
-          </div>
+          <StartupLinks company={company} />
         </div>
-
-        <div className="flex flex-col gap-8 px-(--card-spacing)">
-          <DetailBlock title="About">
-            <Text>{company.description}</Text>
-          </DetailBlock>
-
-          {programmes.length > 0 && (
-            <DetailBlock title="Programs">
-              <div className="flex flex-wrap gap-2">
-                {programmes.map((program) => (
-                  <Badge key={program} variant="glass" className="rounded-lg font-medium">
-                    {program}
-                  </Badge>
-                ))}
-              </div>
-            </DetailBlock>
-          )}
-
-          <DetailBlock title="Company Info">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <Card size="sm" className="gap-1">
-                <Text variant="label" className="px-(--card-spacing)">
-                  Founded
-                </Text>
-                <p className="px-(--card-spacing) font-semibold text-foreground">
-                  {company.foundingYear}
-                </p>
-              </Card>
+      }
+      footer={
+        <CtaBand
+          title="Build the next one with us"
+          description="Join START Munich and start your company with founders who have done it before."
+          actions={[
+            open
+              ? { label: 'Apply now', href: '/join-start/2026' }
+              : { label: 'Join the waitlist', href: '/apply' },
+            { label: 'All startups', href: '/startups' },
+          ]}
+        />
+      }
+    >
+      {facts.length > 0 && (
+        <dl className="grid-ruled grid-cols-2 overflow-hidden rounded-lg text-copy-14">
+          {facts.map(([label, value]) => (
+            <div key={label} className="flex flex-col gap-1 p-4">
+              <dt className="text-label-13 text-muted-foreground">{label}</dt>
+              <dd className="text-label-14 text-foreground">{value}</dd>
             </div>
-          </DetailBlock>
+          ))}
+          {facts.length % 2 === 1 && <div aria-hidden="true" />}
+        </dl>
+      )}
 
-          {company.founders.length > 0 && (
-            <DetailBlock title={company.founders.length > 1 ? 'Founders' : 'Founder'}>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {company.founders.map((founder) => (
-                  <Card key={founder.name} size="sm" className="flex-row items-center gap-4 px-4">
-                    <Avatar className="size-16 border-2 border-border">
-                      <AvatarImage src={founder.imageUrl} alt={founder.name} />
-                      <AvatarFallback className="bg-primary font-bold text-primary-foreground">
-                        {initials(founder.name)}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-foreground">
+      {company.description && (
+        <>
+          <h2>About</h2>
+          <p>{company.description}</p>
+        </>
+      )}
+
+      {company.founders.length > 0 && (
+        <>
+          <h2>{company.founders.length > 1 ? 'Founders' : 'Founder'}</h2>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            {company.founders.map((founder) => (
+              <div key={founder.name} className="flex items-center gap-4">
+                <Avatar size="lg" className="size-14">
+                  {founder.imageUrl && <AvatarImage src={founder.imageUrl} alt="" />}
+                  <AvatarFallback>{initials(founder.name)}</AvatarFallback>
+                </Avatar>
+                <div className="flex min-w-0 flex-col">
+                  <span className="text-label-16 font-medium">
+                    {founder.linkedinUrl ? (
+                      <a href={founder.linkedinUrl} target="_blank" rel="noreferrer">
                         {founder.name}
-                        {founder.batch && (
-                          <span className="ml-2 font-normal text-muted-foreground">
-                            (Batch: {founder.batch})
-                          </span>
-                        )}
-                      </p>
-                      <Text variant="small">{founder.role}</Text>
-                    </div>
-                    {founder.linkedinUrl && (
-                      <ButtonLink
-                        href={founder.linkedinUrl}
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label={`${founder.name} on LinkedIn`}
-                        className="text-primary"
-                      >
-                        <LinkedInIcon className="size-5" />
-                      </ButtonLink>
+                        <span className="sr-only"> on LinkedIn (opens in a new tab)</span>
+                      </a>
+                    ) : (
+                      founder.name
                     )}
-                  </Card>
-                ))}
+                  </span>
+                  <span className="text-copy-14 text-muted-foreground">
+                    {[founder.role, founder.batch && `Batch ${founder.batch}`]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>
+                </div>
               </div>
-            </DetailBlock>
-          )}
-        </div>
-      </Card>
-    </Section>
+            ))}
+          </div>
+        </>
+      )}
+    </ArticleLayout>
   );
 }
