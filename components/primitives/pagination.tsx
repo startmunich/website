@@ -1,6 +1,6 @@
 /**
  * Pagination for client-side pagers (`components/site/pager.tsx`): round icon
- * buttons built from the site `Button`. App-owned because the design-system
+ * buttons built from the site `Button`. App-owned because the START Munich UI
  * `Pagination` (`components/ui/pagination`) renders URL links, not buttons.
  */
 import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from 'lucide-react';

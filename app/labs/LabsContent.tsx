@@ -18,7 +18,7 @@ const navLinks = [
 
 function LabsNavigation() {
   return (
-    <header className="fixed inset-x-0 top-0 z-50 bg-black/65 backdrop-blur-md">
+    <header className="fixed inset-x-0 top-0 z-50 bg-scrim/65 backdrop-blur-md">
       <Container size="narrow" className="flex h-20 items-center justify-between">
         <a href="#" className="flex flex-col gap-0.5 py-2 leading-none">
           <span className="text-lg font-black tracking-tight uppercase">START Labs</span>
@@ -63,7 +63,7 @@ function HeroSection() {
         >
           <source src="/labs/videos/START_LABS_trimmed_video.mp4" type="video/mp4" />
         </video>
-        <div className="absolute inset-0 bg-linear-to-b from-black/50 via-black/60 to-black/95" />
+        <div className="absolute inset-0 bg-linear-to-b from-scrim/50 via-scrim/60 to-scrim/95" />
         <div className="hidden md:block">
           <NoiseTexture noiseOpacity={0.15} />
         </div>
@@ -322,7 +322,7 @@ function FaqSection() {
           sizes="(max-width: 1280px) 100vw, 1280px"
           className="object-cover opacity-50 transition-all duration-700 group-hover:scale-105 group-hover:opacity-70"
         />
-        <div className="absolute inset-0 bg-linear-to-r from-black/80 via-black/40 to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-r from-scrim/80 via-scrim/40 to-transparent" />
         <div className="absolute top-1/2 left-8 flex -translate-y-1/2 flex-col gap-2">
           <LabsLabel className="text-primary">{'// Everything you need to know'}</LabsLabel>
           <p className="text-2xl font-black tracking-tight uppercase">Common questions answered</p>

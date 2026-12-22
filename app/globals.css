@@ -7,21 +7,21 @@
  * START Munich website styles
  * ============================================================================
  *
- * 1. Design-system tokens (:root / .dark): installed from the START Munich
- *    design system (`shadcn init startmunich/design-system/base`). Do not edit
- *    them here; change them in startmunich/design-system and re-run the init.
+ * 1. START Munich UI tokens (:root / .dark): installed from START Munich UI
+ *    (`shadcn init startmunich/ui/base`). Do not edit them here; change them in
+ *    startmunich/ui and re-run the init.
  *    Also the sub-brand classes: `.theme-summit` (Road to START Summit) and
  *    `.theme-hack` (START Hack) re-map the same semantic tokens, so every shared
  *    component works inside them.
  * 2. Website layer: the few site-only tokens.
  * 3. Tailwind theme (@theme inline): exposes the tokens as utilities.
  *
- * The site is dark-only: <html> always carries `.dark`. See docs/design-system.md.
+ * The site is dark-only: <html> always carries `.dark`. See docs/ui.md.
  */
 
 @custom-variant dark (&:is(.dark *));
 
-/* 1. Design-system tokens -------------------------------------------------- */
+/* 1. START Munich UI tokens ------------------------------------------------ */
 :root {
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -102,7 +102,7 @@
   --brand-razzmatazz: #d0006f;
 }
 
-/* Sub-brand themes (`shadcn add startmunich/design-system/theme-summit theme-hack`). */
+/* Sub-brand themes (`shadcn add startmunich/ui/theme-summit theme-hack`). */
 .theme-summit,
 :root.theme-summit {
   color-scheme: dark;
@@ -172,6 +172,12 @@
   --surface: var(--card);
   /* Positive state (badges, confirmations). The CI defines none. */
   --success: #10b981;
+  /* Fixed dark wash over photography and video (gradients, glass chips, shadows) and
+     the text on it. The same in light and dark mode, because the media underneath is. */
+  --scrim: #000000;
+  --scrim-foreground: #ffffff;
+  /* White backing for third-party logos and embeds drawn for a white page. */
+  --logo-surface: #ffffff;
 }
 
 /* `--surface: var(--card)` resolves on :root, so the sub-brand scopes re-point it. */
@@ -232,6 +238,9 @@
   /* Site-only tokens (see the website layer above). */
   --color-surface: var(--surface);
   --color-success: var(--success);
+  --color-scrim: var(--scrim);
+  --color-scrim-foreground: var(--scrim-foreground);
+  --color-logo-surface: var(--logo-surface);
 
   /* Third-party marks. */
   --color-linkedin: #0077b5;

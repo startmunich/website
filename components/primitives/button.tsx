@@ -6,7 +6,7 @@ import { Button as UiButton, buttonVariants as uiButtonVariants } from '@/compon
 import { cn } from '@/lib/utils';
 
 /**
- * The website's button: the design-system `Button` (`components/ui/button`) with
+ * The website's button: the START Munich UI `Button` (`components/ui/button`) with
  * the site's marketing sizes (44px default), bold labels and brand variants
  * (`inverse`, `soft`, `shape="pill"`). Every site variant sets its own
  * background, text and hover colour, so it fully overrides the base `default`
@@ -75,8 +75,8 @@ type ButtonProps = Omit<React.ComponentProps<typeof UiButton>, 'variant' | 'size
   SiteButtonVariants;
 
 /**
- * Renders a `<button>` by default. For navigation, pass `render={<Link href="…" />}`
- * (or `<a>`) and `nativeButton={false}` so the element keeps link semantics.
+ * Renders a `<button>`. For navigation use `ButtonLink` (or `buttonVariants()` on a
+ * `<Link>`/`<a>`): rendering a link through `Button` gives it `role="button"`.
  */
 function Button({ className, variant, size, shape, ...props }: ButtonProps) {
   return (

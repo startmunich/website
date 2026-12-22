@@ -48,7 +48,7 @@ function SpecialCard({
           sizes="(max-width: 1024px) 100vw, 50vw"
           className="object-cover transition-transform duration-500 group-hover/card:scale-105"
         />
-        <div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-t from-scrim/60 via-transparent to-transparent" />
       </CardMedia>
       <div className="flex flex-col gap-4 p-8">
         <Heading

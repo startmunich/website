@@ -1,7 +1,7 @@
 /**
- * The website's badge. App-owned rather than the design-system `Badge`
+ * The website's badge. App-owned rather than the START Munich UI `Badge`
  * (`components/ui/badge`) for the site's two sizes and its `soft`, `glass` and
- * `success` variants. Built on Base UI and the design-system tokens only.
+ * `success` variants. Built on Base UI and the START Munich UI tokens only.
  */
 import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';

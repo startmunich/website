@@ -28,7 +28,7 @@ export default function RtssContent() {
       <RtssMotionProvider>
         <a
           href="#about"
-          className="fixed top-[-80px] left-5 z-100 bg-white px-4 py-4 text-brand-stratos focus:top-2.5"
+          className="fixed top-[-80px] left-5 z-100 bg-scrim-foreground px-4 py-4 text-brand-stratos focus:top-2.5"
         >
           Skip to content
         </a>

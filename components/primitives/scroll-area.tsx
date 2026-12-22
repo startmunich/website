@@ -3,7 +3,7 @@
 /**
  * Scroll area with horizontal/both scrollbars, a `viewportRef` and a themeable
  * thumb (`--scroll-thumb`), for `components/site/horizontal-scroller.tsx`.
- * App-owned because the design-system `ScrollArea` (`components/ui/scroll-area`)
+ * App-owned because the START Munich UI `ScrollArea` (`components/ui/scroll-area`)
  * exposes neither. Built on Base UI.
  */
 import { ScrollArea as ScrollAreaPrimitive } from '@base-ui/react/scroll-area';
@@ -38,7 +38,6 @@ function ScrollArea({
         ref={viewportRef}
         data-slot="scroll-area-viewport"
         className={cn(
-          // eslint-disable-next-line better-tailwindcss/no-restricted-classes -- the viewport inherits the root's radius.
           'size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1',
           viewportClassName,
         )}

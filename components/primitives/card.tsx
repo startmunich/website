@@ -1,9 +1,9 @@
 /**
- * The website's card surface. App-owned rather than the design-system `Card`
+ * The website's card surface. App-owned rather than the START Munich UI `Card`
  * (`components/ui/card`) because the site needs what that one lacks: `render`
  * polymorphism (whole-card links), surface variants (`highlight`, `glass`,
  * `solid`), sizes, `interactive` hover and `CardMedia`. Built on Base UI and the
- * design-system tokens only.
+ * START Munich UI tokens only.
  */
 import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';

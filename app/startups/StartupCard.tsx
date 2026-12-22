@@ -86,7 +86,7 @@ export default function StartupCard({
 
   return (
     <Card interactive className={cn('group/card h-full', showDetails ? 'gap-4' : 'gap-3')}>
-      <CardMedia className="flex h-48 items-center justify-center bg-white p-8">
+      <CardMedia className="flex h-48 items-center justify-center bg-logo-surface p-8">
         {/* Logos have arbitrary aspect ratios, which next/image would distort. */}
         <LogoImage
           src={logoUrl}

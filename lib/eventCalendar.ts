@@ -32,7 +32,7 @@ export interface CalendarMarker {
  * "Incubator" entry for a month with no incubator event.
  */
 export const EVENT_KIND_COLORS = {
-  // Design-system chart tokens (START CI network colours), in series order.
+  // START Munich UI chart tokens (START CI network colours), in series order.
   public: 'var(--chart-2)',
   network: 'var(--chart-1)',
   partner: 'var(--chart-3)',

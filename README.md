@@ -14,8 +14,8 @@ NocoDB — see [`docs/nocodb-migration.md`](docs/nocodb-migration.md) for why.
 
 - **Next.js 15** (App Router, React 19, Server Components, ISR, route handlers)
 - **TypeScript 5.9** (strict)
-- **Tailwind CSS 4** + the **START Munich design system** (shadcn/ui `base-nova` on Base UI, Geist,
-  Lucide); tokens and components are documented in [`docs/design-system.md`](docs/design-system.md)
+- **Tailwind CSS 4** + **START Munich UI** (shadcn/ui `base-nova` on Base UI, Geist, Lucide); tokens
+  and components are documented in [`docs/ui.md`](docs/ui.md)
 - **PostHog** for analytics (EU-hosted, proxied through Next.js rewrites)
 - **Playwright** for end-to-end smoke tests
 - **Sanity** as the CMS/content source (public `production` dataset, read via `next-sanity`)
@@ -243,14 +243,14 @@ Three things to know when editing this code:
 
 ```
 app/           Routes, layouts, API route handlers
-components/    components/ui: design-system components (vendored from startmunich/design-system);
+components/    components/ui: START Munich UI components (vendored from startmunich/ui);
                components/primitives: the site's button, card, typography and layout primitives;
                components/site: site composites (header, footer, hero, cards, CTA, FAQ);
                components/flare + components/aura: the WebGPU visuals (see below)
 lib/           Data fetching (startups, partners, startNetwork), types, metadata, hooks
 scripts/       Repo scripts: pnpm enforcement/hygiene, image compression
 tests/e2e/     Playwright specs
-docs/          Setup guides and the design-system reference
+docs/          Setup guides and the UI reference (docs/ui.md)
 .github/       CI workflows, Renovate config, copilot-instructions.md
 ```
 
@@ -526,17 +526,17 @@ tickets" is a trend of `ticket_cta_clicked` (break down by `location`) against `
 when one of those links leaves the site (e.g. `startup_website_clicked`) it also emits
 `outbound_link_clicked`.
 
-## Design System
+## UI
 
-The site is built on the [START Munich design system](https://github.com/startmunich/design-system)
-(private shadcn/ui registry: START CI colours, the Geist type family, `base-nova` on Base UI,
-Lucide). Its tokens are installed into [`app/globals.css`](app/globals.css) (Tailwind 4, CSS-first;
-there is no `tailwind.config.ts`), its components into `components/ui/` (vendored, never edited
-here), and its guardrails into `eslint.design-system.js` and
-`.claude/skills/start-design-system/SKILL.md`. Pages are composed from `components/primitives/` (the
-site's button, card, typography and layout) and the site composites in `components/site/`. The full
-reference, including the sub-brand themes for Road to START Summit and START Hack, is
-[`docs/design-system.md`](docs/design-system.md).
+The site is built on [START Munich UI](https://github.com/startmunich/ui) (docs:
+https://ui.startmunich.de; private shadcn/ui registry, pinned to `v2.0.0`: START CI colours, the
+Geist type family, `base-nova` on Base UI, Lucide). Its tokens are installed into
+[`app/globals.css`](app/globals.css) (Tailwind 4, CSS-first; there is no `tailwind.config.ts`), its
+components into `components/ui/` (vendored, never edited here), and its guardrails into
+`eslint.ui.mjs` and `.claude/skills/start-ui/SKILL.md`. Pages are composed from
+`components/primitives/` (the site's button, card, typography and layout) and the site composites in
+`components/site/`. The full reference, including the sub-brand themes for Road to START Summit and
+START Hack, is [`docs/ui.md`](docs/ui.md).
 
 | Token          | Value                                | Utility examples                          |
 | -------------- | ------------------------------------ | ----------------------------------------- |
@@ -546,8 +546,8 @@ reference, including the sub-brand themes for Road to START Summit and START Hac
 | `--radius`     | `0.625rem`                           | `rounded-lg` … `rounded-4xl`              |
 | Fonts          | Geist, Geist Mono                    | `font-sans`, `font-mono`                  |
 
-To change a brand value, change it in the design-system repo and re-run
-`pnpm dlx shadcn@latest init startmunich/design-system/base` here (needs `gh auth login`).
+To change a brand value, change it in `startmunich/ui` and re-run
+`pnpm dlx shadcn@latest init startmunich/ui/base` here (needs `gh auth login`).
 
 ## Data Sources
 

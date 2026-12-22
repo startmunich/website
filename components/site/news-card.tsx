@@ -48,12 +48,12 @@ export function NewsCard({
       ) : (
         <div className="absolute inset-0 bg-linear-to-br from-primary/30 to-secondary" />
       )}
-      <div className="absolute inset-0 bg-linear-to-t from-black/75 via-transparent to-transparent" />
+      <div className="absolute inset-0 bg-linear-to-t from-scrim/75 via-transparent to-transparent" />
       <div className="absolute inset-x-6 bottom-6 flex flex-col gap-1">
-        <h3 className="text-xl leading-snug font-bold text-white">{item.title}</h3>
-        <p className="text-sm text-white/70">{item.description}</p>
+        <h3 className="text-xl leading-snug font-bold text-scrim-foreground">{item.title}</h3>
+        <p className="text-sm text-scrim-foreground/70">{item.description}</p>
       </div>
-      <span className="absolute top-6 right-6 flex size-8 items-center justify-center rounded-full bg-white/20 text-white opacity-0 backdrop-blur-xs transition-opacity group-hover/news:opacity-100">
+      <span className="absolute top-6 right-6 flex size-8 items-center justify-center rounded-full bg-scrim-foreground/20 text-scrim-foreground opacity-0 backdrop-blur-xs transition-opacity group-hover/news:opacity-100">
         <Icon className="size-4" />
       </span>
     </>

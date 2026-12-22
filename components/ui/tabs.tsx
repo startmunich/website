@@ -72,7 +72,12 @@ function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
   return (
     <TabsPrimitive.Panel
       data-slot="tabs-content"
-      className={cn("flex-1 text-sm outline-none", className)}
+      // START: hide the deselected panel at once. Base UI keeps it mounted (with
+      // data-ending-style) until its exit animation ends, so two panels showed together.
+      className={cn(
+        "flex-1 text-sm outline-none data-ending-style:hidden",
+        className
+      )}
       {...props}
     />
   )

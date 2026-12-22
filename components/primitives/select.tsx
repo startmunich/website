@@ -15,7 +15,7 @@ export {
   SelectValue,
 } from '@/components/ui/select';
 
-/** The design-system `SelectTrigger` at the site's control size (44px, matching `Input`). */
+/** The START Munich UI `SelectTrigger` at the site's control size (44px, matching `Input`). */
 function SelectTrigger({ className, ...props }: React.ComponentProps<typeof UiSelectTrigger>) {
   return (
     <UiSelectTrigger

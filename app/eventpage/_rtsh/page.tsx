@@ -177,7 +177,7 @@ export default function RtshPage() {
               key={stat.label}
               variant="solid"
               size="lg"
-              className="items-center text-center shadow-2xl shadow-black/20"
+              className="items-center text-center shadow-2xl shadow-scrim/20"
             >
               <div className="px-(--card-spacing)">
                 <div className="text-5xl leading-none font-black tracking-tight text-primary uppercase sm:text-6xl">
@@ -232,7 +232,7 @@ export default function RtshPage() {
       </Section>
 
       <Section id="waitlist" spacing="none" container="narrow" className="scroll-mt-24 pb-24">
-        <Card className="items-center gap-4 border-border bg-linear-to-br from-secondary to-surface px-6 py-12 text-center shadow-2xl shadow-black/20 sm:px-12 sm:py-16">
+        <Card className="items-center gap-4 border-border bg-linear-to-br from-secondary to-surface px-6 py-12 text-center shadow-2xl shadow-scrim/20 sm:px-12 sm:py-16">
           <Eyebrow className="tracking-[0.24em]">Limited to 250 spots</Eyebrow>
           <Heading size="h3" className="text-primary">
             Sign up for the waiting list.

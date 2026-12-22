@@ -55,7 +55,7 @@ function TimelineMarker({ marker, hovered, onHover }: TimelineMarkerProps) {
             pillAnchor,
           )}
         >
-          <div className="rounded-full border border-border bg-popover px-3.5 py-1.5 text-xs shadow-lg shadow-black/20">
+          <div className="rounded-full border border-border bg-popover px-3.5 py-1.5 text-xs shadow-lg shadow-scrim/20">
             <p className="font-bold text-foreground">{marker.title}</p>
           </div>
         </div>

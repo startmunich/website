@@ -6,7 +6,7 @@ import { ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from '@/lib/utils';
 
 /**
- * A filter chip for a design-system `ToggleGroup`: an outlined pill that fills
+ * A filter chip for a START Munich UI `ToggleGroup`: an outlined pill that fills
  * with the brand colour when pressed. Use inside `<ToggleGroup size="lg">`.
  */
 function FilterChip({ className, ...props }: React.ComponentProps<typeof ToggleGroupItem>) {

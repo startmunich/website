@@ -83,7 +83,7 @@ export function LogoTile({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       className={cn(
-        'flex h-20 w-36 items-center justify-center rounded-xl bg-white p-4 text-brand-stratos transition-transform duration-300 hover:scale-105',
+        'flex h-20 w-36 items-center justify-center rounded-xl bg-logo-surface p-4 text-brand-stratos transition-transform duration-300 hover:scale-105',
         className,
       )}
       {...props}

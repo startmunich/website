@@ -1,25 +1,26 @@
-# Design system
+# UI
 
-The START Munich site is built on the shared
-[START Munich design system](https://github.com/startmunich/design-system) (private): a shadcn/ui
-registry with the START CI colours, the Geist type family and the `base-nova` components on Base UI.
-This page is the website's reference on top of it. If you are about to write a hex value, a
-`rounded-[…]`, an inline `style`, or a hand-styled `<button>`, there is almost certainly a token or
-component for it below, and `pnpm lint` will tell you so (`eslint.design-system.js`).
+The START Munich site is built on [START Munich UI](https://github.com/startmunich/ui) (private,
+docs at https://ui.startmunich.de, pinned to `v2.0.0`): a shadcn/ui registry with the START CI
+colours, the Geist type family and the `base-nova` components on Base UI. This page is the website's
+reference on top of it. If you are about to write a hex value, a `rounded-[…]`, an inline `style`,
+or a hand-styled `<button>`, there is almost certainly a token or component for it below, and
+`pnpm lint` will tell you so (`eslint.ui.mjs`).
 
 Stack: **Tailwind CSS 4** (CSS-first config, no `tailwind.config.ts`) + **shadcn/ui on Base UI**
 (`base-nova` style, `@base-ui/react`) + **React 19**. The agent-facing rules are in
-`.claude/skills/start-design-system/SKILL.md`, installed from the registry.
+`.claude/skills/start-ui/SKILL.md`, installed from the registry.
 
 ## Tokens
 
 All tokens live in [`app/globals.css`](../app/globals.css), in three layers:
 
-1. **Design-system tokens** (`:root` light, `.dark` dark): installed by
-   `pnpm dlx shadcn@latest init startmunich/design-system/base`. Don't edit them here; change them
-   in the design-system repo and re-run the init. The site is dark-only, so `<html>` always carries
-   `.dark` and only the dark values apply.
-2. **Website layer**: the site-only tokens (`--surface`, `--success`) and the sub-brand themes.
+1. **START Munich UI tokens** (`:root` light, `.dark` dark): installed by
+   `pnpm dlx shadcn@latest init startmunich/ui/base`. Don't edit them here; change them in
+   `startmunich/ui` and re-run the init. The site is dark-only, so `<html>` always carries `.dark`
+   and only the dark values apply.
+2. **Website layer**: the site-only tokens (`--surface`, `--success`, `--scrim`, `--logo-surface`)
+   and the sub-brand themes.
 3. **Tailwind theme** (`@theme inline`): exposes the tokens as utilities (`bg-primary`,
    `text-muted-foreground`, `rounded-2xl`, `shadow-glow`, …).
 
@@ -39,18 +40,21 @@ All tokens live in [`app/globals.css`](../app/globals.css), in three layers:
 | `border-border` / `border-input`            | Hairlines / form-control borders                            |
 | `ring-ring`                                 | Focus ring                                                  |
 | `text-success` / `text-destructive`         | Status (`success` is site-only; the CI defines none)        |
+| `from-scrim/60`, `bg-scrim/40`              | Site-only: fixed dark wash over photography and video       |
+| `text-scrim-foreground`                     | Site-only: text and icons on a scrim or a fixed dark fill   |
+| `bg-logo-surface`                           | Site-only: white plate behind third-party logos and embeds  |
 | `bg-chart-1` … `bg-chart-5`                 | Data series (CI network colours), e.g. event kinds          |
 | `bg-brand-razzmatazz`, `text-brand-stratos` | Raw CI palette, only where a colour must not follow a theme |
 | `text-linkedin`, `text-instagram`           | Third-party marks                                           |
 
 Use opacity modifiers for tiers (`text-foreground/80`, `border-primary/30`) rather than new colours.
-White text over photography (`text-white`) is the one intentional exception, because it must not
-follow a theme.
+Text over photography must not follow a theme, so it uses `text-scrim-foreground` on a `scrim` wash
+instead of `text-white` on `black` (START Munich UI's lint rejects `white`/`black` utilities).
 
 ### Radius
 
-One knob, `--radius` (`0.625rem`, shadcn's default, from the design system); the scale is derived
-from it with shadcn's multipliers.
+One knob, `--radius` (`0.625rem`, shadcn's default, from START Munich UI); the scale is derived from
+it with shadcn's multipliers.
 
 | Utility        | Used for                                   |
 | -------------- | ------------------------------------------ |
@@ -65,7 +69,7 @@ No arbitrary radii (`rounded-[1.75rem]`). A sub-brand that needs squarer or roun
 
 ### Typography
 
-The **Geist** family from the design system: `font-sans` (Geist) for everything, `font-mono` (Geist
+The **Geist** family from START Munich UI: `font-sans` (Geist) for everything, `font-mono` (Geist
 Mono) for Labs and figures, `font-serif` / `font-pixel` available but unused. They are loaded once
 by `fontVariables` from [`lib/fonts.ts`](../lib/fonts.ts) (vendored) on `<html>`. The one addition
 is a static Geist Black cut in [`app/fonts.ts`](../app/fonts.ts), used only by `text-outline`: the
@@ -108,9 +112,9 @@ moves respects `prefers-reduced-motion`.
 
 ## Sub-brand themes
 
-Sub-brand microsites use the design system's sub-brand classes, which re-map the same semantic
-tokens so every shared component works inside them unchanged. Install more with
-`pnpm dlx shadcn@latest add startmunich/design-system/theme-<name>`.
+Sub-brand microsites use START Munich UI's sub-brand classes, which re-map the same semantic tokens
+so every shared component works inside them unchanged. Install more with
+`pnpm dlx shadcn@latest add startmunich/ui/theme-<name>`.
 
 | Class           | Used by                                             | Look (from the CI)                  |
 | --------------- | --------------------------------------------------- | ----------------------------------- |
@@ -124,22 +128,22 @@ because it is resolved on `:root`.
 
 ## Components
 
-### Design-system components: `components/ui/` (vendored)
+### START Munich UI components: `components/ui/` (vendored)
 
-shadcn/ui `base-nova` components on Base UI, installed verbatim from the design-system registry.
+shadcn/ui `base-nova` components on Base UI, installed verbatim from the `startmunich/ui` registry.
 **Never edit them here**: they are overwritten on update, and ESLint and Prettier skip them so
 `--diff` shows only real upstream changes. Polymorphism goes through Base UI's `render` prop, not
 `asChild`.
 
 ```bash
-pnpm dlx shadcn@latest add startmunich/design-system/<name>              # add one
-pnpm dlx shadcn@latest add startmunich/design-system/<name> --diff       # what changed upstream
-pnpm dlx shadcn@latest add startmunich/design-system/<name> --overwrite  # update
+pnpm dlx shadcn@latest add startmunich/ui/<name>              # add one
+pnpm dlx shadcn@latest add startmunich/ui/<name> --diff       # what changed upstream
+pnpm dlx shadcn@latest add startmunich/ui/<name> --overwrite  # update
 ```
 
 Never plain `shadcn add <name>`: that pulls stock shadcn, not START's. Also vendored:
 `components/logo.tsx` (`Logo`, `LogoMark`), `components/theme-provider.tsx`, `lib/fonts.ts`,
-`lib/utils.ts`, `eslint.design-system.js`.
+`lib/utils.ts`, `eslint.ui.mjs`.
 
 In use: `Accordion`, `Avatar`, `Dialog`, `Empty`, `Field`, `Input`, `NavigationMenu`, `Popover`,
 `Progress`, `Select`, `Separator`, `Sheet`, `Skeleton`, `Spinner`, `Tabs`, `ToggleGroup`, `Tooltip`
@@ -149,21 +153,21 @@ In use: `Accordion`, `Avatar`, `Dialog`, `Empty`, `Field`, `Input`, `NavigationM
 
 The site's own building blocks, composed from `components/ui/` where it fits:
 
-| Component                                         | Notes                                                                                                                                                                                                                                      |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Button`, `ButtonLink`                            | The design-system `Button` with the site's sizes and variants `default`, `inverse`, `outline`, `soft`, `ghost`, `link`, `destructive`; sizes `sm`/`default`/`lg`/`icon*`; `shape="pill"`. `ButtonLink` handles internal vs external links. |
-| `Input`, `SelectTrigger` (+ the other `Select*`)  | Design-system controls at the site's 44px control size                                                                                                                                                                                     |
-| `FilterChip`                                      | Pill `ToggleGroupItem` for category filters                                                                                                                                                                                                |
-| `Badge`                                           | `default`, `secondary`, `soft`, `outline`, `glass`, `success`, `destructive`; two sizes                                                                                                                                                    |
-| `Card` (+ `CardMedia`, `CardHeader`, …)           | `variant` `default`/`highlight`/`glass`/`solid`, `size`, `interactive`, `render` for whole-card links                                                                                                                                      |
-| `Pagination`, `ScrollArea`                        | Button-based pager and a scroll area with a `viewportRef`, for `Pager` and `HorizontalScroller`                                                                                                                                            |
-| `Heading`, `Eyebrow`, `Text`                      | The type scale                                                                                                                                                                                                                             |
-| `Section`, `Container`, `SectionHeader`           | Layout                                                                                                                                                                                                                                     |
-| `Reveal`, `Marquee`                               | Scroll-in and infinite ticker                                                                                                                                                                                                              |
-| `IconTile`, `BulletList`, `Prose`, `NoiseTexture` | Small content patterns                                                                                                                                                                                                                     |
+| Component                                         | Notes                                                                                                                                                                                                                                        |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`, `ButtonLink`                            | The START Munich UI `Button` with the site's sizes and variants `default`, `inverse`, `outline`, `soft`, `ghost`, `link`, `destructive`; sizes `sm`/`default`/`lg`/`icon*`; `shape="pill"`. `ButtonLink` handles internal vs external links. |
+| `Input`, `SelectTrigger` (+ the other `Select*`)  | START Munich UI controls at the site's 44px control size                                                                                                                                                                                     |
+| `FilterChip`                                      | Pill `ToggleGroupItem` for category filters                                                                                                                                                                                                  |
+| `Badge`                                           | `default`, `secondary`, `soft`, `outline`, `glass`, `success`, `destructive`; two sizes                                                                                                                                                      |
+| `Card` (+ `CardMedia`, `CardHeader`, …)           | `variant` `default`/`highlight`/`glass`/`solid`, `size`, `interactive`, `render` for whole-card links                                                                                                                                        |
+| `Pagination`, `ScrollArea`                        | Button-based pager and a scroll area with a `viewportRef`, for `Pager` and `HorizontalScroller`                                                                                                                                              |
+| `Heading`, `Eyebrow`, `Text`                      | The type scale                                                                                                                                                                                                                               |
+| `Section`, `Container`, `SectionHeader`           | Layout                                                                                                                                                                                                                                       |
+| `Reveal`, `Marquee`                               | Scroll-in and infinite ticker                                                                                                                                                                                                                |
+| `IconTile`, `BulletList`, `Prose`, `NoiseTexture` | Small content patterns                                                                                                                                                                                                                       |
 
-`Badge`, `Card`, `Pagination` and `ScrollArea` are app-owned (built on Base UI) because the
-design-system versions lack what the site uses; each file says why. Before adding another one, check
+`Badge`, `Card`, `Pagination` and `ScrollArea` are app-owned (built on Base UI) because the START
+Munich UI versions lack what the site uses; each file says why. Before adding another one, check
 whether the registry already has it.
 
 ### Site composites: `components/site/`
@@ -196,11 +200,13 @@ Pages render Server Components by default and keep interactivity in small client
 ## Rules
 
 - **No hex values or arbitrary colours in markup.** Use a semantic token. Brand colours belong in
-  the design system; site-only tokens go in the website layer of `globals.css`.
+  `startmunich/ui`; site-only tokens go in the website layer of `globals.css`.
 - **No inline `style`** except for values computed at runtime (a CMS colour, a marker position, a
   stagger delay). Leave a comment saying why.
 - **No hand-styled interactive elements.** Buttons, links-as-buttons, toggles, tabs, accordions and
-  menus come from `components/ui/` or `components/primitives/`. The few whole-surface `<button>`s
+  menus come from `components/ui/` or `components/primitives/`. A link that looks like a button is
+  `ButtonLink` (or `buttonVariants()` on the `<Link>`/`<a>`), never `Button` rendering a link: that
+  gives the link `role="button"`, and `pnpm lint` rejects it. The few whole-surface `<button>`s
   (profile cards, timeline nodes, picker tiles) carry an `eslint-disable-next-line` with the reason.
 - **One `<main>` per page**, owned by `SiteChrome`. Pages render sections, not `<main>`.
 - **Navigation and site links** (`siteLinks`, `mainNav`, `standaloneRoutes`) live in

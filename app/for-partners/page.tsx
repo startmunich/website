@@ -288,7 +288,7 @@ export default async function ForPartnersPage() {
                 {universityLogos.map((logo) => (
                   <div
                     key={logo.src}
-                    className="flex h-16 w-full max-w-40 items-center justify-center rounded-2xl bg-white p-3 shadow-md"
+                    className="flex h-16 w-full max-w-40 items-center justify-center rounded-2xl bg-logo-surface p-3 shadow-md"
                   >
                     <Image
                       src={logo.src}

@@ -1,4 +1,4 @@
-import { Button, ButtonLink } from '@/components/primitives/button';
+import { ButtonLink } from '@/components/primitives/button';
 import { InstagramIcon, LinkedInIcon } from '@/components/site/brand-icons';
 import { siteLinks } from '@/lib/site';
 import { cn } from '@/lib/utils';
@@ -28,16 +28,16 @@ export function SocialLinks({
             {label}
           </ButtonLink>
         ) : (
-          <Button
+          <ButtonLink
             key={label}
+            href={href}
+            aria-label={label}
             variant="ghost"
             size="icon-sm"
             className="hover:bg-transparent hover:text-primary"
-            nativeButton={false}
-            render={<a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} />}
           >
             <Icon className="size-6" />
-          </Button>
+          </ButtonLink>
         ),
       )}
     </div>

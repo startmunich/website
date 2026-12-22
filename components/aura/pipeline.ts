@@ -15,7 +15,7 @@ import fieldWgsl from './field.wgsl';
 
 /** `--brand-razzmatazz` (`#d0006f`). */
 const PINK = [208 / 255, 0, 111 / 255] as const;
-/** Deep navy-blue (`#011152`), the website's pre-design-system `--brand-blue`. */
+/** Deep navy-blue (`#011152`), the website's pre-START Munich UI `--brand-blue`. */
 const BLUE = [1 / 255, 17 / 255, 82 / 255] as const;
 
 /**

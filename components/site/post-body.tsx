@@ -91,7 +91,7 @@ function Video({ value, inColumn = false }: { value: VideoBlock; inColumn?: bool
     >
       <div
         className={cn(
-          'relative overflow-hidden rounded-2xl border border-border bg-black',
+          'relative overflow-hidden rounded-2xl border border-border bg-scrim',
           VIDEO_ASPECT[value.orientation],
         )}
       >
@@ -419,7 +419,7 @@ function LinkedInPosts({ value }: { value: LinkedInBlock }) {
             src={src}
             title="Embedded LinkedIn post"
             loading="lazy"
-            className="h-[640px] w-full max-w-[504px] rounded-2xl border border-border bg-white"
+            className="h-[640px] w-full max-w-[504px] rounded-2xl border border-border bg-logo-surface"
           />
         ))}
       </div>

@@ -33,7 +33,7 @@ function LogoChip({
     <span
       className={cn(
         'flex items-center justify-center rounded-lg border px-3 shadow-card',
-        theme === 'dark' ? 'border-border bg-surface' : 'border-black/5 bg-white',
+        theme === 'dark' ? 'border-border bg-surface' : 'border-scrim/5 bg-logo-surface',
         className,
       )}
     >
@@ -225,7 +225,7 @@ export default function BayAreaYearTabs() {
           title="Past Timetables"
           description="Browse previous editions of START Goes Bay Area. The content below belongs to the selected year."
           actions={
-            <TabsList className="h-auto w-full rounded-2xl border border-border bg-black/20 p-1 sm:w-auto">
+            <TabsList className="h-auto w-full rounded-2xl border border-border bg-scrim/20 p-1 sm:w-auto">
               {PAST_YEAR_CONTENT.map((year) => (
                 <TabsTrigger
                   key={year.id}

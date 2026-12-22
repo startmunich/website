@@ -175,8 +175,8 @@ export function InternalEvents() {
                 sizes="(max-width: 768px) 100vw, 50vw"
                 className="object-cover motion-safe:animate-in motion-safe:duration-700 motion-safe:fade-in"
               />
-              <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/80 to-transparent p-6">
-                <p className="font-bold text-white">{activeEvent.title}</p>
+              <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-scrim/80 to-transparent p-6">
+                <p className="font-bold text-scrim-foreground">{activeEvent.title}</p>
               </div>
               {images.length > 1 && (
                 <>
@@ -188,7 +188,7 @@ export function InternalEvents() {
                         size="icon-sm"
                         shape="pill"
                         aria-label={dir === 'prev' ? 'Previous image' : 'Next image'}
-                        className="border-white/20 bg-black/40 text-white backdrop-blur-md hover:border-primary hover:bg-primary/80"
+                        className="border-scrim-foreground/20 bg-scrim/40 text-scrim-foreground backdrop-blur-md hover:border-primary hover:bg-primary/80"
                         onClick={() =>
                           setImageIndex(
                             (i) => (dir === 'prev' ? i - 1 + images.length : i + 1) % images.length,
@@ -206,7 +206,7 @@ export function InternalEvents() {
                   <Badge
                     variant="glass"
                     size="sm"
-                    className="absolute top-4 right-4 bg-black/40 tabular-nums"
+                    className="absolute top-4 right-4 bg-scrim/40 tabular-nums"
                   >
                     {idx + 1} / {images.length}
                   </Badge>
@@ -229,7 +229,7 @@ export function InternalEvents() {
               </div>
             ))}
             <div className="absolute inset-0 flex items-center justify-center">
-              <p className="rounded-2xl border border-primary/40 bg-black/70 px-8 py-4 text-2xl font-black text-white uppercase backdrop-blur-md">
+              <p className="rounded-2xl border border-primary/40 bg-scrim/70 px-8 py-4 text-2xl font-black text-scrim-foreground uppercase backdrop-blur-md">
                 And more...
               </p>
             </div>

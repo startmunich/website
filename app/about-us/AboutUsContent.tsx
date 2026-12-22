@@ -59,7 +59,7 @@ function LogoBadge({ src, alt, light = false }: { src?: string; alt: string; lig
     <div
       className={cn(
         'flex size-12 shrink-0 items-center justify-center rounded-xl border border-border',
-        light ? 'bg-white' : 'bg-card',
+        light ? 'bg-logo-surface' : 'bg-card',
       )}
     >
       {src ? (
@@ -182,7 +182,7 @@ export default async function AboutUsContent() {
                         alt={partner.name}
                         width={200}
                         height={150}
-                        className="h-full w-1/2 bg-white object-contain p-3"
+                        className="h-full w-1/2 bg-logo-surface object-contain p-3"
                       />
                     ))}
                   </div>

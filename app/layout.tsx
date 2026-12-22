@@ -74,8 +74,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="en"
       suppressHydrationWarning
       // The site is dark-only. `dark` is on <html> from the first byte (no flash) and
-      // ThemeProvider pins it, so the design system's `.dark` tokens always apply.
-      // Fonts: the Geist family from the design system (`lib/fonts.ts`), plus the
+      // ThemeProvider pins it, so START Munich UI's `.dark` tokens always apply.
+      // Fonts: the Geist family from START Munich UI (`lib/fonts.ts`), plus the
       // static Geist Black cut that `text-outline` needs (see `./fonts.ts`).
       className={cn('dark', fontVariables, geistOutline.variable, 'antialiased')}
     >

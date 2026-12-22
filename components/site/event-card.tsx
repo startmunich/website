@@ -84,7 +84,7 @@ export function EventCard({
   );
 
   const classes = cn(
-    'gap-4 border-transparent pb-4 shadow-card transition-all duration-500 hover:scale-[1.02] hover:shadow-xl hover:shadow-black/40',
+    'gap-4 border-transparent pb-4 shadow-card transition-all duration-500 hover:scale-[1.02] hover:shadow-xl hover:shadow-scrim/40',
     className,
   );
 

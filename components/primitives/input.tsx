@@ -4,7 +4,7 @@ import { Input as UiInput } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
 /**
- * The design-system `Input` at the site's control size (44px, opaque card fill).
+ * The START Munich UI `Input` at the site's control size (44px, opaque card fill).
  * The site is always dark, so a caller that changes the fill must set the `dark:`
  * variant too (`bg-foreground dark:bg-foreground`): the base Input's own fill is a
  * `dark:` class.

@@ -2,16 +2,16 @@
 
 Working notes for coding agents on the START Munich website.
 
-Next.js 15 (App Router) + React 19 + TypeScript 5.9 (strict) + Tailwind 4 + the START Munich design
-system (shadcn/ui `base-nova` on Base UI, Geist, Lucide), deployed to Vercel. Content is **not** in
-the repo — it is fetched at request time from Sanity, the members platform, and Luma. NocoDB
-survives only for the waitlist write (see "The waitlist exception" below).
+Next.js 15 (App Router) + React 19 + TypeScript 5.9 (strict) + Tailwind 4 + START Munich UI
+(shadcn/ui `base-nova` on Base UI, Geist, Lucide), deployed to Vercel. Content is **not** in the
+repo — it is fetched at request time from Sanity, the members platform, and Luma. NocoDB survives
+only for the waitlist write (see "The waitlist exception" below).
 
 - `README.md` is the human-facing reference (setup, env vars, routes, deployment). Read it before
   touching anything non-trivial.
-- `.claude/skills/start-design-system/SKILL.md` (from the design-system registry) and
-  `docs/design-system.md` (this site's layer on top) are the UI references. Read both before
-  touching any UI; see "UI: START design system" below.
+- `.claude/skills/start-ui/SKILL.md` (from the `startmunich/ui` registry) and `docs/ui.md` (this
+  site's layer on top) are the UI references. Read both before touching any UI; see "UI: START
+  Munich UI" below.
 - `CLAUDE.md` only imports this file; keep agent instructions here. `.claude/settings.json`
   pre-approves the check commands below.
 
@@ -55,7 +55,7 @@ commit messages must be Conventional Commits (`feat(startups): ...`, `fix: ...`)
 
 ```
 app/            Routes (App Router), layouts, API route handlers
-components/ui/  Design-system components, vendored from startmunich/design-system (never edit)
+components/ui/  START Munich UI components, vendored from startmunich/ui (never edit)
 components/primitives/ The site's Button/ButtonLink, Card, Badge, Input, typography and layout
 components/site/ Site composites (header, footer, hero, cards, CTA, FAQ…)
 components/logo.tsx, components/theme-provider.tsx, lib/fonts.ts, lib/utils.ts  Vendored too
@@ -64,7 +64,7 @@ lib/            Data fetching, types, shared metadata, hooks
 sanity/         Sanity client (client.ts) and GROQ queries (queries.ts)
 scripts/        Repo scripts (.cjs, use require — not linted for that)
 tests/e2e/      Playwright specs
-docs/           Setup guides and the design-system reference
+docs/           Setup guides and the UI reference (docs/ui.md)
 ```
 
 Import the root as `@/...` (`tsconfig` maps `@/*` → `./*`).
@@ -134,7 +134,7 @@ page images.
 
 ### Styling
 
-See `docs/design-system.md` for the full reference. The short version:
+See `docs/ui.md` for the full reference. The short version:
 
 - Tailwind utility classes only. No CSS modules. Inline `style` only for runtime-computed values (a
   CMS colour, a marker position), with a comment.
@@ -147,7 +147,7 @@ See `docs/design-system.md` for the full reference. The short version:
   `Heading`/`Eyebrow`/`Text` for type, `Button`/`ButtonLink`/`Badge`/`Card` from
   `components/primitives/` and the `components/site/` composites for everything else. Don't
   hand-style interactive elements.
-- Sub-brand microsites wrap their root in a design-system sub-brand class: `.theme-summit` for
+- Sub-brand microsites wrap their root in a START Munich UI sub-brand class: `.theme-summit` for
   `/eventpage/rtss`, `.theme-hack` for START Hack. `/labs` has no CI palette and uses the main
   tokens. Don't hard-code their colours.
 - Fonts: the Geist family, loaded once by `fontVariables` from `@/lib/fonts` on `<html>`
@@ -155,29 +155,34 @@ See `docs/design-system.md` for the full reference. The short version:
   `text-outline` needs. No other faces.
 - Merge conditional classes with `cn()` from `@/lib/utils` (`clsx` + `tailwind-merge`) rather than
   string concatenation.
-- Polymorphism uses Base UI's `render` prop (`<Card render={<Link href="…" />}>`,
-  `<Button nativeButton={false} render={<Link href="…" />}>`), not `asChild`.
+- Polymorphism uses Base UI's `render` prop (`<Card render={<Link href="…" />}>`), not `asChild`. A
+  link that looks like a button is `ButtonLink` (or `buttonVariants()` from
+  `@/components/primitives/button` on the `<Link>`/`<a>`), never `<Button render={<Link />}>`: that
+  gives the link `role="button"`, and `pnpm lint` rejects it.
+- Text and fills over photography use the site's `scrim` / `scrim-foreground` tokens, and white logo
+  plates `bg-logo-surface`; `white`/`black` utilities fail lint.
 
-### UI: START design system
+### UI: START Munich UI
 
-UI comes from [`startmunich/design-system`](https://github.com/startmunich/design-system), a private
-shadcn/ui registry (base-nova on **Base UI**, START CI tokens, Geist, Lucide). **Read
-`.claude/skills/start-design-system/SKILL.md` before writing or reviewing UI**;
-`docs/design-system.md` covers what this site adds on top (dark-only, sub-brand microsites,
+UI comes from [START Munich UI](https://github.com/startmunich/ui) (`startmunich/ui`, docs at
+https://ui.startmunich.de, pinned to `#v2.0.0`), a private shadcn/ui registry (base-nova on **Base
+UI**, START CI tokens, Geist, Lucide). **Read `.claude/skills/start-ui/SKILL.md` before writing or
+reviewing UI**; `docs/ui.md` covers what this site adds on top (dark-only, sub-brand microsites,
 `components/primitives/`).
 
 - `components/ui/`, `components/logo.tsx`, `components/theme-provider.tsx`, `lib/fonts.ts`,
-  `lib/utils.ts`, `eslint.design-system.js`, the design-system tokens in `app/globals.css` and that
-  skill are vendored from the registry: never edit them here. Fix things in the design-system repo,
-  then update with `pnpm dlx shadcn@latest add startmunich/design-system/<name> --overwrite` (needs
-  `gh auth login`). Check drift with `--diff`. ESLint and Prettier skip the vendored files.
-- Missing component? `pnpm dlx shadcn@latest add startmunich/design-system/<name>`, never plain
+  `lib/utils.ts`, `eslint.ui.mjs`, the START Munich UI tokens in `app/globals.css` and that skill
+  are vendored from the registry: never edit them here. Fix things in `startmunich/ui`, then update
+  with `pnpm dlx shadcn@latest add startmunich/ui/<name> --overwrite` (needs `gh auth login`). Check
+  drift with `--diff`. ESLint and Prettier skip the vendored files.
+- Missing component? `pnpm dlx shadcn@latest add startmunich/ui/<name>`, never plain
   `shadcn add <name>` (that pulls stock shadcn, not START's).
 - Site-specific variants and sizes go in a wrapper in `components/primitives/` (see `button.tsx`),
   not in `components/ui/`.
 - Colours are semantic tokens only (`bg-primary`, `text-muted-foreground`, `bg-chart-1`); no Radix,
-  no `asChild`, Lucide icons only. `pnpm lint` enforces this via `eslint.design-system.js`; a
-  genuine exception gets an `eslint-disable-next-line` with the reason.
+  no `asChild`, Lucide icons only. `pnpm lint` enforces this via `eslint.ui.mjs` (`startUi()` in
+  `eslint.config.mjs`; the site's own import/class exceptions go in through its options); a genuine
+  exception gets an `eslint-disable-next-line` with the reason.
 - The site is dark-only: `<html>` always has `dark`, and `ThemeProvider` pins it (`forcedTheme`).
   Don't add a mode toggle without a decision to ship light mode.
 
@@ -256,7 +261,7 @@ configures no event source and takes the empty/Luma-fallback path.
   `overrides` live. Editing `package.json` to pin a transitive dep does nothing.
 - There is no `vercel.json`. Redirects, image config, and the permanent `/home` → `/` redirect all
   live in `next.config.js`.
-- The `.dark` class on `<html>` matters: without it the design-system tokens fall back to their
+- The `.dark` class on `<html>` matters: without it the START Munich UI tokens fall back to their
   light values and every `dark:` variant in `components/ui/` stops applying.
 - Tailwind 4 is configured in CSS (`app/globals.css`) via `@tailwindcss/postcss`; there is no
   `tailwind.config.ts`. Prettier's Tailwind plugin reads the same file (`tailwindStylesheet` in

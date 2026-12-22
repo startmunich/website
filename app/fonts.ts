@@ -4,7 +4,7 @@ import localFont from 'next/font/local';
  * Geist Black as a static (non-variable) cut, used only by the `text-outline`
  * utility in `globals.css`.
  *
- * The page fonts come from the design system (`fontVariables` in
+ * The page fonts come from START Munich UI (`fontVariables` in
  * `@/lib/fonts`), and Geist there is the variable font. Variable fonts keep
  * overlapping contours, which `-webkit-text-stroke` draws as stray lines inside
  * the hollow headline letters ("BELONG.", "START MUNICH"). The static Black cut

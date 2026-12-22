@@ -6,7 +6,7 @@ import simpleImportSort from 'eslint-plugin-simple-import-sort';
 // @ts-expect-error -- no types for this plugin
 import unusedImports from 'eslint-plugin-unused-imports';
 
-import { designSystem } from './eslint.design-system.js';
+import { startUi } from './eslint.ui.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -27,13 +27,13 @@ const config = [
       'playwright-report',
       'test-results',
       'public',
-      // Vendored from the START Munich design system registry: never edited here.
+      // Vendored from the START Munich UI registry (startmunich/ui): never edited here.
       'components/ui',
       'components/logo.tsx',
       'components/theme-provider.tsx',
       'lib/fonts.ts',
       'lib/utils.ts',
-      'eslint.design-system.js',
+      'eslint.ui.mjs',
     ],
   },
   ...compat.extends('next/core-web-vitals', 'next/typescript'),
@@ -62,22 +62,6 @@ const config = [
 
       'simple-import-sort/imports': 'error',
       'simple-import-sort/exports': 'error',
-
-      // `@/lib/utils` re-exports `cn` from shadcn's `cn` package (installed by
-      // the design system). App code imports it from the alias so there is one
-      // place to change; only the vendored registry files import 'cn' directly.
-      'no-restricted-imports': [
-        'error',
-        {
-          paths: [
-            {
-              name: 'cn',
-              message:
-                "Import the site's `cn` helper from '@/lib/utils', not from the 'cn' package.",
-            },
-          ],
-        },
-      ],
     },
   },
   {
@@ -96,20 +80,26 @@ const config = [
       '@typescript-eslint/no-require-imports': 'off',
     },
   },
-  // START Munich design system guardrails (tokens, radius, fonts, Base UI, Lucide).
-  ...designSystem({ css: 'app/globals.css', files: ['**/*.{ts,tsx}'] }),
-  {
-    // Classes that are real but not Tailwind utilities: the static `dark` on
-    // <html>, the sub-brand theme scopes in globals.css, and Cloudflare
-    // Turnstile's mount point.
+  // START Munich UI guardrails (tokens, radius, fonts, Base UI, Lucide). The site's own
+  // restrictions go in through the options: ESLint keeps only the last block's entries
+  // for no-restricted-imports / no-unknown-classes, so a separate block would drop them.
+  ...startUi({
+    css: 'app/globals.css',
     files: ['**/*.{ts,tsx}'],
-    rules: {
-      'better-tailwindcss/no-unknown-classes': [
-        'error',
-        { ignore: ['^dark$', '^theme-(summit|hack)$', '^cf-turnstile$'] },
+    // Real classes that are not Tailwind utilities: Cloudflare Turnstile's mount point.
+    ignore: ['^cf-turnstile$'],
+    restrictedImports: {
+      // `@/lib/utils` re-exports `cn` from shadcn's `cn` package (installed by START
+      // Munich UI). App code imports it from the alias so there is one place to change;
+      // only the vendored registry files import 'cn' directly.
+      paths: [
+        {
+          name: 'cn',
+          message: "Import the site's `cn` helper from '@/lib/utils', not from the 'cn' package.",
+        },
       ],
     },
-  },
+  }),
 ];
 
 export default config;
