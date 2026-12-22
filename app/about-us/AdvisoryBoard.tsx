@@ -1,5 +1,8 @@
+import { ArrowUpRightIcon, HandshakeIcon } from 'lucide-react';
+
 import { Photo } from '@/components/site/photo';
 import { Section, SectionHeader } from '@/components/ui/section';
+import { siteLinks } from '@/lib/site';
 
 const advisoryBoard = [
   {
@@ -38,6 +41,11 @@ const advisoryBoard = [
 /**
  * The advisory board: portraits in a row, then the advisors' bios in a ruled
  * grid. Static, so it renders on the server with no client JavaScript.
+ *
+ * Five advisors fill the five desktop columns, but leave a lone portrait in two
+ * columns and a gap in three. Below `lg` the row ends on an invitation tile
+ * instead, the same size as a portrait, so the grid closes without inventing a
+ * person.
  */
 export function AdvisoryBoard() {
   const withBio = advisoryBoard.filter((advisor) => advisor.bio);
@@ -66,6 +74,26 @@ export function AdvisoryBoard() {
               </div>
             </li>
           ))}
+          <li className="lg:hidden">
+            <a
+              href={siteLinks.contact}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex flex-col gap-4 rounded-lg focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+            >
+              <span className="flex aspect-[4/5] items-center justify-center rounded-lg bg-surface-subtle shadow-border transition-colors group-hover:bg-muted">
+                <HandshakeIcon aria-hidden="true" className="size-8 text-muted-foreground" />
+              </span>
+              <span className="flex flex-col gap-0.5">
+                <span className="text-label-14 font-medium text-foreground">Become an advisor</span>
+                <span className="flex items-center gap-1 text-label-13 text-muted-foreground group-hover:text-foreground">
+                  Get in touch
+                  <ArrowUpRightIcon aria-hidden="true" className="size-3.5" />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </span>
+              </span>
+            </a>
+          </li>
         </ul>
         <div className="grid-ruled grid-cols-1 lg:grid-cols-3">
           {withBio.map((advisor) => (

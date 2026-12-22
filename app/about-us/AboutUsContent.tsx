@@ -1,8 +1,9 @@
+import { Building2Icon, GraduationCapIcon, type LucideIcon, MapPinnedIcon } from 'lucide-react';
+
 import { CtaBand } from '@/components/blocks/cta-band';
 import { HeroSplit } from '@/components/blocks/hero-split';
 import { PeopleGrid } from '@/components/blocks/people-grid';
 import { StatsRow } from '@/components/blocks/stats-row';
-import { LogoImage } from '@/components/site/logo-image';
 import { Photo } from '@/components/site/photo';
 import { Section, SectionHeader } from '@/components/ui/section';
 import { getCurrentBoard } from '@/lib/members';
@@ -25,23 +26,24 @@ const statements = [
   },
 ];
 
-const missionPartners = [
+// The partners' logos come as mismatched rasters (and MTZ's hotlinked one is gone), so each
+// gets a Lucide icon for what it does and its name as text: one consistent row.
+const missionPartners: { name: string; icon: LucideIcon; description: string }[] = [
   {
     name: 'MTZ',
-    // The old hotlinked mtz.de logo 404s; the name stands in until a file is vendored.
-    logo: undefined,
+    icon: Building2Icon,
     description:
       'The Münchner Technologiezentrum gives young tech companies office space, business coaching and a network near the Olympic Park, from first idea to market.',
   },
   {
     name: 'Munich Startup',
-    logo: '/aboutUs/missionPartner/munich-startup-logo.png',
+    icon: MapPinnedIcon,
     description:
       "Munich's official startup portal connects founders with resources and investors, and maps the city's startup scene.",
   },
   {
     name: 'CDTM and Manage & More',
-    logo: '/aboutUs/missionPartner/CDTM.png',
+    icon: GraduationCapIcon,
     description:
       'Both share our mission of supporting the next generation of Munich founders. They are educational programmes with a structured curriculum; we are a community that learns by doing. Some members join CDTM or Manage & More too, but doing both takes a lot of time.',
   },
@@ -156,22 +158,9 @@ export default async function AboutUsContent() {
           <ul className="grid-ruled grid-cols-1 md:grid-cols-3">
             {missionPartners.map((partner) => (
               <li key={partner.name} className="flex flex-col gap-6 p-6 lg:p-8">
-                <div className="flex h-10 items-center">
-                  {partner.logo ? (
-                    <LogoImage
-                      src={partner.logo}
-                      name={partner.name}
-                      alt=""
-                      className="h-10 w-auto max-w-40"
-                    />
-                  ) : (
-                    <h3 className="text-heading-24 text-foreground">{partner.name}</h3>
-                  )}
-                </div>
+                <partner.icon aria-hidden="true" className="size-6 text-foreground" />
                 <div className="flex flex-col gap-2">
-                  {partner.logo && (
-                    <h3 className="text-label-16 font-medium text-foreground">{partner.name}</h3>
-                  )}
+                  <h3 className="text-label-16 font-medium text-foreground">{partner.name}</h3>
                   <p className="text-copy-14 text-muted-foreground lg:text-copy-16">
                     {partner.description}
                   </p>
