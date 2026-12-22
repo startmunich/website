@@ -43,6 +43,22 @@ Headings are sentence case. No all-caps, no outline or gradient text, no black w
 `components/ui/section.tsx`. Pages are a stack of sections and blocks; nothing else sets outer
 padding.
 
+### Responsive
+
+Every page has to hold from 320 to 2560px; `pnpm audit:responsive` checks it (see AGENTS.md).
+
+- Headings balance and copy pretty-wraps from the base styles; keep proper names together with a
+  non-breaking space (`'Y\u00a0Combinator'`) rather than `<br>`.
+- Grids never end on one lone item. Peer cards and photos: `last-row-span-2` / `last-row-span-3`
+  behind the breakpoints where the grid has that many columns
+  (`md:max-lg:last-row-span-2 lg:last-row-span-3`). Ruled logo walls with a data-driven count:
+  `spanRest(index, count, { base: 2, sm: 3, lg: 6 })` from `@/lib/grid` on each item. People grids
+  are the exception: portraits keep their size.
+- Text that runs across a full grid keeps a measure (`max-w-[65ch]`).
+- The end of `app/globals.css` holds marked workarounds for START Munich UI blocks that don't reflow
+  cleanly yet (split section headers, stats rows, large stats, the hero lead, the footer links).
+  Remove each once the registry fixes it.
+
 ### Colour
 
 Semantic tokens only (`bg-background`, `text-muted-foreground`, `border-border`, `text-link`,

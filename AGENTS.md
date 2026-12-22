@@ -38,6 +38,7 @@ pnpm start                  # serve the production build
 | `pnpm test:e2e`               | Playwright — needs a server on `:3000` first  |
 | `pnpm test:e2e:ui`            | Playwright UI mode                            |
 | `pnpm package-manager:check`  | Asserts pnpm hygiene (e.g. no `package-lock`) |
+| `pnpm audit:responsive`       | Layout audit, 320–2560px, light + dark        |
 
 ### Before you open a PR
 
@@ -236,6 +237,19 @@ will not fail on content changes. Add per-page specs under `tests/e2e/` when a c
 assertions. Locally, start `pnpm dev` yourself first; in CI the suite runs against a Vercel preview
 via `PLAYWRIGHT_TEST_BASE_URL`. Data-dependent specs must accept both branches, because CI
 configures no event source and takes the empty/Luma-fallback path.
+
+### Responsive check
+
+Any change to a page's layout, type or grids gets a run of `pnpm audit:responsive` against a running
+server (`pnpm dev`, or `pnpm build && pnpm start` for real CLS numbers; Chromium from
+`pnpm exec playwright install chromium`). `scripts/responsive-audit.cjs` loads every route in dark
+and light at 320, 360, 390, 430, 600, 768, 834, 1024, 1180, 1280, 1440, 1680, 1920 and 2560px and
+reports horizontal overflow, clipped text, heading orphans and mid-word breaks, wrapping buttons,
+header collisions, distorted images, lone grid items, line length, touch targets, covering fixed
+elements, CLS and theme-switch shift to `test-results/responsive/findings.json`. Add `--sweep` to
+also step 320→2560px in 40px on the key templates, `--routes /events,/news` to narrow it. It exits 1
+on an unjustified error; an accepted finding goes into its `JUSTIFIED` list with a reason. New
+routes go into its `ROUTES`.
 
 ## Git workflow
 
