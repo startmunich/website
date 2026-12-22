@@ -10,6 +10,8 @@ import { expect, type Page, test } from '@playwright/test';
 // fallback and have no members. Either way a batch link exists and the navigation must land.
 
 /** A batch page URL taken from `/members`, so the spec follows whatever batches exist. */
+// `.first()` on clicks: while a streamed page reveals, a locator can briefly match the content
+// twice; the click re-resolves until the visible one is actionable.
 async function firstBatchPath(page: Page): Promise<string> {
   await page.goto('/members');
   const href = await page.locator('#batches a[href^="/members/"]').first().getAttribute('href');
@@ -56,6 +58,7 @@ test.describe('navigating from a batch back to /members', () => {
     await page
       .getByRole('navigation', { name: 'breadcrumb' })
       .getByRole('link', { name: 'Members' })
+      .first()
       .click();
     await expectMembersPage(page);
   });
@@ -65,13 +68,17 @@ test.describe('navigating from a batch back to /members', () => {
     await page.goto(batch);
     await settlePrefetch(page);
 
-    await page.getByRole('contentinfo').getByRole('link', { name: 'Members', exact: true }).click();
+    await page
+      .getByRole('contentinfo')
+      .getByRole('link', { name: 'Members', exact: true })
+      .first()
+      .click();
     await expectMembersPage(page);
   });
 
   test('opening a batch from /members and going back completes', async ({ page }) => {
     const batch = await firstBatchPath(page);
-    await page.locator(`#batches a[href="${batch}"]`).click();
+    await page.locator(`#batches a[href="${batch}"]`).first().click();
     await expect(page).toHaveURL(new RegExp(`${batch}$`), { timeout: 15_000 });
 
     await page.goBack();
