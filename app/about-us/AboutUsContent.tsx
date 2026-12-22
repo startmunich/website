@@ -155,7 +155,7 @@ export default async function AboutUsContent() {
           />
           <ul className="grid-ruled grid-cols-1 md:grid-cols-3">
             {missionPartners.map((partner) => (
-              <li key={partner.name} className="flex flex-col gap-6 p-6 md:p-8">
+              <li key={partner.name} className="flex flex-col gap-6 p-6 lg:p-8">
                 <div className="flex h-10 items-center">
                   {partner.logo ? (
                     <LogoImage
@@ -172,7 +172,7 @@ export default async function AboutUsContent() {
                   {partner.logo && (
                     <h3 className="text-label-16 font-medium text-foreground">{partner.name}</h3>
                   )}
-                  <p className="text-copy-14 text-muted-foreground md:text-copy-16">
+                  <p className="text-copy-14 text-muted-foreground lg:text-copy-16">
                     {partner.description}
                   </p>
                 </div>
