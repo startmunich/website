@@ -47,7 +47,7 @@ export default function RtssTickets() {
           <div
             data-ticket-stub
             // eslint-disable-next-line better-tailwindcss/no-restricted-classes -- the ticket scales with its font size (em), the radius has to too.
-            className="absolute top-[3em] right-[7%] flex h-[24em] w-[24%] origin-center animate-[rtss-ticket-rock_6s_ease-in-out_infinite] flex-col items-center justify-between rounded-[1em] border-l border-dashed border-foreground/30 bg-brand-stratos p-[1.75em] text-white shadow-card motion-reduce:-rotate-26 motion-reduce:animate-none"
+            className="absolute top-[3em] right-[7%] flex h-[24em] w-[24%] origin-center animate-[rtss-ticket-rock_6s_ease-in-out_infinite] flex-col items-center justify-between rounded-[1em] border-l border-dashed border-foreground/30 bg-brand-stratos p-[1.75em] text-scrim-foreground shadow-card motion-reduce:-rotate-26 motion-reduce:animate-none"
           >
             <div>
               <p className="text-[1.875em] leading-tight font-semibold">RTSS</p>
