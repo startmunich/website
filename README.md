@@ -535,7 +535,7 @@ there is no `tailwind.config.ts`), its components into `components/ui/` (vendore
 here), and its guardrails into `eslint.design-system.js` and
 `.claude/skills/start-design-system/SKILL.md`. Pages are composed from `components/primitives/` (the
 site's button, card, typography and layout) and the site composites in `components/site/`. The full
-reference, including the sub-brand themes for Labs, START Hack and Road to START Summit, is
+reference, including the sub-brand themes for Road to START Summit and START Hack, is
 [`docs/design-system.md`](docs/design-system.md).
 
 | Token          | Value                                | Utility examples                          |

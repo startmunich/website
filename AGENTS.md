@@ -147,9 +147,9 @@ See `docs/design-system.md` for the full reference. The short version:
   `Heading`/`Eyebrow`/`Text` for type, `Button`/`ButtonLink`/`Badge`/`Card` from
   `components/primitives/` and the `components/site/` composites for everything else. Don't
   hand-style interactive elements.
-- Sub-brand microsites (`/labs`, `/eventpage/rtsh`, `/eventpage/rtss`) wrap their root in
-  `.theme-labs` / `.theme-rtsh` / `.theme-rtss`, which re-map the same tokens. Don't hard-code their
-  colours.
+- Sub-brand microsites wrap their root in a design-system sub-brand class: `.theme-summit` for
+  `/eventpage/rtss`, `.theme-hack` for START Hack. `/labs` has no CI palette and uses the main
+  tokens. Don't hard-code their colours.
 - Fonts: the Geist family, loaded once by `fontVariables` from `@/lib/fonts` on `<html>`
   (`font-sans`, `font-mono` for Labs). `app/fonts.ts` adds only the static Geist Black cut that
   `text-outline` needs. No other faces.

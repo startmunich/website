@@ -22,9 +22,9 @@ import RtssTickets from './RtssTickets';
  */
 export default function RtssContent() {
   return (
-    // `.theme-rtss` re-maps the semantic tokens and sets the Figtree display
-    // face; `overflow-x-clip` contains the full-bleed photo strip.
-    <div className="theme-rtss overflow-x-clip bg-background">
+    // `.theme-summit` (START Summit sub-brand) re-maps the semantic tokens;
+    // `overflow-x-clip` contains the full-bleed photo strip.
+    <div className="theme-summit overflow-x-clip bg-background">
       <RtssMotionProvider>
         <a
           href="#about"

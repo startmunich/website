@@ -108,24 +108,19 @@ moves respects `prefers-reduced-motion`.
 
 ## Sub-brand themes
 
-START Labs, START Hack Munich and Road to START Summit keep their own look by re-mapping the same
-semantic tokens under a class, so every shared component works inside them unchanged:
+Sub-brand microsites use the design system's sub-brand classes, which re-map the same semantic
+tokens so every shared component works inside them unchanged. Install more with
+`pnpm dlx shadcn@latest add startmunich/design-system/theme-<name>`.
 
-| Class         | Look                                                    |
-| ------------- | ------------------------------------------------------- |
-| `.theme-labs` | Black, teal accent, mono body copy, near-square corners |
-| `.theme-rtsh` | Deep teal, mint accent                                  |
-| `.theme-rtss` | Midnight navy, Razzmatazz accent, poster-style layout   |
+| Class           | Used by                                             | Look (from the CI)                  |
+| --------------- | --------------------------------------------------- | ----------------------------------- |
+| `.theme-summit` | Road to START Summit (`/eventpage/rtss`)            | Summit Night, Jayouh pink accent    |
+| `.theme-hack`   | START Hack Munich (`app/eventpage/_rtsh`, unrouted) | Batwing teal, Maledives mint accent |
 
-Wrap the microsite root in the class. Do not hard-code a sub-brand's colours in markup.
-
-These three are campaign looks specific to the website and live in `app/globals.css`, not in the
-design system (which ships its own `theme-global`, `theme-hack`, `theme-summit` and
-`theme-fellowship` from the CI).
-
-**Re-declare every token a sub-brand changes.** A `var()` in a custom property is substituted where
-it is declared and the result is inherited, so a theme that changes `--foreground` must set
-`--card-foreground` and `--popover-foreground` alongside it, and declare `--ring` itself.
+START Labs has no CI palette, so `/labs` uses the main START Munich tokens; its voice is the mono
+type and the `// label` style. Wrap the microsite root in the class and don't hard-code a
+sub-brand's colours in markup. The only site-side delta is `--surface`, re-pointed inside each class
+because it is resolved on `:root`.
 
 ## Components
 

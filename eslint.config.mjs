@@ -106,7 +106,7 @@ const config = [
     rules: {
       'better-tailwindcss/no-unknown-classes': [
         'error',
-        { ignore: ['^dark$', '^theme-(labs|rtsh|rtss)$', '^cf-turnstile$'] },
+        { ignore: ['^dark$', '^theme-(summit|hack)$', '^cf-turnstile$'] },
       ],
     },
   },

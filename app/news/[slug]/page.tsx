@@ -19,9 +19,10 @@ const BASE = 'https://www.startmunich.de';
 /** Sub-brand scope per post theme; `default` keeps the START Munich tokens. */
 const THEME_CLASS: Record<PostTheme, string> = {
   default: '',
-  rtsh: 'theme-rtsh [--radius:1rem]',
-  labs: 'theme-labs',
-  rtss: 'theme-rtss',
+  rtsh: 'theme-hack [--radius:1rem]',
+  // Labs has no CI palette, so its posts use the main START Munich tokens.
+  labs: '',
+  rtss: 'theme-summit',
 };
 
 const CATEGORY_LABEL: Record<string, string> = {

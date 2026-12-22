@@ -371,15 +371,15 @@ function ApplySection() {
 
 /**
  * START Labs (MedTech Edition) microsite. Renders without the site chrome (see
- * `standaloneRoutes`); everything inside `.theme-labs` picks up the monochrome,
- * teal-accented sub-brand.
+ * `standaloneRoutes`); Labs has no CI palette, so it
+ * uses the main START Munich tokens; the mono type is its voice.
  */
 export default function LabsContent() {
   return (
     <>
       <EmbedHeightReporter messageType="iframe-height" />
 
-      <div className="theme-labs min-h-screen overflow-x-hidden">
+      <div className="min-h-screen overflow-x-hidden bg-background text-foreground">
         <LabsNavigation />
         <HeroSection />
         <OrganizedBySection />

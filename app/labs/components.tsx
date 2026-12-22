@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 /**
  * START Labs building blocks. They sit on top of the shared primitives and only
  * add the sub-brand's voice: monospace `// labels`, square slide-fill buttons,
- * accent-ruled cards. Colours come from `.theme-labs`.
+ * accent-ruled cards. Colours are the main START Munich tokens.
  */
 
 /** The `// comment`-style label the Labs brand uses for eyebrows and metadata. */

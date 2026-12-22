@@ -95,7 +95,7 @@ function PersonCard({ person }: { person: (typeof speakersAndJury)[number] }) {
         </DialogTrigger>
         <DialogPortal>
           <DialogOverlay className="bg-brand-stratos/80 supports-backdrop-filter:backdrop-blur-none" />
-          <DialogPrimitive.Popup className="theme-rtss fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-primary/30 bg-background p-7 text-foreground shadow-card outline-none">
+          <DialogPrimitive.Popup className="theme-summit fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-primary/30 bg-background p-7 text-foreground shadow-card outline-none">
             <div className="flex items-center gap-4 pr-8">
               <Image
                 src={portrait}

@@ -103,10 +103,10 @@ const faqs: FaqItem[] = [
   },
 ];
 
-/** START Hack Munich microsite. Everything inside `.theme-rtsh` picks up the teal sub-brand. */
+/** START Hack Munich microsite. Everything inside `.theme-hack` picks up the START Hack sub-brand. */
 export default function RtshPage() {
   return (
-    <div id="top" className="theme-rtsh [--radius:1rem]">
+    <div id="top" className="theme-hack [--radius:1rem]">
       <section className="relative flex min-h-[92svh] flex-col justify-center overflow-hidden pt-32 pb-10">
         <HeroVideo src="/eventpage/rtsh/green-video.mp4" poster="/eventpage/rtsh/og-image.jpg" />
         <div className="absolute inset-0 bg-linear-to-b from-background/95 via-background/80 to-background" />
