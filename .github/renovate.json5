@@ -111,23 +111,33 @@
     },
     // GitHub Actions: no rule here on purpose. Dependabot owns the
     // `github-actions` ecosystem on this repo — see .github/dependabot.yml.
-    // Node version: keep .nvmrc + CI runner version aligned. Auto-merge —
-    // if quality + e2e pass on the new version, it's good enough.
+    // Node version: keep .nvmrc + engines.node aligned (CI reads .nvmrc).
+    // `node` versioning treats a release line as stable only once it reaches
+    // LTS, and ignoreUnstable (on by default) then keeps Renovate on LTS
+    // releases only. Patches and minors auto-merge; a new LTS major waits
+    // for a human (Vercel's Node setting may need to move with it).
     {
       matchPackageNames: ['node'],
+      versioning: 'node',
       groupName: 'node version',
       automerge: true,
     },
-    // engines.node: pinned to major-only ("24") because Vercel honors only
-    // the major version. The global rangeStrategy: 'bump' above would
-    // otherwise rewrite it to a specific patch ("24.16.0") and break Vercel
-    // installs whenever the runtime hadn't caught up. Disable the npm
-    // manager for node so engines stays put; the nvm manager keeps bumping
-    // .nvmrc so local + CI still track the exact patch.
+    {
+      matchPackageNames: ['node'],
+      matchUpdateTypes: ['major'],
+      automerge: false,
+    },
+    // engines.node: major-only ("26") because Vercel honors only the major
+    // version. The global rangeStrategy: 'bump' would rewrite it to a
+    // specific patch ("26.15.1") and break Vercel installs whenever the
+    // runtime hadn't caught up. `replace` leaves it alone while a new patch
+    // still satisfies it and rewrites it ("26" -> "28") on an LTS major, in
+    // the same "node version" PR as .nvmrc.
     {
       matchManagers: ['npm'],
       matchPackageNames: ['node'],
-      enabled: false,
+      matchDepTypes: ['engines'],
+      rangeStrategy: 'replace',
     },
     // pnpm version: keep package.json packageManager in sync. Auto-merge.
     {

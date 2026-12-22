@@ -18,8 +18,8 @@ only for the waitlist write (see "The waitlist exception" below).
 ## Commands
 
 Use `pnpm` only. A `preinstall` hook (`scripts/enforce-pnpm.cjs`) fails the install under `npm` or
-`yarn`. Use the Node version in `.nvmrc` (CI reads it via `node-version-file`); `package.json`
-`engines` still says 24, and both currently install and build.
+`yarn`. Node 26 LTS is required (`.nvmrc` pins the exact patch version; CI reads it via
+`node-version-file`).
 
 ```bash
 pnpm install                # deps (add with `pnpm add <pkg>`)
