@@ -73,14 +73,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       suppressHydrationWarning
-      // The site is dark-only. `dark` is on <html> from the first byte (no flash) and
-      // ThemeProvider pins it, so START Munich UI's `.dark` tokens always apply.
+      // Dark is the default look: `dark` is on <html> from the first byte, so visitors
+      // without JS (and crawlers) get it too. ThemeProvider (next-themes) then applies
+      // the visitor's choice from the header's ModeToggle before paint.
       // Fonts: the Geist family from START Munich UI (`lib/fonts.ts`), plus the
       // static Geist Black cut that `text-outline` needs (see `./fonts.ts`).
       className={cn('dark', fontVariables, geistOutline.variable, 'antialiased')}
     >
       <body className="flex min-h-screen flex-col">
-        <ThemeProvider forcedTheme="dark" enableSystem={false}>
+        <ThemeProvider defaultTheme="dark">
           <TooltipProvider>
             <SiteChrome>{children}</SiteChrome>
           </TooltipProvider>

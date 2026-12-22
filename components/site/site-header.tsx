@@ -7,6 +7,7 @@ import posthog from 'posthog-js';
 import * as React from 'react';
 
 import { Logo as BrandLogo } from '@/components/logo';
+import { ModeToggle } from '@/components/mode-toggle';
 import { Button, ButtonLink } from '@/components/primitives/button';
 import { Container } from '@/components/primitives/section';
 import {
@@ -172,8 +173,9 @@ function MobileNav({ pathname }: { pathname: string }) {
         className="w-full gap-0 border-none bg-background data-[side=right]:w-full data-[side=right]:sm:max-w-full [&>[data-slot=sheet-close]]:top-5 [&>[data-slot=sheet-close]]:right-4 [&>[data-slot=sheet-close]]:size-11 [&>[data-slot=sheet-close]_svg]:size-6"
       >
         <SheetTitle className="sr-only">Navigation</SheetTitle>
-        <div className="flex h-20 shrink-0 items-center border-b px-4 sm:px-6">
+        <div className="flex h-20 shrink-0 items-center justify-between border-b pr-18 pl-4 sm:pl-6">
           <Logo onClick={close} />
+          <ModeToggle />
         </div>
         <nav className="flex grow flex-col overflow-y-auto px-4 py-6 sm:px-6">
           <Accordion defaultValue={openGroup ? [openGroup] : []}>
@@ -234,6 +236,7 @@ export function SiteHeader() {
         <Logo />
         <DesktopNav pathname={pathname} />
         <div className="hidden items-center gap-1 lg:flex">
+          <ModeToggle />
           <HeaderActions location="desktop" />
         </div>
         <MobileNav pathname={pathname} />

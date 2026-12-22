@@ -46,7 +46,9 @@ export function CommunitySection() {
         <div className="relative">
           <div
             data-flare-panel
-            className="relative aspect-square overflow-hidden rounded-3xl border-2 border-border lg:aspect-auto lg:h-[600px]"
+            // `dark`: the flare is a white mark on Stratos (the shader paints the
+            // background too), so the panel stays a dark tile in light mode.
+            className="dark relative aspect-square overflow-hidden rounded-3xl border-2 border-border lg:aspect-auto lg:h-[600px]"
           >
             <LogoFlare />
           </div>

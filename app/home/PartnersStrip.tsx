@@ -25,7 +25,7 @@ export function PartnersStrip({ partners }: { partners: Partner[] }) {
             <LogoImage
               src={partner.logoUrl}
               name={partner.name}
-              className="h-12 w-auto max-w-[200px] grayscale"
+              className="h-12 w-auto max-w-[200px] grayscale invert dark:invert-0"
               fallbackClassName="text-base text-foreground/70 sm:text-lg"
             />
           </div>

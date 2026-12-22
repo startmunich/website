@@ -167,7 +167,7 @@ See `docs/ui.md` for the full reference. The short version:
 UI comes from [START Munich UI](https://github.com/startmunich/ui) (`startmunich/ui`, docs at
 https://ui.startmunich.de, pinned to `#v2.0.0`), a private shadcn/ui registry (base-nova on **Base
 UI**, START CI tokens, Geist, Lucide). **Read `.claude/skills/start-ui/SKILL.md` before writing or
-reviewing UI**; `docs/ui.md` covers what this site adds on top (dark-only, sub-brand microsites,
+reviewing UI**; `docs/ui.md` covers what this site adds on top (light/dark, sub-brand microsites,
 `components/primitives/`).
 
 - `components/ui/`, `components/logo.tsx`, `components/theme-provider.tsx`, `lib/fonts.ts`,
@@ -183,8 +183,11 @@ reviewing UI**; `docs/ui.md` covers what this site adds on top (dark-only, sub-b
   no `asChild`, Lucide icons only. `pnpm lint` enforces this via `eslint.ui.mjs` (`startUi()` in
   `eslint.config.mjs`; the site's own import/class exceptions go in through its options); a genuine
   exception gets an `eslint-disable-next-line` with the reason.
-- The site is dark-only: `<html>` always has `dark`, and `ThemeProvider` pins it (`forcedTheme`).
-  Don't add a mode toggle without a decision to ship light mode.
+- Light and dark both ship. Dark is the default (`dark` is on `<html>` from the first byte); the
+  registry `ModeToggle` in the header lets visitors pick light, dark or system, and `next-themes`
+  remembers it. Use semantic tokens so both modes work; text on photos or other always-dark surfaces
+  uses `text-scrim-foreground`. Check new UI in both modes. The microsites (`theme-summit`,
+  `theme-hack`, Labs via `dark` on its root) stay dark whatever the visitor picked.
 
 ### Types
 
