@@ -1,241 +1,190 @@
-import { ArrowRightIcon, BuildingIcon } from 'lucide-react';
-import Image from 'next/image';
-import Link from 'next/link';
-import type { ReactNode } from 'react';
-
-import { Badge } from '@/components/primitives/badge';
-import { BulletList } from '@/components/primitives/bullet-list';
-import { Card, CardMedia } from '@/components/primitives/card';
-import { Container, Section, SectionHeader } from '@/components/primitives/section';
-import { Heading, Text } from '@/components/primitives/typography';
-import { CtaBanner } from '@/components/site/cta-banner';
+import { CtaBand } from '@/components/blocks/cta-band';
+import { HeroSplit } from '@/components/blocks/hero-split';
+import { TestimonialGrid } from '@/components/blocks/testimonial-grid';
 import { EmbedHeightReporter } from '@/components/site/embed-height-reporter';
-import { HorizontalScroller } from '@/components/site/horizontal-scroller';
-import { PageHero } from '@/components/site/page-hero';
-import { HeroStat, HeroStats } from '@/components/site/stat';
-import { TestimonialCard } from '@/components/site/testimonial-card';
+import { joinAction } from '@/components/site/join-action';
+import { Photo } from '@/components/site/photo';
+import { TextLink } from '@/components/site/text-link';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Section, SectionHeader } from '@/components/ui/section';
+import { getMemberStories } from '@/lib/sanityContent';
 
 import { memberStories, timelineEvents } from './data';
 import { DepartmentPicker } from './DepartmentPicker';
 import { InternalEvents } from './InternalEvents';
 
-function SpecialCard({
-  image,
-  imageAlt,
-  title,
-  children,
-  footer,
-  href,
-}: {
-  image: string;
-  imageAlt: string;
-  title: string;
-  children: ReactNode;
-  footer: ReactNode;
-  href?: string;
-}) {
+const PEOPLE_CONTACT = 'https://tally.so/r/mZNxV0';
+
+const specials = [
+  {
+    title: 'START goes Bay Area',
+    image: '/memberJourney/SF-opt.png',
+    alt: 'San Francisco and the Bay Area',
+    body: 'Once a year, 20 selected members spend two weeks in the San Francisco Bay Area. Curated visits to partner companies, research labs and VC firms build our ties with founders, researchers and investors there.',
+    link: { label: 'About the trip', href: '/eventpage/bayarea' },
+  },
+  {
+    title: 'Research stay at Cambridge',
+    image: '/memberJourney/cambridge-aerial-opt.png',
+    alt: 'Aerial view of Cambridge',
+    body: 'A research stay with our partners at the University of Cambridge and the Technical University of Munich: academic resources, mentorship from researchers and a chance to contribute to current research.',
+  },
+];
+
+function Portrait({ name, src }: { name: string; src?: string }) {
   return (
-    <Card
-      interactive
-      className="group/card gap-0 py-0"
-      render={href ? <Link href={href} /> : undefined}
-    >
-      <CardMedia className="aspect-video">
-        <Image
-          src={image}
-          alt={imageAlt}
-          fill
-          sizes="(max-width: 1024px) 100vw, 50vw"
-          className="object-cover transition-transform duration-500 group-hover/card:scale-105"
-        />
-        <div className="absolute inset-0 bg-linear-to-t from-scrim/60 via-transparent to-transparent" />
-      </CardMedia>
-      <div className="flex flex-col gap-4 p-8">
-        <Heading
-          as="h3"
-          size="h4"
-          className="text-2xl font-black uppercase transition-colors group-hover/card:text-primary"
-        >
-          {title}
-        </Heading>
-        <Text variant="small" className="text-foreground/75">
-          {children}
-        </Text>
-        {footer}
-      </div>
-    </Card>
+    <Avatar className="size-12">
+      {src && <AvatarImage src={src} alt="" className="object-cover" />}
+      <AvatarFallback>{name.slice(0, 1)}</AvatarFallback>
+    </Avatar>
   );
 }
 
-export default function MemberJourneyContent() {
+export default async function MemberJourneyContent() {
+  // Hand-picked alumni stories from this repo first, then any added in Sanity (`memberStory`).
+  const cmsStories = await getMemberStories();
+  const curatedNames = new Set(memberStories.map((story) => story.name));
+  const stories = [
+    ...memberStories.map((story) => ({
+      quote: story.story,
+      name: story.name,
+      role: `${story.role}, ${story.company.replace(' | ', ' and ')}`,
+      media: <Portrait name={story.name} src={story.image} />,
+    })),
+    ...cmsStories
+      .filter((story) => !curatedNames.has(story.name))
+      .map((story) => ({
+        quote: story.quote,
+        name: story.name,
+        role: story.role,
+        media: <Portrait name={story.name} src={story.portraitUrl} />,
+      })),
+  ];
+  const join = joinAction();
+
   return (
     <>
       <EmbedHeightReporter />
 
-      <PageHero
-        image="/memberJourney/hero-opt.png"
-        title="Your START Munich"
-        outlineTitle="Journey"
-        description="Become a member and spend at least two active semesters contributing to the community"
-        aside={
-          <HeroStats>
-            <HeroStat label="Semesters" value={2} animate suffix="+" />
-            <HeroStat label="Possibilities" value="∞" />
-          </HeroStats>
+      <HeroSplit
+        title={
+          <>
+            Your START Munich journey.{' '}
+            <span className="text-muted-foreground">From applicant to alumni.</span>
+          </>
         }
-      />
+        description="Become a member and spend at least two active semesters contributing to the community: build in START Sprint, take on a department, then stay in the network for good."
+        actions={[join, { label: 'Contact the people team', href: PEOPLE_CONTACT, external: true }]}
+      >
+        <Photo
+          src="/memberJourney/hero-opt.png"
+          alt="START Munich members working together"
+          sizes="(max-width: 1440px) 100vw, 1400px"
+          priority
+          className="aspect-[4/3] md:aspect-[21/9]"
+        />
+      </HeroSplit>
 
-      <Section spacing="none" container={false} className="pt-12 lg:pt-28">
-        <Container>
+      <Section id="milestones" divider>
+        <div className="flex flex-col gap-12">
           <SectionHeader
-            eyebrow="Your Path"
-            title={
-              <>
-                Member <span className="text-outline">Journey</span>
-              </>
-            }
-            description="The 5 milestones of your first two semesters at START Munich"
+            title="Five milestones in two semesters"
+            description="What happens between your application and becoming START alumni."
+            align="split"
           />
-        </Container>
-        <Container className="px-0 sm:px-0 lg:px-0">
-          <HorizontalScroller contentClassName="px-4 sm:px-6 lg:px-8">
+          <ol className="grid-ruled grid-cols-1 md:grid-cols-2 lg:grid-cols-5">
             {timelineEvents.map((event, index) => (
-              <Card
-                key={event.id}
-                interactive
-                size="lg"
-                className="group/card w-80 shrink-0 backdrop-blur-xs motion-safe:animate-in motion-safe:duration-700 motion-safe:fill-mode-backwards motion-safe:fade-in motion-safe:slide-in-from-left-8"
-                style={{ animationDelay: `${index * 150}ms` }}
-              >
-                <div className="flex flex-col gap-4 px-(--card-spacing)">
-                  <div className="mb-2 flex items-center gap-4">
-                    <span className="text-5xl leading-none font-black tracking-tight text-foreground/20 tabular-nums">
-                      0{index + 1}
-                    </span>
-                    <span className="h-px flex-1 bg-linear-to-r from-foreground/20 to-transparent" />
-                  </div>
-                  <Heading
-                    as="h3"
-                    size="h4"
-                    className="text-xl font-black uppercase transition-colors group-hover/card:text-primary"
-                  >
-                    {event.title}
-                  </Heading>
-                  <Text variant="small">{event.description}</Text>
-                  <BulletList items={event.details} className="mt-2" />
-                </div>
-              </Card>
+              <li key={event.id} className="flex flex-col gap-4 p-6">
+                <span className="text-label-14-mono text-muted-foreground">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <h3 className="text-heading-20 text-foreground">{event.title}</h3>
+                <p className="text-copy-14 text-muted-foreground">{event.description}</p>
+                <ul className="mt-2 flex flex-col gap-2 border-t pt-4">
+                  {event.details.map((detail) => (
+                    <li key={detail} className="text-copy-14 text-foreground">
+                      {detail}
+                    </li>
+                  ))}
+                </ul>
+              </li>
             ))}
-          </HorizontalScroller>
-        </Container>
-      </Section>
-
-      <Section spacing="lg">
-        <SectionHeader
-          eyebrow="Where You Fit"
-          title={
-            <>
-              Our <span className="text-outline">Departments</span>
-            </>
-          }
-          description="Choose your department and contribute to our community"
-        />
-        <DepartmentPicker />
-      </Section>
-
-      <Section spacing="none" className="pb-20 md:pb-28">
-        <SectionHeader
-          eyebrow="Community Life"
-          title={
-            <>
-              Internal <span className="text-outline">Events</span>
-            </>
-          }
-          description="Regular events and activities of our community"
-        />
-        <InternalEvents />
-      </Section>
-
-      <Section spacing="none" className="pb-20 md:pb-28">
-        <SectionHeader
-          eyebrow="Exclusive Access"
-          title={
-            <>
-              Community <span className="text-outline">Specials</span>
-            </>
-          }
-          description="Unique opportunities exclusively for START Munich members"
-        />
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <SpecialCard
-            href="/eventpage/bayarea"
-            image="/memberJourney/SF-opt.png"
-            imageAlt="San Francisco Bay Area"
-            title="START goes Bay Area"
-            footer={
-              <span className="inline-flex items-center gap-2 text-sm font-bold text-primary transition-all group-hover/card:gap-3">
-                Learn more <ArrowRightIcon className="size-4" />
-              </span>
-            }
-          >
-            Once a year, 20 selected STARTies go on a two-week trip to the San Francisco Bay Area to
-            experience one of the world&apos;s most vibrant startup ecosystems firsthand. Through
-            curated visits with partner companies, research labs, and VC firms, participants
-            strengthen our ties with international founders, researchers, and investors.
-          </SpecialCard>
-          <SpecialCard
-            image="/memberJourney/cambridge-aerial-opt.png"
-            imageAlt="University Research"
-            title="Research Stay @ Cambridge"
-            footer={
-              <div className="flex items-center gap-3">
-                {['Cambridge', 'TUM'].map((uni) => (
-                  <Badge key={uni} variant="glass" size="sm" className="text-muted-foreground">
-                    <BuildingIcon />
-                    {uni}
-                  </Badge>
-                ))}
-              </div>
-            }
-          >
-            Spend a research stay with our partners at the University of Cambridge and Technical
-            University of Munich. Gain access to world-class academic resources, mentorship from
-            leading researchers, and the opportunity to contribute to cutting-edge research.
-          </SpecialCard>
+          </ol>
         </div>
       </Section>
 
-      <Section spacing="none" className="pb-20 md:pb-28">
-        <SectionHeader
-          title={
-            <>
-              <span className="text-outline">Member</span> Stories
-            </>
-          }
-          description="Real stories from our members who built successful startups with START Munich"
-        />
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {memberStories.map((story) => (
-            <TestimonialCard key={story.id} item={story} />
-          ))}
+      <Section id="departments" divider>
+        <div className="flex flex-col gap-12">
+          <SectionHeader
+            title="Where you fit"
+            description="START Munich is completely student-run. Choose one of five departments and shape what happens here."
+            align="split"
+          />
+          <DepartmentPicker />
         </div>
       </Section>
 
-      <Section spacing="none" className="pb-20 md:pb-28">
-        <CtaBanner
-          title="Ready to Join?"
-          description="Start your entrepreneurial journey with START Munich today. Apply to become a member and experience our vibrant community."
-          actions={[
-            { label: 'Apply Now', href: '/apply', variant: 'soft' },
-            {
-              label: 'Contact People Department',
-              href: 'https://tally.so/r/mZNxV0',
-              variant: 'soft',
-            },
-            { label: 'Learn More', href: '/about-us', variant: 'soft' },
-          ]}
-        />
+      <Section id="internal-events" divider>
+        <div className="flex flex-col gap-12">
+          <SectionHeader
+            title="Community life"
+            description="The regular formats that bring members together, from the Monthly to builders' weekends."
+            align="split"
+          />
+          <InternalEvents />
+        </div>
       </Section>
+
+      <Section id="specials" divider>
+        <div className="flex flex-col gap-12">
+          <SectionHeader
+            title="Only for members"
+            description="Opportunities that come with being an active START Munich member."
+            align="split"
+          />
+          <div className="grid grid-cols-1 gap-x-6 gap-y-12 md:grid-cols-2">
+            {specials.map((special) => (
+              <article key={special.title} className="flex flex-col gap-6">
+                <Photo
+                  src={special.image}
+                  alt={special.alt}
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="aspect-[16/10]"
+                />
+                <div className="flex flex-col gap-3">
+                  <h3 className="text-display-24 text-foreground">{special.title}</h3>
+                  <p className="text-copy-16 text-muted-foreground">{special.body}</p>
+                  {special.link && (
+                    <TextLink href={special.link.href} className="mt-1 self-start">
+                      {special.link.label}
+                    </TextLink>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </Section>
+
+      {stories.length > 0 && (
+        <Section id="stories" divider>
+          <div className="flex flex-col gap-12">
+            <SectionHeader
+              title="Member stories"
+              description="Members and alumni on what START Munich gave them."
+              align="split"
+            />
+            <TestimonialGrid items={stories} />
+          </div>
+        </Section>
+      )}
+
+      <CtaBand
+        className="border-t"
+        title="Start your journey"
+        description="Applications open every April and October: a written application, then two interviews on the same day."
+        actions={[join, { label: 'About START Munich', href: '/about-us' }]}
+      />
     </>
   );
 }
