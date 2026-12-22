@@ -6,20 +6,41 @@ import posthog from 'posthog-js';
 import type { MouseEvent, ReactNode } from 'react';
 
 import { SiteFooter } from '@/components/blocks/site-footer';
-import { SiteHeader } from '@/components/blocks/site-header';
+import { SiteHeader, type SiteHeaderItem } from '@/components/blocks/site-header';
 import { Logo, LogoMark } from '@/components/logo';
+import type { LinkAttributes } from '@/components/ui/smart-link';
 import { footerColumns, footerMeta, headerActions, mainNav, standaloneRoutes } from '@/lib/site';
 
 /**
- * The registry header renders its own action links, so the "Apply" click is
- * captured here (one listener for the desktop bar and the mobile sheet).
+ * Counts clicks on every "Apply" link in the header (the action and the
+ * Community menu entry), on the desktop bar and in the mobile sheet.
  */
-function captureApplyClick(event: MouseEvent<HTMLDivElement>) {
-  const link = (event.target as Element).closest('a[href="/apply"]');
-  if (!link) return;
-  const location = link.closest('[data-slot="site-header"]') ? 'desktop' : 'mobile';
+function trackApply(event: MouseEvent<HTMLAnchorElement>) {
+  const location = event.currentTarget.closest('[data-slot="sheet-content"]')
+    ? 'mobile'
+    : 'desktop';
   posthog.capture('nav_apply_clicked', { location });
 }
+
+function withApplyTracking<T extends { href?: string; linkProps?: LinkAttributes }>(link: T): T {
+  return link.href === '/apply'
+    ? { ...link, linkProps: { ...link.linkProps, onClick: trackApply } }
+    : link;
+}
+
+const trackedNav: SiteHeaderItem[] = mainNav.map((item) =>
+  item.groups
+    ? {
+        ...item,
+        groups: item.groups.map((group) => ({
+          ...group,
+          links: group.links.map(withApplyTracking),
+        })),
+      }
+    : withApplyTracking(item),
+);
+
+const trackedActions = headerActions.map(withApplyTracking);
 
 /**
  * Wraps every route in the START Munich UI site header and footer, except
@@ -42,18 +63,16 @@ export function SiteChrome({ children }: { children: ReactNode }) {
       >
         Skip to content
       </a>
-      <div className="contents" onClickCapture={captureApplyClick}>
-        <SiteHeader
-          logo={
-            <Link href="/" aria-label="START Munich home" className="flex items-center rounded-sm">
-              <Logo className="h-8 w-auto text-foreground" />
-            </Link>
-          }
-          items={mainNav}
-          actions={headerActions}
-          navLabel="Main"
-        />
-      </div>
+      <SiteHeader
+        logo={
+          <Link href="/" aria-label="START Munich home" className="flex items-center rounded-sm">
+            <Logo className="h-8 w-auto text-foreground" />
+          </Link>
+        }
+        items={trackedNav}
+        actions={trackedActions}
+        navLabel="Main"
+      />
       <main id="main" className="grow overflow-x-clip">
         {children}
       </main>

@@ -5,14 +5,24 @@ import { Photo } from '@/components/site/photo';
 import { TextLink } from '@/components/site/text-link';
 import { Badge } from '@/components/ui/badge';
 import { Section, SectionHeader } from '@/components/ui/section';
+import { trackClick } from '@/lib/analytics';
 import { APPLICATIONS_CLOSED_AT, NEXT_INTAKE } from '@/lib/applications';
 import { siteLinks } from '@/lib/site';
 
-import { ApplicationTracker } from './ApplicationTracker';
 import { Countdown } from './Countdown';
 import { WaitlistForm } from './WaitlistForm';
 
 export const APPLICATION_URL = 'https://tally.so/r/Y5ND8N';
+
+/** The application link (Tally), tagged `application_started` with where it was clicked. */
+function applicationAction(location: 'hero_card' | 'bottom_cta') {
+  return {
+    label: 'Start application',
+    href: APPLICATION_URL,
+    external: true,
+    linkProps: trackClick('application_started', { location }),
+  };
+}
 
 /** Applications close at midnight on 25 October; the countdown runs to the last second. */
 const DEADLINE = APPLICATIONS_CLOSED_AT - 1000;
@@ -108,20 +118,19 @@ const HERO_DESCRIPTION =
  * `/join-start/2026` (start-brand apply recipe): hero-split with the application status, the
  * video, what makes START different, how it works, FAQ, and the waitlist form (or, while
  * applications are open, a closing CTA). A Server Component; the countdown, waitlist form and
- * click tracking are client islands.
+ * click tracking (`linkProps`) is declarative.
  */
 export default function JoinStartContent({ state }: { state: ApplicationState }) {
   const live = state === 'live';
 
   return (
-    <ApplicationTracker applicationUrl={APPLICATION_URL}>
+    <>
       <HeroSplit
-        data-track-location="hero_card"
         title={HERO_TITLE}
         description={HERO_DESCRIPTION}
         actions={
           live
-            ? [{ label: 'Start application', href: APPLICATION_URL, external: true }]
+            ? [applicationAction('hero_card')]
             : [{ label: 'Join the waitlist', href: '#waitlist' }]
         }
       >
@@ -223,13 +232,11 @@ export default function JoinStartContent({ state }: { state: ApplicationState })
       />
 
       {live ? (
-        <div data-track-location="bottom_cta" className="contents">
-          <CtaBand
-            title="Ready to start?"
-            description="Applications only open once per semester."
-            actions={[{ label: 'Start application', href: APPLICATION_URL, external: true }]}
-          />
-        </div>
+        <CtaBand
+          title="Ready to start?"
+          description="Applications only open once per semester."
+          actions={[applicationAction('bottom_cta')]}
+        />
       ) : (
         <Section id="waitlist" divider className="scroll-mt-(--header-height)">
           <div className="grid-page items-start gap-y-10">
@@ -245,6 +252,6 @@ export default function JoinStartContent({ state }: { state: ApplicationState })
           </div>
         </Section>
       )}
-    </ApplicationTracker>
+    </>
   );
 }
