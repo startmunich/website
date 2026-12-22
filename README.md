@@ -243,10 +243,10 @@ Three things to know when editing this code:
 
 ```
 app/           Routes, layouts, API route handlers
-components/    components/ui: START Munich UI components (vendored from startmunich/ui);
-               components/primitives: the site's button, card, typography and layout primitives;
-               components/site: site composites (header, footer, hero, cards, CTA, FAQ);
-               components/flare + components/aura: the WebGPU visuals (see below)
+components/    components/ui + components/blocks: START Munich UI components and page blocks
+               (vendored from startmunich/ui);
+               components/site: site components (chrome, logos, photos, microsite parts, post body);
+               components/flare: the WebGPU brand visual (see below)
 lib/           Data fetching (startups, partners, startNetwork), types, metadata, hooks
 scripts/       Repo scripts: pnpm enforcement/hygiene, image compression
 tests/e2e/     Playwright specs
@@ -335,98 +335,10 @@ pnpm's isolated `node_modules` would not otherwise expose the loader to `next.co
 `@vgpu/adapter-node` and `webgpu` are in `allowBuilds: false` in `pnpm-workspace.yaml` because the
 site only ever runs the browser adapter; the native Dawn prebuilids are not needed.
 
-## WebGPU hero aura
+### GPU helpers
 
-`components/aura` is the second vgpu surface. Where the flare is a logo _spotlight_, the aura is a
-slow ambient light field over every page's hero, rendered from a single fullscreen fragment pass. It
-is mounted by `components/site/page-hero.tsx`, so one insertion point lights up all nine pages that
-use the shared hero (`/about-us`, `/events`, `/startups`, `/members`, `/partners`,
-`/member-journey`, `/member-network`, `/start-goes-bay-area`, `/join-start/2026`). Pass
-`aura={false}` to `PageHero` to opt a specific hero out.
-
-It is intentionally the opposite of the flare in its performance posture, because it runs on far
-more pages and carries no detail worth resolving:
-
-- **It rasterizes well below the canvas size.** `fieldDimensions()` caps the field's long edge at
-  720 px regardless of device pixel ratio, and the compositor interpolates it up to fill the hero —
-  a 1440x560 hero rasters at 720x315, roughly 4x fewer fragments than a full-res pass. It is not
-  derived from the DPR: the aura carries no detail a retina panel could resolve, and the long-edge
-  cap holds the cost flat on ultrawide viewports too. `tests/e2e/aura.spec.ts` asserts the ratio so
-  a future "just use the DPR" change cannot slip in unnoticed.
-- **The network is antialiased analytically, not by supersampling.** A thin bright line is the worst
-  thing to hand to bilinear interpolation — it comes back stair-stepped, which reads as a rendering
-  bug rather than as texture. `fwidth` reports how fast the cell gap changes per raster texel, and
-  widening the smoothstep by it keeps every filament edge at least one texel wide however small the
-  raster is. This is why the raster could be raised without the lines getting heavier.
-- **The pass is pre-scaled for a premultiplied surface**, so the compositor's blend needs no divide,
-  and there are no intermediate render targets.
-- **The light field is authored at low frequency on purpose.** Upscaled ~2x, anything finer than the
-  broad shapes would be paid for and then thrown away by the interpolator. The cellular network is
-  the one exception, and is what the raster size and the antialiasing above exist to serve.
-- **It is invisible in the critical path.** `index.tsx` imports nothing but React and `cn`; the
-  renderer, the pipeline, `vgpu` and the `.wgsl` chunk all arrive from a dynamic
-  `import('./renderer')` in an effect. Same rule as the flare: **`index.tsx` must not import from
-  `pipeline.ts`.**
-
-### The motif, and the light
-
-The layer is not a gradient. It is a drifting cellular web with lit nodes: a Worley field
-thresholded on the gap between its two nearest feature points, so the cell _boundaries_ become thin
-filaments, sampled through the same domain-warped coordinate as the light so the cells stretch along
-the flow instead of tiling as flat polygons. It is the site's own subject — a network of chapters
-and members — and the reason the layer exists at all, since a CSS radial-gradient cannot express it.
-
-`NETWORK_STRENGTH` is the dial, and it is deliberately low. The web is texture, not subject: it
-should be the thing you notice on the second look rather than the first, and it sits behind an `h1`
-that has to stay readable. `NETWORK_WIDTH` is likewise wider than a hairline on purpose — a
-soft-edged line reads as light rather than as ink, and has more texels to land on. Raising either is
-the fastest way to make the web shout.
-
-A soft light follows the pointer and lifts both the glow and the network where it passes, so moving
-the cursor reveals the web rather than just brightening a tint. Two details make it behave:
-
-- **The light reads from `window`, not the canvas.** The aura is `pointer-events: none` so it cannot
-  swallow a click on the hero copy — and an element that ignores pointers never receives
-  `pointermove` either. Listening on the window keeps both properties. The listeners are removed on
-  teardown, because a window-level listener outlives a client-side navigation.
-- **With no pointer it orbits** on a slow path, at reduced strength, so touch devices and a cursor
-  parked outside the hero still get a moving light rather than a frozen frame.
-
-### The hero's bottom fade
-
-`Hero`'s gradient from the photograph to the page background is `h-2/5` with a `via` stop. At the
-original `h-1/6` with two stops the ramp was steep enough that the photo visibly _stopped_ rather
-than dissolved. `field.wgsl` fades its own layer over the same span, so picture, field and page
-background all reach solid together — change one and the other has to follow.
-
-Behaviour worth preserving:
-
-- **The fallback is server-rendered DOM, not a canvas snapshot.** `FALLBACK_CLASSES` is a Tailwind
-  `radial-gradient` built from the same brand tokens and the same arrangement as the shader, so a
-  browser without WebGPU gets the same design intent in the initial HTML, with no layout shift. The
-  canvas stays `opacity-0` until the renderer reports `ready`, then the two crossfade. The fallback
-  cannot reproduce the network, and is not trying to.
-- **It is `pointer-events-none` unconditionally.** The hero's `children` render _inside_ the same
-  box on desktop, so a decorative layer that swallowed clicks would break the stat cards and any
-  links passed to `Hero` — with nothing visibly wrong.
-- **`prefers-reduced-motion` draws exactly one frame**, with the light parked on its orbit at zero
-  strength. The uniforms are then constant, so re-running the pass every tick would burn GPU forever
-  to produce an identical image. Elapsed time accumulates by clamped per-frame delta rather than
-  from the wall clock, so the drift stays continuous across a backgrounded tab instead of jumping.
-- **It is suppressed over the headline.** The shader derives a "calm" ellipse from the canvas aspect
-  — offset left when the copy sits beside the stat cards, centred and wider when the hero stacks —
-  and fades the field to nothing inside it. Several heroes render the `<h1>` with `outline-text`,
-  whose fill is transparent, so a uniform glow behind it would wreck legibility. The ellipse is
-  deliberately looser than a pure legibility mask, because the network is the thing being protected
-  and clipping it to nothing would cost the layer its motif.
-- **The shader's UV origin is top-left**, so `uv.y` grows _downward_. A fade toward the bottom is
-  `1.0 - smoothstep(...)`, not `smoothstep(...)`. Getting this backwards is invisible while the
-  navigation bar is opaque, and immediately obvious the moment the fade is meant to be visible.
-
-### Shared GPU code
-
-`lib/gpu/runtime.ts` holds what the two features genuinely share: the blue-noise texture upload
-(128x128 R8, row-repacked to the 256-byte `writeTexture` stride) and the `runCleanups` /
+`lib/gpu/runtime.ts` holds the GPU code that is not specific to the flare: the blue-noise texture
+upload (128x128 R8, row-repacked to the 256-byte `writeTexture` stride) and the `runCleanups` /
 `bestEffort` teardown discipline. The 128x128 blue-noise asset moved there from `components/flare/`.
 
 The fullscreen vertex stage is shared as a WGSL module instead — `lib/gpu/fullscreen.wgsl` exports
@@ -436,15 +348,14 @@ vgpu 0.6 only accepts prepared `ShaderSource` objects, so concatenating would fo
 by the loader at build time and costs nothing at runtime.
 
 Keep that module free of _value_ imports from `vgpu` — it has one type-only import, which TypeScript
-erases. A runtime import there would defeat the lazy-chunk split for both features. It also must not
-import from `components/flare` or `components/aura`; the dependency runs one way.
+erases. A runtime import there would defeat the lazy-chunk split. It also must not import from
+`components/flare`; the dependency runs one way.
 
-`next.config.js` registers the `.wgsl` loader for both bundlers, which covers `components/aura`
-automatically — no change is needed there for a new shader. **Next still never validates WGSL**, so
-gate shader edits with:
+`next.config.js` registers the `.wgsl` loader for both bundlers, so a new shader needs no config
+change. **Next still never validates WGSL**, so gate shader edits with:
 
 ```bash
-npx vgpu check components/aura/field.wgsl --require-validation
+npx vgpu check components/flare/logo.wgsl --require-validation
 ```
 
 ## CI/CD
@@ -510,6 +421,7 @@ captured as `outbound_link_clicked` automatically, so new external links are cov
 | `ticket_cta_clicked`          | RTSS "Tickets" button and the FAQ ticket link                  | `page`, `location`        |
 | `startup_application_clicked` | RTSS "Start-Ups" button and the FAQ application link           | `page`, `location`        |
 | `section_nav_clicked`         | RTSS header and footer in-page navigation                      | `page`, `location`        |
+| `application_started`         | `/join-start/2026` "Start application" (hero, closing band)    | `location`                |
 | `speaker_link_clicked`        | RTSS speaker LinkedIn link (in the bio dialog)                 | `page`, `speaker`         |
 | `partner_link_clicked`        | RTSS partner cards                                             | `page`, `partner`         |
 | `directions_clicked`          | RTSS venue link in the footer                                  | `page`                    |
@@ -519,35 +431,36 @@ captured as `outbound_link_clicked` automatically, so new external links are cov
 | `event_registration_clicked`  | The register button on an event card (`/join-start/2026`)      | `event_title`             |
 | `outbound_link_clicked`       | Any other link to another host                                 | `host`                    |
 
-RTSS `location` values are `header`, `schedule`, `finale` and `faq`. "How many visitors look at
-tickets" is a trend of `ticket_cta_clicked` (break down by `location`) against `$pageview` on
-`/eventpage/rtss`. The events listed in `posthog-setup-report.md` (`nav_apply_clicked`,
-`application_started`, `startup_card_clicked`, …) are still captured by their `onClick` handlers;
-when one of those links leaves the site (e.g. `startup_website_clicked`) it also emits
-`outbound_link_clicked`.
+RTSS `location` values are `header`, `hero`, `schedule`, `finale` and `faq`. Links inside START
+Munich UI blocks take the same tags through their `linkProps`
+(`{ label, href, linkProps: trackClick(...) }`). "How many visitors look at tickets" is a trend of
+`ticket_cta_clicked` (break down by `location`) against `$pageview` on `/eventpage/rtss`. The events
+listed in `posthog-setup-report.md` (`nav_apply_clicked`, `startup_card_clicked`, …) are still
+captured by their `onClick` handlers; when one of those links leaves the site (e.g.
+`startup_website_clicked`) it also emits `outbound_link_clicked`.
 
 ## UI
 
 The site is built on [START Munich UI](https://github.com/startmunich/ui) (docs:
-https://ui.startmunich.de; private shadcn/ui registry, pinned to `v2.0.0`: START CI colours, the
-Geist type family, `base-nova` on Base UI, Lucide). Its tokens are installed into
+https://ui.startmunich.de; private shadcn/ui registry, pinned to `v3.1.0`: START CI colours, the
+Geist type family, `base-nova` on Base UI, Lucide, page blocks). Its tokens are installed into
 [`app/globals.css`](app/globals.css) (Tailwind 4, CSS-first; there is no `tailwind.config.ts`), its
-components into `components/ui/` (vendored, never edited here), and its guardrails into
-`eslint.ui.mjs` and `.claude/skills/start-ui/SKILL.md`. Pages are composed from
-`components/primitives/` (the site's button, card, typography and layout) and the site composites in
-`components/site/`. The full reference, including the sub-brand themes for Road to START Summit and
-START Hack, is [`docs/ui.md`](docs/ui.md).
+components into `components/ui/` and its page blocks into `components/blocks/` (both vendored, never
+edited here), and its guardrails into `eslint.ui.mjs` and `.claude/skills/`. Pages are composed from
+the blocks, the `components/ui/` primitives and the site components in `components/site/`. The full
+reference, including the sub-brand themes for Road to START Summit and START Hack, is
+[`docs/ui.md`](docs/ui.md).
 
 | Token          | Value                                                        | Utility examples                          |
 | -------------- | ------------------------------------------------------------ | ----------------------------------------- |
 | `--primary`    | Munich Razzmatazz `#d0006f`                                  | `bg-primary`, `text-primary`, `ring-ring` |
 | `--background` | Stratos `#00002c` in dark mode (the default), white in light | `bg-background`                           |
 | `--card`       | Navy, one step up from the page                              | `bg-card`                                 |
-| `--radius`     | `0.625rem`                                                   | `rounded-lg` … `rounded-4xl`              |
-| Fonts          | Geist, Geist Mono                                            | `font-sans`, `font-mono`                  |
+| `--radius`     | `0.5rem`                                                     | `rounded-lg` … `rounded-4xl`              |
+| Fonts          | Geist, Geist Mono, Geist Pixel                               | `font-sans`, `font-mono`, `font-pixel`    |
 
-To change a brand value, change it in `startmunich/ui` and re-run
-`pnpm dlx shadcn@latest init startmunich/ui/base` here (needs `gh auth login`).
+To change a brand value, change it in `startmunich/ui` and reinstall
+`pnpm dlx shadcn@latest add startmunich/ui/base#<tag> --overwrite` here (needs `gh auth login`).
 
 ## Data Sources
 

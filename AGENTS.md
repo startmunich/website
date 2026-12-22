@@ -57,7 +57,7 @@ commit messages must be Conventional Commits (`feat(startups): ...`, `fix: ...`)
 app/            Routes (App Router), layouts, API route handlers
 components/ui/  START Munich UI components and section primitives, vendored (never edit)
 components/blocks/ START Munich UI page blocks (header, footer, heroes, …), vendored (never edit)
-components/site/ Site components (chrome, logos, photos, news grid, post body…)
+components/site/ Site components (chrome, logos, photos, microsite parts, post body…)
 components/logo.tsx, components/theme-provider.tsx, lib/fonts.ts, lib/utils.ts  Vendored too
 components/flare  WebGPU brand visual on the home page (vgpu)
 lib/            Data fetching, types, shared metadata, hooks
@@ -147,13 +147,15 @@ See `docs/ui.md` for the full reference. The short version:
   `components/site/` components. Don't hand-style interactive elements.
 - One pink (primary) action per view, sentence-case headings at display weight (450), hairline
   grids, no glows, gradients-as-decoration or all-caps labels (see `start-brand`).
-- Sub-brand microsites wrap their root in a START Munich UI sub-brand class: `.theme-summit` for
-  `/eventpage/rtss`, `.theme-hack` for START Hack. `/labs` has no CI palette and uses the main
-  tokens. Don't hard-code their colours.
+- Sub-brand microsites wrap their root in `<ThemeScope theme="summit">` (`/eventpage/rtss`) or
+  `<ThemeScope theme="hack">` (START Hack), which also themes their dialogs, menus and tooltips;
+  never put `theme-*` classes on popup content. They use the `microsite-header` / `microsite-footer`
+  blocks with the START parts from `components/site/microsite.tsx`. `/labs` has no CI palette and
+  uses the main tokens. Don't hard-code their colours.
 - Fonts: the Geist family, loaded once by `fontVariables` from `@/lib/fonts` on `<html>`
   (`font-sans`, `font-mono` for code, IDs and Labs). No other faces.
-- Merge conditional classes with `cn()` from `@/lib/utils` (`clsx` + `tailwind-merge`) rather than
-  string concatenation.
+- Merge conditional classes with `cn()` from `@/lib/utils` (START's type-scale-aware merge) rather
+  than string concatenation.
 - Polymorphism uses Base UI's `render` prop (`<BreadcrumbLink render={<Link href="…" />}>`), not
   `asChild`. A link that looks like a button is `buttonVariants()` from `@/components/ui/button` on
   the `<Link>`/`<a>`, never `<Button render={<Link />}>`: that gives the link `role="button"`, and
@@ -165,7 +167,7 @@ See `docs/ui.md` for the full reference. The short version:
 ### UI: START Munich UI
 
 UI comes from [START Munich UI](https://github.com/startmunich/ui) (`startmunich/ui`, docs at
-https://ui.startmunich.de, pinned to `#v3.0.0`), a private shadcn/ui registry (base-nova on **Base
+https://ui.startmunich.de, pinned to `#v3.1.0`), a private shadcn/ui registry (base-nova on **Base
 UI**, START CI tokens, Geist, Lucide, page blocks). **Read `.claude/skills/start-ui/SKILL.md` and
 `.claude/skills/start-brand/` before writing or reviewing UI**; `docs/ui.md` covers what this site
 adds on top (light/dark, sub-brand microsites, `components/site/`).
@@ -178,7 +180,9 @@ adds on top (light/dark, sub-brand microsites, `components/site/`).
 - Missing component? `pnpm dlx shadcn@latest add startmunich/ui/<name>`, never plain
   `shadcn add <name>` (that pulls stock shadcn, not START's).
 - Site-specific variants go in a wrapper in `components/site/`, not in `components/ui/` or
-  `components/blocks/`.
+  `components/blocks/`. Analytics hooks (`trackClick(...)`, `onClick`) go into a block link's
+  `linkProps`; never fork a block or wrap it in a click listener to tag a link.
+- Inside `ArticleLayout`, wrap embedded components (fact boxes, grids, cards) in `not-prose`.
 - Colours are semantic tokens only (`bg-primary`, `text-muted-foreground`, `bg-chart-1`); no Radix,
   no `asChild`, Lucide icons only. `pnpm lint` enforces this via `eslint.ui.mjs` (`startUi()` in
   `eslint.config.mjs`; the site's own import/class exceptions go in through its options); a genuine
@@ -187,8 +191,8 @@ adds on top (light/dark, sub-brand microsites, `components/site/`).
   theme switcher in the footer (and the mobile menu, never the header) lets visitors pick light,
   dark or system, and `next-themes` remembers it. Use semantic tokens so both modes work; text on
   photos or other always-dark surfaces uses `text-scrim-foreground`. Check new UI in both modes. The
-  microsites (`theme-summit`, `theme-hack`, Labs via `dark` on its root) stay dark whatever the
-  visitor picked.
+  microsites (`ThemeScope` summit/hack, Labs via `dark` on its root) stay dark whatever the visitor
+  picked.
 
 ### Types
 

@@ -1,8 +1,8 @@
 # UI
 
 The START Munich site is built on [START Munich UI](https://github.com/startmunich/ui) (private,
-docs at https://ui.startmunich.de, pinned to `v3.0.0`): a shadcn/ui registry with the START CI
-colours, the Geist type family, the `base-nova` components on Base UI, page sections and 19 page
+docs at https://ui.startmunich.de, pinned to `v3.1.0`): a shadcn/ui registry with the START CI
+colours, the Geist type family, the `base-nova` components on Base UI, page sections and 22 page
 blocks. This page is the website's reference on top of it. The brand rules (voice, one pink action
 per view, type, motion, photography, the review checklist) are in `.claude/skills/start-brand/`; the
 component rules are in `.claude/skills/start-ui/SKILL.md`. Both are installed from the registry.
@@ -66,23 +66,31 @@ marks).
 
 ## Sub-brand microsites
 
-| Class           | Used by                                             |
-| --------------- | --------------------------------------------------- |
-| `.theme-summit` | Road to START Summit (`/eventpage/rtss`)            |
-| `.theme-hack`   | START Hack (`app/eventpage/_rtsh`, unrouted), posts |
+| Scope                         | Used by                                             |
+| ----------------------------- | --------------------------------------------------- |
+| `<ThemeScope theme="summit">` | Road to START Summit (`/eventpage/rtss`), posts     |
+| `<ThemeScope theme="hack">`   | START Hack (`app/eventpage/_rtsh`, unrouted), posts |
 
-`/labs` uses the main tokens pinned to dark. Same grid, type scale and patterns as the main site;
-only the palette changes. Microsites stay dark whatever the visitor picked.
+`ThemeScope` (from `components/ui/theme-scope`) puts the subtree in the sub-brand and also themes
+the dialogs, menus and tooltips it opens, so popup content never takes a `theme-*` class. A themed
+post inside the main site uses `portals={false}`, so the site header's menus keep START colours.
+Microsites use the `microsite-header` and `microsite-footer` blocks; `components/site/microsite.tsx`
+supplies the START logo, the startmunich.de and legal column, the copyright row and the section-nav
+tracking. `/labs` uses the main tokens pinned to dark. Same grid, type scale and patterns as the
+main site; only the palette changes. Microsites stay dark whatever the visitor picked.
 
 ## Components
 
 ### Vendored from the registry (never edit)
 
 - `components/ui/`: base-nova components, `section.tsx`, `theme-switcher.tsx`, `stat.tsx`, …
-- `components/blocks/`: the 19 page blocks (`site-header`, `site-footer`, `announcement`,
+- `components/blocks/`: the 22 page blocks (`site-header`, `site-footer`, `announcement`,
   `hero-split`, `hero-centered`, `logo-wall`, `feature-grid`, `bento`, `stats-row`, `quote`,
   `testimonial-grid`, `split-showcase`, `cta-band`, `event-list`, `people-grid`, `plan-comparison`,
-  `news-list`, `article-layout`, `faq`).
+  `news-list`, `article-layout`, `faq`, `microsite-header`, `microsite-footer`, `framed-video`).
+- Every block link and action takes `external` (new tab, ↗) and `linkProps`: analytics tags go there
+  (`linkProps: trackClick('ticket_cta_clicked', { page, location })`), never into a fork of the
+  block. Inside `ArticleLayout`, wrap embedded components in `not-prose`.
 - `components/logo.tsx`, `components/theme-provider.tsx`, `lib/fonts.ts`, `lib/utils.ts`,
   `eslint.ui.mjs`, `.claude/skills/start-ui`, `.claude/skills/start-brand`.
 
@@ -102,7 +110,9 @@ files.
 | `SiteChrome`          | Skip link, `site-header` / `site-footer` blocks from `lib/site.ts` |
 | `LogoImage`           | Third-party logos, monochrome, with a name fallback                |
 | `Photo`               | Framed `next/image` fill box for photography                       |
-| `NewsGrid`            | News cards (internal posts and external LinkedIn/Instagram links)  |
+| `newsBentoItems`      | News items as `bento` cards (internal posts, external links ↗)     |
+| `EventTile`           | Compact event card (square Luma cover, thumbnail row on phones)    |
+| `microsite.tsx`       | START parts of the microsite header/footer blocks                  |
 | `TextLink`            | Inline "Explore →" style links                                     |
 | `MarkField`           | Sparse START emblem field behind centred heroes                    |
 | `SocialLinks`         | LinkedIn and Instagram pills                                       |
