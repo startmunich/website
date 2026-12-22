@@ -20,13 +20,13 @@ NocoDB — see [`docs/nocodb-migration.md`](docs/nocodb-migration.md) for why.
 - **Playwright** for end-to-end smoke tests
 - **Sanity** as the CMS/content source (public `production` dataset, read via `next-sanity`)
 - **Cloudflare Turnstile** for waitlist captcha
-- **pnpm 12** (enforced), **Node 24** (enforced via `engines` + `.nvmrc`)
+- **pnpm 12** (enforced), **Node 26 LTS** (enforced via `engines` + `.nvmrc`)
 
 ## Requirements
 
-- **Node 24** — `.nvmrc` pins `24.21.0`; `package.json` declares `engines.node: "24"`. Vercel only
-  honors the major version, so `engines` is deliberately major-only.
-- **pnpm 11** — pinned via the `packageManager` field. A `preinstall` hook
+- **Node 26 LTS** — `.nvmrc` pins the exact patch; `package.json` declares `engines.node: "26"`.
+  Vercel only honors the major version, so `engines` is deliberately major-only.
+- **pnpm 12** — pinned via the `packageManager` field. A `preinstall` hook
   (`scripts/enforce-pnpm.cjs`) fails the install if `npm` or `yarn` is used. Run `corepack enable`
   once, then always use `pnpm`.
 
