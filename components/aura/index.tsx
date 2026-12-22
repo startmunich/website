@@ -19,6 +19,7 @@
  * The canvas stays transparent and non-interactive until the renderer reports
  * readiness, then the two crossfade.
  */
+import { useTheme } from 'next-themes';
 import { useEffect, useRef, useState } from 'react';
 
 import { cn } from '@/lib/utils';
@@ -46,10 +47,14 @@ const FADE_CLASSES = 'transition-opacity duration-1000 motion-reduce:transition-
 export function Aura({ className }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [live, setLive] = useState(false);
+  // The field is a navy-and-pink veil tuned for the dark hero; over the washed-out
+  // light hero it only muddies the photo, so light mode skips it (and the GPU work).
+  const { resolvedTheme } = useTheme();
+  const off = resolvedTheme === 'light';
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (off || !canvas) return;
 
     let disposed = false;
     let renderer: AuraHandle | undefined;
@@ -74,7 +79,9 @@ export function Aura({ className }: { className?: string }) {
       disposed = true;
       renderer?.dispose();
     };
-  }, []);
+  }, [off]);
+
+  if (off) return null;
 
   return (
     <div aria-hidden data-aura="" className={cn('pointer-events-none absolute inset-0', className)}>

@@ -17,8 +17,9 @@ All tokens live in [`app/globals.css`](../app/globals.css), in three layers:
 
 1. **START Munich UI tokens** (`:root` light, `.dark` dark): installed by
    `pnpm dlx shadcn@latest init startmunich/ui/base`. Don't edit them here; change them in
-   `startmunich/ui` and re-run the init. The site is dark-only, so `<html>` always carries `.dark`
-   and only the dark values apply.
+   `startmunich/ui` and re-run the init. Dark is the default: `<html>` carries `.dark` from the
+   first byte, and the header's `ModeToggle` (next-themes) switches to light or system. Both sets of
+   values are live, so new UI has to work in both.
 2. **Website layer**: the site-only tokens (`--surface`, `--success`, `--scrim`, `--logo-surface`)
    and the sub-brand themes.
 3. **Tailwind theme** (`@theme inline`): exposes the tokens as utilities (`bg-primary`,
@@ -121,10 +122,26 @@ so every shared component works inside them unchanged. Install more with
 | `.theme-summit` | Road to START Summit (`/eventpage/rtss`)            | Summit Night, Jayouh pink accent    |
 | `.theme-hack`   | START Hack Munich (`app/eventpage/_rtsh`, unrouted) | Batwing teal, Maledives mint accent |
 
-START Labs has no CI palette, so `/labs` uses the main START Munich tokens; its voice is the mono
-type and the `// label` style. Wrap the microsite root in the class and don't hard-code a
-sub-brand's colours in markup. The only site-side delta is `--surface`, re-pointed inside each class
-because it is resolved on `:root`.
+START Labs has no CI palette, so `/labs` uses the main START Munich tokens, pinned to dark with
+`dark` on its root; its voice is the mono type and the `// label` style. The sub-brand classes are
+dark surfaces by design, so all three microsites stay dark when a visitor picks light mode. Wrap the
+microsite root in the class and don't hard-code a sub-brand's colours in markup. The only site-side
+delta is `--surface`, re-pointed inside each class because it is resolved on `:root`.
+
+## Light and dark
+
+Dark is the default. `app/layout.tsx` puts `dark` on `<html>` (so crawlers and no-JS visitors get
+it) and wraps the app in the registry `ThemeProvider` with `defaultTheme="dark"`; the registry
+`ModeToggle` sits in the desktop header and the mobile menu, and next-themes stores the choice
+(`localStorage.theme`). Rules for both modes:
+
+- Semantic tokens everywhere. On photos and other always-dark surfaces (hero images, news cards) use
+  the site's `text-scrim-foreground` / `bg-scrim/…`, which stay the same in both modes.
+- Hero overlays fade into `--background`, so in light mode they wash the photo out to white and the
+  headline turns dark on its own.
+- Mono-white partner logos (the home strip) use `invert dark:invert-0`; logos on white tiles need no
+  change.
+- Check new UI in both modes (toggle in the header, or press `d`).
 
 ## Components
 

@@ -538,13 +538,13 @@ components into `components/ui/` (vendored, never edited here), and its guardrai
 `components/site/`. The full reference, including the sub-brand themes for Road to START Summit and
 START Hack, is [`docs/ui.md`](docs/ui.md).
 
-| Token          | Value                                | Utility examples                          |
-| -------------- | ------------------------------------ | ----------------------------------------- |
-| `--primary`    | Munich Razzmatazz `#d0006f`          | `bg-primary`, `text-primary`, `ring-ring` |
-| `--background` | Stratos `#00002c` (the site is dark) | `bg-background`                           |
-| `--card`       | Navy, one step up from the page      | `bg-card`                                 |
-| `--radius`     | `0.625rem`                           | `rounded-lg` … `rounded-4xl`              |
-| Fonts          | Geist, Geist Mono                    | `font-sans`, `font-mono`                  |
+| Token          | Value                                                        | Utility examples                          |
+| -------------- | ------------------------------------------------------------ | ----------------------------------------- |
+| `--primary`    | Munich Razzmatazz `#d0006f`                                  | `bg-primary`, `text-primary`, `ring-ring` |
+| `--background` | Stratos `#00002c` in dark mode (the default), white in light | `bg-background`                           |
+| `--card`       | Navy, one step up from the page                              | `bg-card`                                 |
+| `--radius`     | `0.625rem`                                                   | `rounded-lg` … `rounded-4xl`              |
+| Fonts          | Geist, Geist Mono                                            | `font-sans`, `font-mono`                  |
 
 To change a brand value, change it in `startmunich/ui` and re-run
 `pnpm dlx shadcn@latest init startmunich/ui/base` here (needs `gh auth login`).

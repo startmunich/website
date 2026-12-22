@@ -26,6 +26,7 @@ public/eventpage/bayarea/assets/world.json
 # so `shadcn add startmunich/ui/<name> --diff` only shows real drift.
 components/ui
 components/logo.tsx
+components/mode-toggle.tsx
 components/theme-provider.tsx
 lib/fonts.ts
 lib/utils.ts

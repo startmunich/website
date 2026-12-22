@@ -84,7 +84,7 @@ export function WaitlistForm() {
             onChange={(e) => setWaitlistEmail(e.target.value)}
             disabled={disabled}
             placeholder="Email address"
-            className="h-12 flex-1 bg-foreground text-background placeholder:text-background/50 dark:bg-foreground"
+            className="h-12 flex-1 border-border bg-card text-foreground placeholder:text-muted-foreground dark:bg-foreground dark:text-background dark:placeholder:text-background/50"
           />
           <Button
             type="submit"

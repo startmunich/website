@@ -372,14 +372,16 @@ function ApplySection() {
 /**
  * START Labs (MedTech Edition) microsite. Renders without the site chrome (see
  * `standaloneRoutes`); Labs has no CI palette, so it
- * uses the main START Munich tokens; the mono type is its voice.
+ * uses the main START Munich tokens; the mono type is its voice. Like the other
+ * standalone microsites it is always dark (`dark` on its root), whatever the
+ * visitor picked: its hero and nav sit on dark photography.
  */
 export default function LabsContent() {
   return (
     <>
       <EmbedHeightReporter messageType="iframe-height" />
 
-      <div className="min-h-screen overflow-x-hidden bg-background text-foreground">
+      <div className="dark min-h-screen overflow-x-hidden bg-background text-foreground">
         <LabsNavigation />
         <HeroSection />
         <OrganizedBySection />
