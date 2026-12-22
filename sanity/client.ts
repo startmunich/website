@@ -27,6 +27,9 @@ export const client = createClient({
   dataset: SANITY_DATASET,
   apiVersion: SANITY_API_VERSION,
   useCdn: true,
+  // The client's default is five minutes. Every read below degrades to empty on failure, so a
+  // stalled Sanity request should fail fast rather than hold a request-time render open.
+  timeout: 10_000,
 });
 
 /** ISR window for CMS reads, in seconds. */
