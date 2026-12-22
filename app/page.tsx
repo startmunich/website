@@ -75,6 +75,7 @@ export default async function HomePage() {
   const open = applicationsOpen();
   const startupCount = startupResult.totalStartups + 30;
   const story = stories[0];
+  const startupLogos = startupResult.featuredStartups.filter((startup) => startup.logoUrl);
 
   const organizationJsonLd = {
     '@context': 'https://schema.org',
@@ -169,27 +170,41 @@ export default async function HomePage() {
 
       <SplitShowcase
         id="build"
+        // The stats section above already ends in a full section gap.
+        className="pt-0 md:pt-0 lg:pt-0"
         title="Build companies with people who did it before"
         media={
-          <ul className="grid-ruled grid-cols-2 border-0 border-b sm:grid-cols-4">
-            {/* The showcase fades its bottom 40%, so the logos stay in the top rows. */}
-            {startupResult.featuredStartups.slice(0, 12).map((startup, index) => (
-              <li
-                key={startup.id}
-                className={cn(
-                  'flex h-20 items-center justify-center p-4 md:h-28 md:p-6',
-                  index >= 4 && 'max-sm:hidden',
-                )}
-              >
-                <LogoImage
-                  src={startup.logoUrl}
-                  name={startup.name}
-                  alt={`${startup.name} logo`}
-                  className="max-h-10 w-auto max-w-full"
-                />
-              </li>
-            ))}
-          </ul>
+          startupLogos.length >= 6 ? (
+            // Fills the block's 16:10 box (3 rows) so the block's bottom fade lands on
+            // logos, not on empty space. Cells reserve their height: no layout shift while
+            // logos load, and LogoImage shows the company name if a file fails.
+            <ul className="grid-ruled size-full grid-cols-2 grid-rows-3 border-0 sm:grid-cols-4">
+              {startupLogos.slice(0, 12).map((startup, index) => (
+                <li
+                  key={startup.id}
+                  className={cn(
+                    'flex items-center justify-center p-4 md:p-8',
+                    index >= 6 && 'max-sm:hidden',
+                  )}
+                >
+                  <LogoImage
+                    src={startup.logoUrl}
+                    name={startup.name}
+                    alt={`${startup.name} logo`}
+                    className="max-h-8 w-auto max-w-full md:max-h-10"
+                  />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Photo
+              src="/home/heroBackground/rtsh-opt.jpeg"
+              alt="Teams building at a START Munich hackathon"
+              sizes="(max-width: 1024px) 100vw, 66vw"
+              framed={false}
+              className="size-full"
+            />
+          )
         }
         highlight={`${startupCount}+ startups`}
         rest="founded by our members and alumni, with 8+ through Y Combinator and other programmes, and one unicorn."
@@ -201,6 +216,8 @@ export default async function HomePage() {
 
       <SplitShowcase
         id="dare"
+        // The three showcases read as one sequence: one section gap between them, not two.
+        className="pt-0 md:pt-0 lg:pt-0"
         reverse
         title="Dare to pitch, hack and ship"
         media={
@@ -223,6 +240,7 @@ export default async function HomePage() {
 
       <SplitShowcase
         id="belong"
+        className="pt-0 md:pt-0 lg:pt-0"
         title="Belong to a community that stays"
         media={
           <Photo
