@@ -7,8 +7,9 @@
  */
 import type { Metadata } from 'next';
 
+import { Bento } from '@/components/blocks/bento';
 import { CtaBand } from '@/components/blocks/cta-band';
-import { NewsGrid } from '@/components/site/news-grid';
+import { newsBentoItems } from '@/components/site/news-items';
 import { SocialLinks } from '@/components/site/social-links';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { Section, SectionHeader } from '@/components/ui/section';
@@ -51,7 +52,7 @@ export default async function NewsPage() {
             align="split"
           />
           {news.length > 0 ? (
-            <NewsGrid items={news} />
+            <Bento columns={3} items={newsBentoItems(news)} />
           ) : (
             <Empty className="border">
               <EmptyHeader>

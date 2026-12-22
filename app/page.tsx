@@ -11,6 +11,7 @@
 import type { Metadata } from 'next';
 
 import { Announcement } from '@/components/blocks/announcement';
+import { Bento } from '@/components/blocks/bento';
 import { CtaBand } from '@/components/blocks/cta-band';
 import { HeroSplit } from '@/components/blocks/hero-split';
 import { LogoWall } from '@/components/blocks/logo-wall';
@@ -19,7 +20,7 @@ import { SplitShowcase } from '@/components/blocks/split-showcase';
 import { StatsRow } from '@/components/blocks/stats-row';
 import { EmbedHeightReporter } from '@/components/site/embed-height-reporter';
 import { LogoImage } from '@/components/site/logo-image';
-import { NewsGrid } from '@/components/site/news-grid';
+import { newsBentoItems } from '@/components/site/news-items';
 import { Photo } from '@/components/site/photo';
 import { SocialLinks } from '@/components/site/social-links';
 import { TextLink } from '@/components/site/text-link';
@@ -175,9 +176,9 @@ export default async function HomePage() {
         title="Build companies with people who did it before"
         media={
           startupLogos.length >= 6 ? (
-            // Fills the block's 16:10 box (3 rows) so the block's bottom fade lands on
-            // logos, not on empty space. Cells reserve their height: no layout shift while
-            // logos load, and LogoImage shows the company name if a file fails.
+            // Fills the block's 16:10 box (3 rows) exactly, so it needs no bottom fade
+            // (photos and this grid all show whole). Cells reserve their height: no layout
+            // shift while logos load, and LogoImage shows the company name if a file fails.
             <ul className="grid-ruled size-full grid-cols-2 grid-rows-3 border-0 sm:grid-cols-4">
               {startupLogos.slice(0, 12).map((startup, index) => (
                 <li
@@ -271,7 +272,7 @@ export default async function HomePage() {
               action={<SocialLinks />}
               align="split"
             />
-            <NewsGrid items={news.slice(0, 3)} />
+            <Bento columns={3} items={newsBentoItems(news.slice(0, 3))} />
             {news.length > 3 && <TextLink href="/news">All news</TextLink>}
           </div>
         </Section>
