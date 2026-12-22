@@ -9,9 +9,9 @@ only for the waitlist write (see "The waitlist exception" below).
 
 - `README.md` is the human-facing reference (setup, env vars, routes, deployment). Read it before
   touching anything non-trivial.
-- `.claude/skills/start-ui/SKILL.md` (from the `startmunich/ui` registry) and `docs/ui.md` (this
-  site's layer on top) are the UI references. Read both before touching any UI; see "UI: START
-  Munich UI" below.
+- `.claude/skills/start-ui/SKILL.md` and `.claude/skills/start-brand/` (both from the
+  `startmunich/ui` registry) and `docs/ui.md` (this site's layer on top) are the UI references. Read
+  them before touching any UI; see "UI: START Munich UI" below.
 - `CLAUDE.md` only imports this file; keep agent instructions here. `.claude/settings.json`
   pre-approves the check commands below.
 
@@ -55,11 +55,11 @@ commit messages must be Conventional Commits (`feat(startups): ...`, `fix: ...`)
 
 ```
 app/            Routes (App Router), layouts, API route handlers
-components/ui/  START Munich UI components, vendored from startmunich/ui (never edit)
-components/primitives/ The site's Button/ButtonLink, Card, Badge, Input, typography and layout
-components/site/ Site composites (header, footer, hero, cards, CTA, FAQ…)
+components/ui/  START Munich UI components and section primitives, vendored (never edit)
+components/blocks/ START Munich UI page blocks (header, footer, heroes, …), vendored (never edit)
+components/site/ Site components (chrome, logos, photos, news grid, post body…)
 components/logo.tsx, components/theme-provider.tsx, lib/fonts.ts, lib/utils.ts  Vendored too
-components/aura, components/flare  WebGPU visuals (vgpu)
+components/flare  WebGPU brand visual on the home page (vgpu)
 lib/            Data fetching, types, shared metadata, hooks
 sanity/         Sanity client (client.ts) and GROQ queries (queries.ts)
 scripts/        Repo scripts (.cjs, use require — not linted for that)
@@ -77,7 +77,7 @@ Default to Server Components. Add `'use client'` only for interactivity (state, 
 handlers) — roughly a third of the codebase is client, and it is fine for that to stay a minority.
 Pages split into `page.tsx` (server: `metadata`, route config) and a `*Content.tsx` sibling. Keep
 `*Content.tsx` a Server Component when it can be, and move interactivity into small client islands
-next to it (e.g. `app/members/BoardsSection.tsx`, `app/home/NewsSection.tsx`) rather than marking
+next to it (e.g. `app/members/BoardsSection.tsx`, `app/home/ChapterList.tsx`) rather than marking
 the whole page client. The root layout's `SiteChrome` owns the page's only `<main>`; pages render
 sections.
 
@@ -139,55 +139,56 @@ See `docs/ui.md` for the full reference. The short version:
 - Tailwind utility classes only. No CSS modules. Inline `style` only for runtime-computed values (a
   CMS colour, a marker position), with a comment.
 - Tokens live in `app/globals.css` (Tailwind 4, CSS-first; there is no `tailwind.config.ts`). Use
-  the semantic utilities (`bg-background`, `text-primary`, `bg-card`, `text-muted-foreground`,
-  `border-border`, `rounded-2xl`, `shadow-glow`…), never hex literals or arbitrary colours. The raw
-  CI palette (`brand-razzmatazz`, `brand-stratos`, …) is for the rare colour that must not follow a
-  theme.
-- Compose pages from components: `Section`/`Container`/`SectionHeader` for layout,
-  `Heading`/`Eyebrow`/`Text` for type, `Button`/`ButtonLink`/`Badge`/`Card` from
-  `components/primitives/` and the `components/site/` composites for everything else. Don't
-  hand-style interactive elements.
+  the semantic utilities (`bg-background`, `text-muted-foreground`, `border-border`, `text-link`,
+  `bg-surface-subtle`…) and the type scale (`text-display-*`, `text-heading-*`, `text-copy-*`,
+  `text-label-*`), never hex literals, arbitrary colours or arbitrary text sizes.
+- Compose pages from START Munich UI blocks (`components/blocks/`), `Section`/`Container`/
+  `SectionHeader` from `components/ui/section`, the `components/ui/` components, and the
+  `components/site/` components. Don't hand-style interactive elements.
+- One pink (primary) action per view, sentence-case headings at display weight (450), hairline
+  grids, no glows, gradients-as-decoration or all-caps labels (see `start-brand`).
 - Sub-brand microsites wrap their root in a START Munich UI sub-brand class: `.theme-summit` for
   `/eventpage/rtss`, `.theme-hack` for START Hack. `/labs` has no CI palette and uses the main
   tokens. Don't hard-code their colours.
 - Fonts: the Geist family, loaded once by `fontVariables` from `@/lib/fonts` on `<html>`
-  (`font-sans`, `font-mono` for Labs). `app/fonts.ts` adds only the static Geist Black cut that
-  `text-outline` needs. No other faces.
+  (`font-sans`, `font-mono` for code, IDs and Labs). No other faces.
 - Merge conditional classes with `cn()` from `@/lib/utils` (`clsx` + `tailwind-merge`) rather than
   string concatenation.
-- Polymorphism uses Base UI's `render` prop (`<Card render={<Link href="…" />}>`), not `asChild`. A
-  link that looks like a button is `ButtonLink` (or `buttonVariants()` from
-  `@/components/primitives/button` on the `<Link>`/`<a>`), never `<Button render={<Link />}>`: that
-  gives the link `role="button"`, and `pnpm lint` rejects it.
-- Text and fills over photography use the site's `scrim` / `scrim-foreground` tokens, and white logo
-  plates `bg-logo-surface`; `white`/`black` utilities fail lint.
+- Polymorphism uses Base UI's `render` prop (`<BreadcrumbLink render={<Link href="…" />}>`), not
+  `asChild`. A link that looks like a button is `buttonVariants()` from `@/components/ui/button` on
+  the `<Link>`/`<a>`, never `<Button render={<Link />}>`: that gives the link `role="button"`, and
+  `pnpm lint` rejects it.
+- Text and fills over photography use the site's `scrim` / `scrim-foreground` tokens; third-party
+  logos go through `LogoImage` (monochrome, blended into the page); `white`/`black` utilities fail
+  lint.
 
 ### UI: START Munich UI
 
 UI comes from [START Munich UI](https://github.com/startmunich/ui) (`startmunich/ui`, docs at
-https://ui.startmunich.de, pinned to `#v2.0.0`), a private shadcn/ui registry (base-nova on **Base
-UI**, START CI tokens, Geist, Lucide). **Read `.claude/skills/start-ui/SKILL.md` before writing or
-reviewing UI**; `docs/ui.md` covers what this site adds on top (light/dark, sub-brand microsites,
-`components/primitives/`).
+https://ui.startmunich.de, pinned to `#v3.0.0`), a private shadcn/ui registry (base-nova on **Base
+UI**, START CI tokens, Geist, Lucide, page blocks). **Read `.claude/skills/start-ui/SKILL.md` and
+`.claude/skills/start-brand/` before writing or reviewing UI**; `docs/ui.md` covers what this site
+adds on top (light/dark, sub-brand microsites, `components/site/`).
 
-- `components/ui/`, `components/logo.tsx`, `components/theme-provider.tsx`, `lib/fonts.ts`,
-  `lib/utils.ts`, `eslint.ui.mjs`, the START Munich UI tokens in `app/globals.css` and that skill
-  are vendored from the registry: never edit them here. Fix things in `startmunich/ui`, then update
-  with `pnpm dlx shadcn@latest add startmunich/ui/<name> --overwrite` (needs `gh auth login`). Check
-  drift with `--diff`. ESLint and Prettier skip the vendored files.
+- `components/ui/`, `components/blocks/`, `components/logo.tsx`, `components/theme-provider.tsx`,
+  `lib/fonts.ts`, `lib/utils.ts`, `eslint.ui.mjs`, the START Munich UI tokens in `app/globals.css`
+  and both skills are vendored from the registry: never edit them here. Fix things in
+  `startmunich/ui`, then update with `pnpm dlx shadcn@latest add startmunich/ui/<name> --overwrite`
+  (needs `gh auth login`). Check drift with `--diff`. ESLint and Prettier skip the vendored files.
 - Missing component? `pnpm dlx shadcn@latest add startmunich/ui/<name>`, never plain
   `shadcn add <name>` (that pulls stock shadcn, not START's).
-- Site-specific variants and sizes go in a wrapper in `components/primitives/` (see `button.tsx`),
-  not in `components/ui/`.
+- Site-specific variants go in a wrapper in `components/site/`, not in `components/ui/` or
+  `components/blocks/`.
 - Colours are semantic tokens only (`bg-primary`, `text-muted-foreground`, `bg-chart-1`); no Radix,
   no `asChild`, Lucide icons only. `pnpm lint` enforces this via `eslint.ui.mjs` (`startUi()` in
   `eslint.config.mjs`; the site's own import/class exceptions go in through its options); a genuine
   exception gets an `eslint-disable-next-line` with the reason.
 - Light and dark both ship. Dark is the default (`dark` is on `<html>` from the first byte); the
-  registry `ModeToggle` in the header lets visitors pick light, dark or system, and `next-themes`
-  remembers it. Use semantic tokens so both modes work; text on photos or other always-dark surfaces
-  uses `text-scrim-foreground`. Check new UI in both modes. The microsites (`theme-summit`,
-  `theme-hack`, Labs via `dark` on its root) stay dark whatever the visitor picked.
+  theme switcher in the footer (and the mobile menu, never the header) lets visitors pick light,
+  dark or system, and `next-themes` remembers it. Use semantic tokens so both modes work; text on
+  photos or other always-dark surfaces uses `text-scrim-foreground`. Check new UI in both modes. The
+  microsites (`theme-summit`, `theme-hack`, Labs via `dark` on its root) stay dark whatever the
+  visitor picked.
 
 ### Types
 
