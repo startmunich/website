@@ -38,9 +38,9 @@ export function NetworkSection() {
           <div className="col-span-full lg:col-span-5">
             <div
               data-flare-panel
-              // `dark`: the flare is a white mark on Stratos (the shader paints the
-              // background too), so the panel stays dark in light mode.
-              className="dark relative aspect-square overflow-hidden rounded-xl shadow-border lg:sticky lg:top-24 lg:aspect-auto lg:h-150"
+              // Follows the theme: the renderer reads --background/--primary/--foreground
+              // and re-reads them when the theme class changes.
+              className="relative aspect-square overflow-hidden rounded-xl shadow-border lg:sticky lg:top-24 lg:aspect-auto lg:h-150"
             >
               <LogoFlare />
             </div>

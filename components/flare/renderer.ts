@@ -11,6 +11,8 @@
  *  - `prefers-reduced-motion` is honoured by holding a static, fully lit frame.
  *  - The mark is chosen from Tailwind's `sm` breakpoint: the round icon on
  *    phones, the wordmark from tablet width up.
+ *  - The colours come from the page's tokens and are re-read whenever the theme
+ *    class on `<html>` changes, so the panel follows light and dark mode.
  */
 import type { Gpu } from 'vgpu';
 
@@ -21,6 +23,8 @@ import { ICON_LOGO, LOGO_CENTER, type LogoVariant, WORDMARK_LOGO } from './logo-
 import {
   backingDimensions,
   canvasRaster,
+  DEFAULT_FLARE_COLORS,
+  type FlareColors,
   FlarePipeline,
   type FlarePlacement,
   followLight,
@@ -41,6 +45,44 @@ const PULSE_HOLD_SECONDS = 0.35;
  * wordmark in it rather than a phone-sized one with the icon.
  */
 const WORDMARK_QUERY = '(min-width: 640px)';
+
+type Rgb = readonly [number, number, number];
+
+/**
+ * Resolves a CSS colour (the tokens are `oklch()`) to sRGB by painting one pixel,
+ * which works for every colour syntax the browser understands.
+ */
+function resolveColor(context: CanvasRenderingContext2D, value: string, fallback: Rgb): Rgb {
+  if (!value) return fallback;
+  context.clearRect(0, 0, 1, 1);
+  // An unparseable value leaves fillStyle unchanged: reset it so it reads as "no colour".
+  context.fillStyle = 'transparent';
+  context.fillStyle = value;
+  context.fillRect(0, 0, 1, 1);
+  const [r, g, b, a] = context.getImageData(0, 0, 1, 1).data;
+  if (a === 0) return fallback;
+  return [r / 255, g / 255, b / 255];
+}
+
+/** Reads `--primary`, `--background` and `--foreground` as they apply to the canvas. */
+function readThemeColors(element: Element, previous: FlareColors): FlareColors {
+  const probe = document.createElement('canvas');
+  probe.width = 1;
+  probe.height = 1;
+  const context = probe.getContext('2d', { willReadFrequently: true });
+  if (!context) return previous;
+  const style = getComputedStyle(element);
+  const read = (name: string, fallback: Rgb) =>
+    resolveColor(context, style.getPropertyValue(name).trim(), fallback);
+  const background = read('--background', previous.background);
+  const luminance = 0.2126 * background[0] + 0.7152 * background[1] + 0.0722 * background[2];
+  return {
+    flare: read('--primary', previous.flare),
+    background,
+    ink: read('--foreground', previous.ink),
+    light: luminance > 0.5,
+  };
+}
 
 /** Selects the wordmark when the media query matches, otherwise defaulting to the icon. */
 function logoVariantFor(query: MediaQueryList | undefined): LogoVariant {
@@ -72,6 +114,7 @@ export function createRenderer({ canvas, onStatus }: FlareRendererOptions) {
   let animationFrame = 0;
   let observer: ResizeObserver | undefined;
   let visibility: IntersectionObserver | undefined;
+  let themeObserver: MutationObserver | undefined;
   let visible = true;
   let reduceMotion = false;
   let motionQuery: MediaQueryList | undefined;
@@ -237,6 +280,7 @@ export function createRenderer({ canvas, onStatus }: FlareRendererOptions) {
       },
       () => observer?.disconnect(),
       () => visibility?.disconnect(),
+      () => themeObserver?.disconnect(),
       () => motionQuery?.removeEventListener('change', handleMotionChange),
       () => variantQuery?.removeEventListener('change', handleVariantChange),
       () => canvas.removeEventListener('pointermove', handlePointerMove),
@@ -253,6 +297,14 @@ export function createRenderer({ canvas, onStatus }: FlareRendererOptions) {
   function handleMotionChange(event: MediaQueryListEvent) {
     reduceMotion = event.matches;
     // Repaint the held frame under the new setting.
+    lastRender = -Infinity;
+    staticDirty = true;
+  }
+
+  /** Re-reads the theme tokens and repaints, also the held reduced-motion frame. */
+  function applyTheme() {
+    if (!pipeline) return;
+    pipeline.setColors(readThemeColors(canvas, DEFAULT_FLARE_COLORS));
     lastRender = -Infinity;
     staticDirty = true;
   }
@@ -312,6 +364,14 @@ export function createRenderer({ canvas, onStatus }: FlareRendererOptions) {
       format: 'bgra8unorm',
     });
     pipeline = new FlarePipeline(gpu, output);
+    applyTheme();
+    // next-themes switches the class on <html>; the tokens follow it.
+    themeObserver =
+      typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(applyTheme);
+    themeObserver?.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class', 'style', 'data-theme'],
+    });
     variantQuery = window.matchMedia?.(WORDMARK_QUERY);
     variant = logoVariantFor(variantQuery);
     variantQuery?.addEventListener('change', handleVariantChange);
