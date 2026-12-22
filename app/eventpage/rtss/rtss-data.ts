@@ -18,17 +18,17 @@ export const rtssConfig = {
   directionsUrl: 'https://www.google.com/maps/search/?api=1&query=Freiheitshalle+Munich',
 } as const;
 
+/** In-page sections, for the top bar and the footer. */
 export const navItems = [
-  ['About', '#about'],
-  ['Speakers & Jury', '#speakers'],
-  ['Schedule', '#schedule'],
-  ['Partners', '#partners'],
-  ['FAQ', '#questions'],
-  ['Tickets', '#tickets'],
-] as const;
+  { label: 'About', href: '#about' },
+  { label: 'Speakers & jury', href: '#speakers' },
+  { label: 'Schedule', href: '#schedule' },
+  { label: 'Partners', href: '#partners' },
+  { label: 'FAQ', href: '#questions' },
+];
 
 export const aboutCopy = [
-  'Road to START Summit is Munich’s most exciting startup pitching event. This year it’s all about Deep Tech, with pitches, keynotes, panels and booths. Around the main program, you can connect with like-minded people and enjoy the evening with included food and drinks.',
+  'Road to START Summit is Munich’s startup pitching night. This year it’s all about deep tech, with pitches, a keynote, a panel and booths. Around the programme you meet founders, investors and students, with food and drinks included.',
 ];
 
 export type Session = {
@@ -41,7 +41,7 @@ export type Session = {
 export const schedule: Session[] = [
   {
     start: '17:00',
-    title: 'Booth exploring & Food',
+    title: 'Booths and food',
     description: 'Arrive, explore the booths, and enjoy food, drinks, Glühwein, and relaxed beats.',
   },
   {
@@ -61,7 +61,7 @@ export const schedule: Session[] = [
   },
   {
     start: '19:35',
-    title: 'Pitches Pt.1',
+    title: 'Pitches, part 1',
     description: 'Watch the first group of startups pitch live on stage.',
   },
   {
@@ -71,12 +71,12 @@ export const schedule: Session[] = [
   },
   {
     start: '20:25',
-    title: 'Pitches Pt.2',
+    title: 'Pitches, part 2',
     description: 'Watch the remaining startups pitch live on stage.',
   },
   {
     start: '21:25',
-    title: 'Jury Deliberation',
+    title: 'Jury deliberation',
     description: 'Our jury picks the winner while you mingle.',
   },
   {
@@ -115,7 +115,7 @@ export const faqs: FaqItem[] = [
       'Your startup was founded in 2024 or later, is in Seed or Pre-Seed stage, and is an independent legal entity. There are no limitations regarding the amount of funding you have already received. Your startup must have a deep tech focus.',
   },
   {
-    question: 'What does Deep Tech Focus mean?',
+    question: 'What does deep tech focus mean?',
     answer:
       'We all know the classic SaaS startups built around GPT wrappers that can now be implemented with AI in two hours. We’re looking for startups that dare to dream: scientifically backed startups building something extraordinary that cannot easily be replicated with a Claude Pro subscription.',
   },
