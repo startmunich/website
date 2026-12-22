@@ -6,7 +6,12 @@ import { LogoImage } from '@/components/site/logo-image';
 import { MarkField } from '@/components/site/mark-field';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { Section } from '@/components/ui/section';
+import { spanRest } from '@/lib/grid';
 import { getNetworkCompanies } from '@/lib/sanityContent';
+import { cn } from '@/lib/utils';
+
+// The logo wall's columns; the last logo spans what is left of its row.
+const NETWORK_COLUMNS = { base: 2, sm: 3, lg: 4 } as const;
 
 /**
  * Where members and alumni work, grouped by sector. Read from Sanity on the
@@ -60,10 +65,13 @@ export default async function MemberNetworkContent() {
                   </p>
                 </div>
                 <ul className="col-span-full grid grid-cols-2 pt-px pl-px sm:grid-cols-3 lg:col-span-9 lg:grid-cols-4">
-                  {items.map((company) => (
+                  {items.map((company, index) => (
                     <li
                       key={company.id}
-                      className="-mt-px -ml-px flex h-28 items-center justify-center border px-6"
+                      className={cn(
+                        '-mt-px -ml-px flex h-28 items-center justify-center border px-6',
+                        spanRest(index, items.length, NETWORK_COLUMNS),
+                      )}
                     >
                       <LogoImage
                         src={company.logoUrl}

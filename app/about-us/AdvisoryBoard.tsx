@@ -71,7 +71,7 @@ export function AdvisoryBoard() {
           {withBio.map((advisor) => (
             <div key={advisor.name} className="flex flex-col gap-3 p-6 md:p-8">
               <h3 className="text-label-16 font-medium text-foreground">{advisor.name}</h3>
-              <p className="text-copy-14 text-muted-foreground">{advisor.bio}</p>
+              <p className="max-w-[65ch] text-copy-14 text-muted-foreground">{advisor.bio}</p>
             </div>
           ))}
         </div>

@@ -92,7 +92,7 @@ export default async function MemberJourneyContent() {
             description="What happens between your application and becoming START alumni."
             align="split"
           />
-          <ol className="grid-ruled grid-cols-1 md:grid-cols-2 lg:grid-cols-5">
+          <ol className="grid-ruled grid-cols-1 md:grid-cols-2 md:max-lg:last-row-span-2 lg:grid-cols-5">
             {timelineEvents.map((event, index) => (
               <li key={event.id} className="flex flex-col gap-4 p-6">
                 <span className="text-label-14-mono text-muted-foreground">
@@ -153,7 +153,7 @@ export default async function MemberJourneyContent() {
                 />
                 <div className="flex flex-col gap-3">
                   <h3 className="text-display-24 text-foreground">{special.title}</h3>
-                  <p className="text-copy-16 text-muted-foreground">{special.body}</p>
+                  <p className="max-w-[65ch] text-copy-16 text-muted-foreground">{special.body}</p>
                   {special.link && (
                     <TextLink href={special.link.href} className="mt-1 self-start">
                       {special.link.label}

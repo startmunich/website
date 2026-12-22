@@ -57,7 +57,8 @@ export function FlagshipEvents() {
           className={cn(
             'flex flex-col gap-4 p-6 md:p-8',
             index < 2 ? 'lg:col-span-3' : 'lg:col-span-2',
-            index === 4 && 'sm:col-span-2',
+            // The fifth card spans the two-column tablet row: photo left, text right.
+            index === 4 && 'sm:col-span-2 sm:max-lg:grid sm:max-lg:grid-cols-2 sm:max-lg:gap-x-8',
           )}
         >
           <Photo
@@ -68,7 +69,7 @@ export function FlagshipEvents() {
                 ? '(max-width: 640px) 100vw, 50vw'
                 : '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw'
             }
-            className="aspect-3/2"
+            className={cn('aspect-3/2', index === 4 && 'sm:max-lg:row-span-3')}
           />
           <div className="flex flex-col gap-2">
             <h3 className="text-heading-20 text-foreground">{item.title}</h3>

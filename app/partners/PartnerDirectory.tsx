@@ -7,6 +7,7 @@ import { LogoImage } from '@/components/site/logo-image';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { Input } from '@/components/ui/input';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { spanRest } from '@/lib/grid';
 import type { Partner } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
@@ -18,26 +19,7 @@ export interface PartnerCategory {
   partners: Partner[];
 }
 
-/** The last logo stretches over its row's empty cells (2 columns, 3 from sm, 6 from lg). */
-const SM_REST = ['', 'sm:col-span-3', 'sm:col-span-2'] as const;
-const LG_REST = [
-  '',
-  'lg:col-span-6',
-  'lg:col-span-5',
-  'lg:col-span-4',
-  'lg:col-span-3',
-  'lg:col-span-2',
-] as const;
-function fillRow(index: number, count: number) {
-  if (index !== count - 1) return undefined;
-  return cn(
-    count % 2 === 1 && 'col-span-2',
-    SM_REST[count % 3],
-    count % 3 === 0 && 'sm:col-span-1',
-    LG_REST[count % 6],
-    count % 6 === 0 && 'lg:col-span-1',
-  );
-}
+const PARTNER_COLUMNS = { base: 2, sm: 3, lg: 6 } as const;
 
 /**
  * Partners grouped by category in ruled logo grids, with a category filter and a name search.
@@ -121,7 +103,8 @@ export function PartnerDirectory({ categories }: { categories: PartnerCategory[]
                   key={partner.id}
                   className={cn(
                     'flex flex-col items-center justify-center gap-3 px-4 py-6',
-                    fillRow(index, category.partners.length),
+                    // The last logo stretches over its row's empty cells.
+                    spanRest(index, category.partners.length, PARTNER_COLUMNS),
                   )}
                 >
                   <LogoImage

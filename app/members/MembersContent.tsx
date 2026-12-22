@@ -90,7 +90,7 @@ export default async function MembersContent() {
                   {group.rows.map((row) => (
                     <div key={row.label} className="flex flex-col gap-2">
                       <div className="flex items-baseline justify-between gap-4">
-                        <dt className="truncate text-copy-14 text-muted-foreground">{row.label}</dt>
+                        <dt className="min-w-0 text-copy-14 text-muted-foreground">{row.label}</dt>
                         <dd className="text-label-14-mono text-foreground tabular-nums">
                           {row.value}%
                         </dd>
@@ -139,7 +139,7 @@ export default async function MembersContent() {
               description="Each semester, a new batch joins through START Sprint. Open one to meet its members."
               align="split"
             />
-            <ul className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-3">
               {batches.map((batch) => (
                 <li key={batch.slug}>
                   <Link

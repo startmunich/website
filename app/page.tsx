@@ -208,7 +208,9 @@ export default async function HomePage() {
           )
         }
         highlight={`${startupCount}+ startups`}
-        rest="founded by our members and alumni, with 8+ through Y Combinator and other programmes, and one unicorn."
+        rest={
+          'founded by our members and alumni, with 8+ through Y\u00a0Combinator and other programmes, and one unicorn.'
+        }
         links={[
           { label: 'All startups', href: '/startups' },
           { label: 'Member journey', href: '/member-journey' },
@@ -272,7 +274,11 @@ export default async function HomePage() {
               action={<SocialLinks />}
               align="split"
             />
-            <Bento columns={3} items={newsBentoItems(news.slice(0, 3))} />
+            <Bento
+              columns={3}
+              className="md:max-lg:last-row-span-2 lg:last-row-span-3"
+              items={newsBentoItems(news.slice(0, 3))}
+            />
             {news.length > 3 && <TextLink href="/news">All news</TextLink>}
           </div>
         </Section>

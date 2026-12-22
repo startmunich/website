@@ -3,6 +3,7 @@ import { PortableText, type PortableTextComponents } from 'next-sanity';
 
 import { monoLogoClass } from '@/components/site/logo-image';
 import { buttonVariants } from '@/components/ui/button';
+import { lastRowSpans, spanRest } from '@/lib/grid';
 import type {
   CallToActionBlock,
   CardGridBlock,
@@ -31,6 +32,11 @@ const P = 'text-copy-16 text-foreground md:text-copy-18';
 const H2 = 'text-display-32 text-foreground';
 const H3 = 'text-heading-20 text-foreground';
 const CAPTION = 'text-copy-14 text-muted-foreground';
+// Partner logo walls; the last logo spans what is left of its row.
+const PARTNER_COLUMNS = { base: 2, sm: 3, lg: 4 } as const;
+const PARTNER_COLUMNS_IN_COLUMN = { base: 2, sm: 3 } as const;
+// Gallery grids: 2 columns, 3 from md once there are more than two photos.
+const GALLERY_COLUMNS = { 2: { base: 2 }, 3: { base: 2, md: 3 } } as const;
 const UL =
   'list-disc space-y-2 pl-6 text-copy-16 text-foreground marker:text-muted-foreground md:text-copy-18';
 const OL =
@@ -146,9 +152,28 @@ function Gallery({ value }: { value: GalleryBlock }) {
       <div
         className={cn('grid gap-4', grid.length > 2 ? 'grid-cols-2 md:grid-cols-3' : 'grid-cols-2')}
       >
-        {grid.map((image) => (
-          <Figure key={image._key} image={image} fill sizes="(max-width: 768px) 50vw, 340px" />
-        ))}
+        {grid.map((image, index) => {
+          const columns = GALLERY_COLUMNS[grid.length > 2 ? 3 : 2];
+          const span = spanRest(index, grid.length, columns);
+          const spans = span ? lastRowSpans(grid.length, columns) : undefined;
+          return (
+            <Figure
+              key={image._key}
+              image={image}
+              fill
+              sizes={span ? '(max-width: 1024px) 100vw, 1024px' : '(max-width: 768px) 50vw, 340px'}
+              // A photo that spans its row is cropped wider, not taller.
+              className={span}
+              imageClassName={
+                spans &&
+                cn(
+                  spans.base > 1 ? 'aspect-video' : 'aspect-4/3',
+                  spans.md > 1 ? 'md:aspect-video' : 'md:aspect-4/3',
+                )
+              }
+            />
+          );
+        })}
       </div>
     </div>
   );
@@ -243,7 +268,9 @@ function Stats({ value }: { value: StatsBlock }) {
           key={stat.key}
           className="flex flex-col gap-1 py-6 pr-4 not-first:pl-4 md:not-first:border-l"
         >
-          <dd className="order-first text-display-40 text-foreground tabular-nums">{stat.value}</dd>
+          <dd className="order-first text-display-32 text-foreground tabular-nums sm:text-display-40">
+            {stat.value}
+          </dd>
           <dt className="text-label-14 text-muted-foreground">{stat.label}</dt>
         </div>
       ))}
@@ -272,8 +299,42 @@ function SectionIntro({
   );
 }
 
+// A card that spans its row lies on its side (photo left, text right) instead of growing a
+// photo twice as tall. Literal classes per breakpoint, so Tailwind sees every one.
+const CARD_ROW = { base: 'flex-row', sm: 'sm:flex-row', lg: 'lg:flex-row' } as const;
+const CARD_COLUMN = { base: 'flex-col', sm: 'sm:flex-col', lg: 'lg:flex-col' } as const;
+const MEDIA_SIDE = {
+  base: 'w-1/2 shrink-0 border-r border-b-0',
+  sm: 'sm:w-1/2 sm:shrink-0 sm:border-r sm:border-b-0',
+  lg: 'lg:w-1/2 lg:shrink-0 lg:border-r lg:border-b-0',
+} as const;
+const MEDIA_TOP = {
+  base: 'w-full border-r-0 border-b',
+  sm: 'sm:w-full sm:border-r-0 sm:border-b',
+  lg: 'lg:w-full lg:border-r-0 lg:border-b',
+} as const;
+
+function sideways(spans: Record<'base' | 'sm' | 'lg', number>) {
+  const card: string[] = [];
+  const media: string[] = [];
+  let previous = false;
+  for (const bp of ['base', 'sm', 'lg'] as const) {
+    const wide = spans[bp] > 1;
+    if (wide !== previous) {
+      card.push(wide ? CARD_ROW[bp] : CARD_COLUMN[bp]);
+      media.push(wide ? MEDIA_SIDE[bp] : MEDIA_TOP[bp]);
+    }
+    previous = wide;
+  }
+  return { card: card.join(' '), media: media.join(' ') };
+}
+
 function CardGrid({ value, inColumn = false }: { value: CardGridBlock; inColumn?: boolean }) {
   const compact = value.size === 'compact';
+  const count = value.cards.length;
+  const wideColumns = !inColumn && !compact && count % 3 === 0 ? 3 : 2;
+  const columns = compact ? { base: 2, lg: inColumn ? 2 : 4 } : { base: 1, sm: 2, lg: wideColumns };
+  const last = sideways(lastRowSpans(count, columns));
   return (
     <div className={cn('flex flex-col', compact ? 'gap-6' : 'gap-8')}>
       <SectionIntro
@@ -290,14 +351,20 @@ function CardGrid({ value, inColumn = false }: { value: CardGridBlock; inColumn?
           !inColumn && !compact && value.cards.length % 3 === 0 && 'lg:grid-cols-3',
         )}
       >
-        {value.cards.map((card) => (
-          <li key={card.key} className="flex">
-            <div className="flex w-full flex-col overflow-hidden rounded-lg border bg-background">
+        {value.cards.map((card, index) => (
+          <li key={card.key} className={cn('flex', spanRest(index, count, columns))}>
+            <div
+              className={cn(
+                'flex w-full flex-col overflow-hidden rounded-lg border bg-background',
+                index === count - 1 && last.card,
+              )}
+            >
               {card.image ? (
                 <div
                   className={cn(
                     'relative border-b bg-surface-subtle',
                     compact ? 'aspect-square' : 'aspect-4/3',
+                    index === count - 1 && last.media,
                   )}
                 >
                   <Image
@@ -312,7 +379,7 @@ function CardGrid({ value, inColumn = false }: { value: CardGridBlock; inColumn?
                   />
                 </div>
               ) : null}
-              <div className={cn('flex flex-col gap-1.5', compact ? 'p-4' : 'p-6')}>
+              <div className={cn('flex max-w-[65ch] flex-col gap-1.5', compact ? 'p-4' : 'p-6')}>
                 <h3 className={compact ? 'text-heading-16 text-foreground' : H3}>{card.title}</h3>
                 {card.text && <p className={CAPTION}>{card.text}</p>}
                 {card.credit && (
@@ -349,7 +416,12 @@ function PartnerGrid({ value, inColumn = false }: { value: PartnerGridBlock; inC
           <ul
             className={cn('grid-ruled grid-cols-2 sm:grid-cols-3', !inColumn && 'lg:grid-cols-4')}
           >
-            {partners.map((partner) => {
+            {partners.map((partner, index) => {
+              const span = spanRest(
+                index,
+                partners.length,
+                inColumn ? PARTNER_COLUMNS_IN_COLUMN : PARTNER_COLUMNS,
+              );
               const tile = (
                 <div
                   className={cn(
@@ -376,7 +448,7 @@ function PartnerGrid({ value, inColumn = false }: { value: PartnerGridBlock; inC
                 </div>
               );
               return (
-                <li key={partner.key} className="border-r border-b">
+                <li key={partner.key} className={cn('border-r border-b', span)}>
                   {partner.url ? (
                     <a
                       href={partner.url}

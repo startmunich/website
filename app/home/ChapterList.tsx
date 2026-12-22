@@ -35,7 +35,7 @@ export function ChapterList() {
               variant="ghost"
               onClick={handleCheer}
               aria-label={`${HOME_CHAPTER}, our home chapter. Activate to say Prost.`}
-              className="-mx-2 h-auto flex-col items-start gap-0 px-2 py-1 text-left"
+              className="-mx-2 -my-1 h-auto flex-col items-start gap-0 px-2 py-1 text-left"
             >
               <span className="text-label-16 font-medium text-link">{chapter.city}</span>
               <span className="text-label-13 text-muted-foreground">Home chapter · Prost</span>

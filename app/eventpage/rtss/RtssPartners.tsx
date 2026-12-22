@@ -3,8 +3,12 @@ import Image from 'next/image';
 import { Section, SectionHeader } from '@/components/ui/section';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { trackClick } from '@/lib/analytics';
+import { spanRest } from '@/lib/grid';
+import { cn } from '@/lib/utils';
 
 import { rtssImage } from './rtss-ui';
+
+const PARTNER_COLUMNS = { base: 2, md: 3, lg: 4 } as const;
 
 const partners = {
   'TUM CSO': { url: 'https://www.tumcso.com', image: 'tum-cso.webp' },
@@ -127,10 +131,17 @@ export default function RtssPartners() {
         {groups.map((group) => (
           <TabsContent key={group.name} value={group.name}>
             <ul className="grid grid-cols-2 border-t border-l md:grid-cols-3 lg:grid-cols-4">
-              {group.partners.map((name) => {
+              {group.partners.map((name, index) => {
                 const partner = partners[name];
                 return (
-                  <li key={name} className="border-r border-b">
+                  <li
+                    key={name}
+                    // The last mark spans what is left of its row.
+                    className={cn(
+                      'border-r border-b',
+                      spanRest(index, group.partners.length, PARTNER_COLUMNS),
+                    )}
+                  >
                     <a
                       href={partner.url}
                       target="_blank"
