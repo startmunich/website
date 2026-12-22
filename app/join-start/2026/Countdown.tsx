@@ -38,7 +38,7 @@ export function Countdown({ closesAt }: { closesAt: number }) {
   return (
     <div className="flex flex-col gap-4">
       <p className="text-label-14 text-muted-foreground">Applications close in</p>
-      <StatGroup className="grid-cols-4 *:p-4 md:*:p-6" aria-live="off">
+      <StatGroup className="grid-cols-2 *:p-4 sm:grid-cols-4 md:*:p-6" aria-live="off">
         {units.map((unit) => (
           <Stat
             key={unit.label}

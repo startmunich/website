@@ -696,3 +696,83 @@ body:has([data-theme-portals="summit"]) [data-sonner-toaster] {
     @apply bg-background text-foreground;
   }
 }
+
+/* Grids: a lone item in the last row spans it, so a grid never ends on one orphan
+   cell. Put it behind the breakpoints where the grid has that many columns:
+   `md:max-lg:last-row-span-2 lg:last-row-span-3`. */
+@utility last-row-span-2 {
+  & > :last-child:nth-child(2n + 1) {
+    grid-column: 1 / -1;
+  }
+}
+@utility last-row-span-3 {
+  & > :last-child:nth-child(3n + 1) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Responsive workarounds for START Munich UI v3.1.0 blocks that don't reflow
+   cleanly yet. Each one is a registry gap: remove it once the block is fixed in
+   startmunich/ui (see the PR #439 "Responsive pass" notes). Unlayered on
+   purpose: the blocks' own classes are utilities and would win over a layer. */
+/* announcement: balance the message, so it doesn't end on one word. */
+[data-slot="announcement"] > .text-label-14 {
+  text-wrap: balance;
+}
+
+/* hero-split: the lead spans the full grid below lg; keep it to a reading measure. */
+[data-slot="hero-split"] .grid-page > div > p {
+  max-inline-size: 65ch;
+}
+
+/* section-header align="split": side by side only from lg. On tablets the
+   half-width column squeezes a display-48 heading into three short lines. */
+@media (width >= 48rem) and (width < 64rem) {
+  [data-slot="section-header"][data-align="split"] {
+    display: flex;
+    align-items: stretch;
+    gap: --spacing(4);
+  }
+  [data-slot="section-header"][data-align="split"] :is(h1, h2, h3) {
+    max-inline-size: 20ch;
+  }
+}
+
+/* stats-row: in the two-column tablet layout the second row starts flush left
+   like the first; three items sit in one row of three. */
+@media (width >= 40rem) and (width < 64rem) {
+  [data-slot="stats-row"] > dl:nth-child(odd) {
+    padding-inline-start: 0;
+  }
+  [data-slot="stats-row"]:has(> dl:nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  [data-slot="stats-row"]:has(> dl:nth-child(3):last-child) > dl:nth-child(3) {
+    padding-inline-start: --spacing(6);
+  }
+  [data-slot="stats-row"]:has(> dl:nth-child(3):last-child) > dl + dl {
+    border-inline-start: 1px solid var(--border);
+  }
+}
+
+/* stat size="lg": a fixed 48px value and 24px cell padding overflow two columns on
+   phones; step the value down and tighten the cells. */
+@media (width < 40rem) {
+  [data-slot="stat"] > dd.text-display-48 {
+    @apply text-display-40;
+  }
+  [data-slot="stat-group"] > * {
+    padding: --spacing(4);
+  }
+}
+
+/* site-footer: a wrapped label keeps its ↗ after the last word instead of
+   pushing it to the column edge. */
+[data-slot="site-footer"] li > a {
+  display: inline;
+}
+[data-slot="site-footer"] li > a > svg {
+  display: inline;
+  margin-inline-start: --spacing(1);
+  vertical-align: -0.125em;
+}

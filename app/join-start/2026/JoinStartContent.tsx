@@ -240,7 +240,7 @@ export default function JoinStartContent({ state }: { state: ApplicationState })
       ) : (
         <Section id="waitlist" divider className="scroll-mt-(--header-height)">
           <div className="grid-page items-start gap-y-10">
-            <div className="col-span-full lg:col-span-5">
+            <div className="col-span-full lg:col-span-6">
               <SectionHeader
                 title="Hear first when applications open"
                 description="Leave your email and we'll write as soon as the next round opens."

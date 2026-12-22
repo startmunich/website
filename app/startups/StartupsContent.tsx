@@ -67,7 +67,9 @@ export default function StartupsContent({ companies }: { companies: Company[] })
             Startups <span className="text-muted-foreground">built by our members and alumni.</span>
           </>
         }
-        description="From Y Combinator companies to deep tech: the companies START Munich founders have started, and the teams that are hiring."
+        description={
+          'From Y\u00a0Combinator companies to deep tech: the companies START Munich founders have started, and the teams that are hiring.'
+        }
         actions={[
           { label: 'Explore open jobs', href: siteLinks.jobs, external: true },
           { label: 'Member journey', href: '/member-journey' },
@@ -76,7 +78,7 @@ export default function StartupsContent({ companies }: { companies: Company[] })
         <StatGroup className="grid-cols-2">
           <Stat size="lg" label="Startups" value={`${companies.length + UNLISTED_STARTUPS}+`} />
           <Stat size="lg" label="Capital raised" value="€3B+" />
-          <Stat size="lg" label="Y Combinator alumni" value={yc.length} />
+          <Stat size="lg" label={'Y\u00a0Combinator alumni'} value={yc.length} />
           <Stat size="lg" label="EWOR alumni" value={ewor.length} />
         </StatGroup>
       </HeroSplit>
@@ -86,7 +88,7 @@ export default function StartupsContent({ companies }: { companies: Company[] })
           <div className="flex flex-col gap-12">
             <SectionHeader
               title="In the spotlight"
-              description="Featured companies, and the alumni of Y Combinator and EWOR."
+              description={'Featured companies, and the alumni of Y\u00a0Combinator and EWOR.'}
               align="split"
             />
             <Tabs defaultValue={programmes[0].value} className="gap-8">
