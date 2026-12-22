@@ -48,7 +48,7 @@ export default function EventsContent({
         description="Pitch nights, founder talks, hackathons and workshops, run by students for anyone in Munich who wants to start something."
         background={<MarkField className="max-sm:hidden" />}
       >
-        <StatGroup columns={2} className="mx-auto max-w-xl">
+        <StatGroup columns={2} className="mx-auto max-w-xl grid-cols-2">
           <Stat
             size="lg"
             label="Hackathons yearly"

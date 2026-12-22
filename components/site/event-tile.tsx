@@ -21,12 +21,12 @@ export function formatEventDate(startAt: string, timeZone?: string | null): stri
 /**
  * One event as a square-cornered hairline card, the same family as the news
  * cards: the Luma cover on top (covers are square), then kind and date, the
- * title and the place. With a registration URL the whole card links out in a
+ * title and the place. Below sm the cover becomes a thumbnail beside the text. With a registration URL the whole card links out in a
  * new tab; without one it is a plain card, never `href="#"`.
  */
 export function EventTile({
   event,
-  sizes = '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw',
+  sizes = '(max-width: 640px) 112px, (max-width: 1024px) 50vw, 25vw',
   className,
   ...props
 }: Omit<React.ComponentProps<'li'>, 'children'> & { event: StartEvent; sizes?: string }) {
@@ -34,7 +34,7 @@ export function EventTile({
   const place = event.isOnline ? 'Online' : event.location;
   const body = (
     <>
-      <div className="relative aspect-square overflow-hidden border-b bg-surface-subtle">
+      <div className="relative aspect-square w-28 shrink-0 self-start overflow-hidden border-r bg-surface-subtle sm:w-auto sm:self-auto sm:border-r-0 sm:border-b">
         {event.coverImageUrl ? (
           <Image
             src={event.coverImageUrl}
@@ -51,7 +51,7 @@ export function EventTile({
           />
         )}
       </div>
-      <div className="flex flex-1 items-start gap-4 p-5">
+      <div className="flex min-w-0 flex-1 items-start gap-4 p-4 sm:p-5">
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <Badge variant="secondary">{EVENT_KIND_LABELS[event.kind]}</Badge>
@@ -64,7 +64,9 @@ export function EventTile({
               </time>
             )}
           </div>
-          <h3 className="line-clamp-3 text-heading-20 text-foreground">{event.title}</h3>
+          <h3 className="line-clamp-3 text-heading-16 text-foreground sm:text-heading-20">
+            {event.title}
+          </h3>
           {place && <p className="line-clamp-1 text-copy-14 text-muted-foreground">{place}</p>}
         </div>
         {event.registrationUrl && (
@@ -78,7 +80,7 @@ export function EventTile({
   );
 
   const cardClass =
-    'group flex h-full flex-col border bg-background transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none';
+    'group flex h-full flex-row border bg-background sm:flex-col transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none';
 
   return (
     <li className={cn('min-w-0', className)} {...props}>
