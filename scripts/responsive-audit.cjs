@@ -101,7 +101,7 @@ const SWEEP_ROUTES = [
 const JUSTIFIED = [
   {
     category: 'grid-lone-item',
-    match: /advisory-board|base-ui-|Prof\. Dr\. Theresa/,
+    match: /section#team|base-ui-|Prof\. Dr\. Theresa/,
     reason: 'People grid: portraits keep their size; a trailing portrait stays in reading order.',
   },
   {
