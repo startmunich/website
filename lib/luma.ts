@@ -59,37 +59,45 @@ async function fetchLumaWindow(after: Date, before: Date): Promise<LumaEvent[]> 
   const collected: LumaEvent[] = [];
   let cursor: string | null = null;
   let page = 0;
+  // One budget for the whole cursor walk, not one per page: up to LUMA_MAX_PAGES requests must
+  // not add up to minutes of a request-time render.
+  const deadline = AbortSignal.timeout(LUMA_TIMEOUT_MS);
 
-  do {
-    const params = new URLSearchParams({
-      after: after.toISOString(),
-      before: before.toISOString(),
-      pagination_limit: String(LUMA_PAGE_LIMIT),
-      sort_column: 'start_at',
-      sort_direction: 'asc',
-    });
-    if (calendarId) params.set('calendar_id', calendarId);
-    if (cursor) params.set('pagination_cursor', cursor);
+  try {
+    do {
+      const params = new URLSearchParams({
+        after: after.toISOString(),
+        before: before.toISOString(),
+        pagination_limit: String(LUMA_PAGE_LIMIT),
+        sort_column: 'start_at',
+        sort_direction: 'asc',
+      });
+      if (calendarId) params.set('calendar_id', calendarId);
+      if (cursor) params.set('pagination_cursor', cursor);
 
-    const response = await fetch(`${LUMA_BASE_URL}/calendar/list-events?${params.toString()}`, {
-      headers: { accept: 'application/json', 'x-luma-api-key': apiKey },
-      signal: AbortSignal.timeout(LUMA_TIMEOUT_MS),
-      next: { revalidate: LUMA_REVALIDATE_SECONDS },
-    });
+      const response = await fetch(`${LUMA_BASE_URL}/calendar/list-events?${params.toString()}`, {
+        headers: { accept: 'application/json', 'x-luma-api-key': apiKey },
+        signal: deadline,
+        next: { revalidate: LUMA_REVALIDATE_SECONDS },
+      });
 
-    if (!response.ok) {
-      console.error(`[luma] list-events failed: ${response.status} ${response.statusText}`);
-      break;
-    }
+      if (!response.ok) {
+        console.error(`[luma] list-events failed: ${response.status} ${response.statusText}`);
+        break;
+      }
 
-    const data = (await response.json()) as LumaListEventsResponse;
-    for (const entry of data.entries ?? []) {
-      if (entry?.event) collected.push(entry.event);
-    }
+      const data = (await response.json()) as LumaListEventsResponse;
+      for (const entry of data.entries ?? []) {
+        if (entry?.event) collected.push(entry.event);
+      }
 
-    cursor = data.has_more ? (data.next_cursor ?? null) : null;
-    page += 1;
-  } while (cursor && page < LUMA_MAX_PAGES);
+      cursor = data.has_more ? (data.next_cursor ?? null) : null;
+      page += 1;
+    } while (cursor && page < LUMA_MAX_PAGES);
+  } catch (error) {
+    // Timeout, network error or a malformed body: keep whatever pages already arrived.
+    console.error('[luma] list-events failed:', error);
+  }
 
   if (process.env.LUMA_DEBUG === '1') {
     console.log(
