@@ -19,7 +19,7 @@ export function TicketsLink({
   size = 'xl',
   className,
 }: {
-  location: 'header' | 'hero' | 'schedule' | 'finale';
+  location: 'header' | 'schedule' | 'finale';
   variant?: 'default' | 'contrast';
   size?: 'default' | 'lg' | 'xl';
   className?: string;
