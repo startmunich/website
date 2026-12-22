@@ -768,6 +768,9 @@ body:has([data-theme-portals="summit"]) [data-sonner-toaster] {
 
 /* site-footer: a wrapped label keeps its ↗ after the last word instead of
    pushing it to the column edge. */
+[data-slot="site-footer"] li:has(> a) {
+  line-height: 1.25rem;
+}
 [data-slot="site-footer"] li > a {
   display: inline;
 }
