@@ -65,7 +65,7 @@ test.describe('events page', () => {
       return;
     }
 
-    await expect(page.getByTestId('past-events')).toBeVisible();
+    await expect(page.getByTestId('past-events').first()).toBeVisible();
   });
 
   test('renders either the annual calendar or its explicit empty state', async ({ page }) => {

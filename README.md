@@ -481,6 +481,14 @@ To change a brand value, change it in `startmunich/ui` and reinstall
   on the annual strip and compute the hero statistics.
 - **`lib/startApi.ts`** — the one client for my.startmunich.de (base URL, bearer key, timeout, ISR),
   shared by events, board and members, so `MEMBERS_PLATFORM_API_URL` genuinely redirects all three.
+  A failed read never breaks a page: `/members` and the batch pages say the boards or member lists
+  are unavailable, and the server log names the cause (e.g.
+  `401 Invalid or revoked API key (check STARTMUNICH_API_KEY for this environment)`). The key is an
+  `smp_…` key from my.startmunich.de → Admin → API access with the `public:members:read`,
+  `public:board:read` and `public:events:read` scopes; set it per Vercel environment and redeploy.
+  For local work without a key, `node scripts/mock-members-platform.mjs` serves events and the
+  anonymised members/board fixture in `tests/fixtures/members-platform/` (run `pnpm dev` with
+  `STARTMUNICH_API_KEY=mock-key MEMBERS_PLATFORM_API_URL=http://127.0.0.1:4010`).
 - **`lib/startNetwork.ts`** — the START chapter list, and the single source of truth for the
   chapter/country/member counts shown on the home page and member journey page. Add or remove a
   chapter there and both pages stay in sync.

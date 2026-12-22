@@ -77,11 +77,22 @@ export default async function BatchDetailPage({ params }: PageProps) {
               }))}
             />
           ) : (
-            <Empty className="border">
+            <Empty
+              className="border"
+              data-testid={
+                batch.membersAvailable ? 'batch-members-empty' : 'batch-members-unavailable'
+              }
+            >
               <EmptyHeader>
-                <EmptyTitle>No members listed yet</EmptyTitle>
+                <EmptyTitle>
+                  {batch.membersAvailable
+                    ? 'No members listed yet'
+                    : 'The member list is unavailable right now'}
+                </EmptyTitle>
                 <EmptyDescription>
-                  This batch has no public profiles on the platform.
+                  {batch.membersAvailable
+                    ? 'This batch has no public profiles on the members platform.'
+                    : "We couldn't load this batch from the members platform. Try again in a few minutes."}
                 </EmptyDescription>
               </EmptyHeader>
             </Empty>

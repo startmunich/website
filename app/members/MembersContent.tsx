@@ -8,6 +8,7 @@ import { EmbedHeightReporter } from '@/components/site/embed-height-reporter';
 import { joinAction } from '@/components/site/join-action';
 import { Photo } from '@/components/site/photo';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
+import { Note } from '@/components/ui/note';
 import { Section, SectionHeader } from '@/components/ui/section';
 import { getBoards, getMemberBatches } from '@/lib/members';
 
@@ -47,6 +48,8 @@ const breakdowns = [
  */
 export default async function MembersContent() {
   const [boards, batches] = await Promise.all([getBoards(), getMemberBatches()]);
+  // When the platform can't be read, say so: an empty section would read as "no boards".
+  const membersUnavailable = batches.some((batch) => !batch.membersAvailable);
 
   return (
     <>
@@ -118,13 +121,19 @@ export default async function MembersContent() {
             description="Every board since 2021, with its executive and department board."
             align="split"
           />
-          {boards.length > 0 ? (
+          {boards && boards.length > 0 ? (
             <BoardsSection boards={boards} />
           ) : (
-            <Empty className="border">
+            <Empty className="border" data-testid={boards ? 'boards-empty' : 'boards-unavailable'}>
               <EmptyHeader>
-                <EmptyTitle>The boards are on their way back</EmptyTitle>
-                <EmptyDescription>Check again shortly.</EmptyDescription>
+                <EmptyTitle>
+                  {boards ? 'No boards published yet' : 'The boards are unavailable right now'}
+                </EmptyTitle>
+                <EmptyDescription>
+                  {boards
+                    ? 'Boards appear here once they are entered on the members platform.'
+                    : "We couldn't load them from the members platform. Try again in a few minutes."}
+                </EmptyDescription>
               </EmptyHeader>
             </Empty>
           )}
@@ -139,6 +148,11 @@ export default async function MembersContent() {
               description="Each semester, a new batch joins through START Sprint. Open one to meet its members."
               align="split"
             />
+            {membersUnavailable && (
+              <Note data-testid="batch-members-unavailable">
+                Member lists are unavailable right now. Try again in a few minutes.
+              </Note>
+            )}
             <ul className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-3">
               {batches.map((batch) => (
                 <li key={batch.slug}>

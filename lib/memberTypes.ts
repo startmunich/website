@@ -25,6 +25,11 @@ export interface MemberBatch {
   groupImageUrl: string;
   /** Portraits first, then alphabetical. */
   members: MemberProfile[];
+  /**
+   * False when the members platform could not be read: `members` is then empty because nobody
+   * knows who is in the batch, not because nobody is. The page must say so.
+   */
+  membersAvailable: boolean;
 }
 
 export interface BoardSeat extends MemberProfile {
