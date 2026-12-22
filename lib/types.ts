@@ -59,3 +59,12 @@ export interface Company {
   isMTZ?: boolean;
   isEWOR?: boolean;
 }
+
+export interface MemberStory {
+  id: string;
+  name: string;
+  /** "Co-Founder, Nimbus". */
+  role: string;
+  quote: string;
+  portraitUrl?: string;
+}

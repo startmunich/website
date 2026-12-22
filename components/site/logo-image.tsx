@@ -6,6 +6,18 @@ import * as React from 'react';
 import { isRemoteImage } from '@/lib/images';
 import { cn } from '@/lib/utils';
 
+/**
+ * Monochrome treatment for third-party raster logos (start-brand: logos are
+ * monochrome and muted until hovered). Greyscale, then blended into the page:
+ * `multiply` drops a white plate in light mode; in dark mode the logo is
+ * inverted and `screen` drops the (now black) plate on Stratos.
+ */
+export const monoLogoClass =
+  'grayscale contrast-125 mix-blend-multiply dark:mix-blend-screen dark:invert';
+
+/** For white-on-transparent marks (Sanity `logoNoBackground`): dark in light mode, white in dark. */
+export const whiteLogoClass = 'grayscale invert dark:invert-0';
+
 type LogoImageProps = Omit<React.ComponentProps<'img'>, 'src' | 'alt'> & {
   src?: string | null;
   /** Company name: the alt text, and what renders if the image is missing or fails. */
@@ -13,11 +25,16 @@ type LogoImageProps = Omit<React.ComponentProps<'img'>, 'src' | 'alt'> & {
   /** Overrides the alt text when it should read differently to the fallback name. */
   alt?: string;
   /**
-   * Pass `sizes` to render an optimised `next/image` that fills the box given by
+   * Pass `sizes` to render a `next/image` that fills the box given by
    * `className` (object-contain, so nothing distorts). Without it, a plain <img>
    * sized by its height, for logos whose box width should follow the logo.
    */
   sizes?: string;
+  /**
+   * `true` (default): monochrome, blended into the page. `'white'`: the file is
+   * a white mark on transparent. `false`: shown in colour on purpose.
+   */
+  mono?: boolean | 'white';
   fallbackClassName?: string;
 };
 
@@ -30,6 +47,7 @@ export function LogoImage({
   name,
   alt,
   sizes,
+  mono = true,
   className,
   fallbackClassName,
   onError,
@@ -39,7 +57,9 @@ export function LogoImage({
 
   if (!src || failed) {
     return (
-      <span className={cn('text-center text-sm font-bold tracking-tight', fallbackClassName)}>
+      <span
+        className={cn('text-center text-label-14 font-medium text-foreground', fallbackClassName)}
+      >
         {name}
       </span>
     );
@@ -53,8 +73,11 @@ export function LogoImage({
           alt={alt ?? name}
           fill
           sizes={sizes}
-          unoptimized={typeof src === 'string' && isRemoteImage(src)}
-          className="object-contain"
+          unoptimized={isRemoteImage(src)}
+          className={cn(
+            'object-contain',
+            mono === 'white' ? whiteLogoClass : mono && monoLogoClass,
+          )}
           onError={() => setFailed(true)}
         />
       </span>
@@ -68,24 +91,15 @@ export function LogoImage({
       src={src}
       alt={alt ?? name}
       loading="lazy"
-      className={cn('object-contain', className)}
+      className={cn(
+        'object-contain',
+        mono === 'white' ? whiteLogoClass : mono && monoLogoClass,
+        className,
+      )}
       onError={(e) => {
         setFailed(true);
         onError?.(e);
       }}
-      {...props}
-    />
-  );
-}
-
-/** A white plate for logos designed for light backgrounds. */
-export function LogoTile({ className, ...props }: React.ComponentProps<'div'>) {
-  return (
-    <div
-      className={cn(
-        'flex h-20 w-36 items-center justify-center rounded-xl bg-logo-surface p-4 text-brand-stratos ring-1 ring-border transition-transform duration-300 hover:scale-105 dark:ring-0',
-        className,
-      )}
       {...props}
     />
   );

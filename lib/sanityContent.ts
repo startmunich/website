@@ -1,10 +1,11 @@
 import 'server-only';
 
-import type { Company, Founder, NewsItem, Partner, Startup } from '@/lib/types';
+import type { Company, Founder, MemberStory, NewsItem, Partner, Startup } from '@/lib/types';
 import { sanityFetch } from '@/sanity/client';
 import {
   FEATURED_PARTNERS_QUERY,
   FEATURED_STARTUPS_QUERY,
+  MEMBER_STORIES_QUERY,
   NETWORK_COMPANIES_QUERY,
   NEWS_ITEMS_QUERY,
   PARTNERS_QUERY,
@@ -313,6 +314,38 @@ export async function getNewsItems(): Promise<NewsItem[]> {
     }));
   } catch (error) {
     console.error('Error fetching news items from Sanity:', error);
+    return [];
+  }
+}
+
+/* ----------------------------------------------------------- member stories */
+
+export async function getMemberStories(): Promise<MemberStory[]> {
+  try {
+    const rows = await sanityFetch<
+      {
+        _id: string;
+        name?: string | null;
+        role?: string | null;
+        company?: string | null;
+        quote?: string | null;
+        portrait?: { asset?: { url?: string } } | null;
+      }[]
+    >({
+      query: MEMBER_STORIES_QUERY,
+      type: 'memberStory',
+    });
+    return (rows || [])
+      .filter((row) => row.name && row.quote)
+      .map((row) => ({
+        id: row._id,
+        name: row.name || '',
+        role: [row.role, row.company].filter(Boolean).join(', '),
+        quote: (row.quote || '').trim(),
+        portraitUrl: imageUrl(row.portrait, 160),
+      }));
+  } catch (error) {
+    console.error('Error fetching member stories from Sanity:', error);
     return [];
   }
 }
