@@ -3,9 +3,11 @@ import type * as React from "react"
 import { cn } from "@/lib/utils"
 
 export type StatsRowItem = {
-  /** The number, with its suffix: "500+", "21", "€12M". */
-  value: string
+  /** The number, with its suffix: "500+", "21", "€12M", or a node (an animated counter). */
+  value: React.ReactNode
   label: string
+  /** Stable React key when labels repeat. */
+  id?: string
   /** One or two lines of context: period, source. */
   description?: React.ReactNode
 }
@@ -34,7 +36,7 @@ function StatsRow({ items, className, ...props }: StatsRowProps) {
     >
       {items.map((item) => (
         <dl
-          key={item.label}
+          key={item.id ?? item.label}
           className="flex flex-col gap-2 py-8 sm:px-6 sm:py-10 sm:first:pl-0 lg:px-8"
         >
           <dd className="text-display-56 text-foreground md:text-display-72 order-first tabular-nums">

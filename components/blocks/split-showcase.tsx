@@ -1,8 +1,8 @@
-import { ChevronRightIcon } from "lucide-react"
-import Link from "next/link"
+import { ArrowUpRightIcon, ChevronRightIcon } from "lucide-react"
 import type * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { type LinkAttributes, SmartLink } from "@/components/ui/smart-link"
 
 export type SplitShowcaseProps = Omit<
   React.ComponentProps<"section">,
@@ -10,22 +10,34 @@ export type SplitShowcaseProps = Omit<
 > & {
   /** Two short lines. */
   title: React.ReactNode
-  /** A large product mock or photo; it fades into the page at the bottom. */
+  /**
+   * A large product mock or photo. The box is `relative`, so `next/image`
+   * with `fill` works inside it.
+   */
   media: React.ReactNode
+  /** Fade the media into the page at the bottom (for mocks taller than the box). */
+  fade?: boolean
   /** The proof sentence: `highlight` (subject and number) in the foreground… */
   highlight: string
   /** …and the rest of the sentence muted. */
   rest: string
   /** A label for the link list, e.g. "Explore". */
   linksLabel?: string
-  links?: { label: string; href: string }[]
+  links?: {
+    label: string
+    href: string
+    /** Opens in a new tab and shows ↗. */
+    external?: boolean
+    /** Extra link attributes: `data-*` analytics hooks, `onClick`, `prefetch`, `target`/`rel`. */
+    linkProps?: LinkAttributes
+  }[]
   /** Put the media on the left; alternate between consecutive showcases. */
   reverse?: boolean
 }
 
 /**
- * A proof showcase: a two-line heading, a large media panel that fades out at
- * the bottom, and beside it one split-tone proof sentence ("**60+ events**
+ * A proof showcase: a two-line heading, a large media panel (optionally
+ * fading out at the bottom), and beside it one split-tone proof sentence ("**60+ events**
  * every semester, run by students.") with a few links.
  *
  * Use two or three in a row for a page's pillars, alternating `reverse`. Not
@@ -39,6 +51,7 @@ function SplitShowcase({
   linksLabel = "Explore",
   links = [],
   reverse = false,
+  fade = false,
   className,
   ...props
 }: SplitShowcaseProps) {
@@ -63,8 +76,13 @@ function SplitShowcase({
             reverse && "lg:[&>*:first-child]:order-last"
           )}
         >
-          <div className="col-span-full overflow-hidden mask-b-from-60% lg:col-span-8">
-            <div className="bg-surface-subtle shadow-border aspect-[4/3] overflow-hidden rounded-xl md:aspect-[16/10]">
+          <div
+            className={cn(
+              "col-span-full lg:col-span-8",
+              fade && "overflow-hidden mask-b-from-60%"
+            )}
+          >
+            <div className="bg-surface-subtle shadow-border relative aspect-[4/3] overflow-hidden rounded-xl md:aspect-[16/10]">
               {media}
             </div>
           </div>
@@ -80,16 +98,25 @@ function SplitShowcase({
                 <ul className="flex flex-col gap-2">
                   {links.map((link) => (
                     <li key={`${link.label}-${link.href}`}>
-                      <Link
+                      <SmartLink
                         href={link.href}
+                        external={link.external}
+                        {...link.linkProps}
                         className="text-label-14 text-foreground inline-flex items-center gap-0.5 font-medium hover:underline"
                       >
                         {link.label}
-                        <ChevronRightIcon
-                          aria-hidden="true"
-                          className="size-3.5"
-                        />
-                      </Link>
+                        {link.external ? (
+                          <ArrowUpRightIcon
+                            aria-hidden="true"
+                            className="size-3.5"
+                          />
+                        ) : (
+                          <ChevronRightIcon
+                            aria-hidden="true"
+                            className="size-3.5"
+                          />
+                        )}
+                      </SmartLink>
                     </li>
                   ))}
                 </ul>

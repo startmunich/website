@@ -103,10 +103,12 @@ The Geist family on Geist's named scale. Every class sets size, line height, tra
 - Sentence case. No `uppercase` + `tracking-*` eyebrows, no `font-black`/`font-extrabold`, no
   `text-[17px]` (all lint errors). Headings balance and copy pretty-wraps by default.
 - Numbers: `tabular-nums` on Geist Sans. `font-mono` only for code, ids, paths and keys.
-- **Don't put `text-<role>` classes on vendored components that set a text colour** (`Button`,
-  `Badge`, `TabsTrigger`, `Input`, …): they merge classes with shadcn's stock `cn`, which reads
-  `text-label-14` as a colour and drops theirs (lint error). Use their `size` prop, or wrap the text
-  in a `<span>`. Your own code imports `cn` from `@/lib/utils`, which knows the scale.
+- Type roles combine with colours on any component:
+  `<TableCell className="text-label-13 text-muted-foreground">`. Every registry component and your
+  own code merge classes with START's `cn` from `@/lib/utils`, which knows the scale. Never import
+  `cn` from the `cn` package or `tailwind-merge` directly: their stock merging reads `text-label-13`
+  as a colour and drops the real one. Components installed before v3.1 import the stock `cn`: re-add
+  them (see Updating).
 - `font-serif` (Geist Serif) for editorial display ≥ 32px only; `font-pixel` (Geist Pixel) for one
   display moment ≥ 24px. Load fonts once with `fontVariables` from `@/lib/fonts` on `<html>`. No
   other faces, no `font-[…]`, no extra `next/font` loads.
@@ -119,7 +121,9 @@ The Geist family on Geist's named scale. Every class sets size, line height, tra
   680px. `<Section>` gives 120/96/64px vertical rhythm (`section-y`); `divider` adds a hairline.
   `<SectionHeader title description label action align size>` for every section heading.
 - `grid-page`: 4/6/12 columns with 24px gutters. `grid-ruled grid-cols-*`: peers divided by 1px
-  lines instead of cards. `<GridGuides>` draws the columns (once per page at most).
+  lines instead of cards; cells sit on the surrounding surface, so a short last row leaves empty
+  space, never a grey block. `<GridGuides>` draws the columns (once per page at most).
+- `no-scrollbar` hides the scrollbar of a sideways scroller (tab rows, chips); keep it scrollable.
 - `h-header` is the 64px header height; `max-w-page`, `max-w-article` for widths.
 - Surfaces by height: `material-base` (= `shadow-border`, a hairline), `material-small`, `-medium`,
   `-large`, `-tooltip`, `-menu`, `-modal`, `-fullscreen`. No custom `shadow-[…]`.
@@ -133,17 +137,32 @@ The Geist family on Geist's named scale. Every class sets size, line height, tra
 
 Install with `pnpm dlx shadcn@latest add startmunich/ui/<name>`; all land in `components/ui/`:
 
-| Item              | What                                                                    |
-| ----------------- | ----------------------------------------------------------------------- |
-| `section`         | `Container`, `Section`, `SectionHeader`                                 |
-| `grid-guides`     | Visible column guides for a hero or feature band                        |
-| `theme-switcher`  | Light / System / Dark radio, for the footer, mobile menu or settings    |
-| `stat`            | `Stat` (label, value, unit, trend, description) and `StatGroup` (ruled) |
-| `gauge`           | Ring gauge with 80/95% thresholds, `null` = loading                     |
-| `status-dot`      | Coloured dot + label for deploy/health states                           |
-| `note`            | Inline callout (default/info/success/warning/error), optional action    |
-| `snippet`         | Copyable command, with an optional "Copy for agent" prompt              |
-| `middle-truncate` | Truncates ids and URLs in the middle                                    |
+| Item              | What                                                                     |
+| ----------------- | ------------------------------------------------------------------------ |
+| `section`         | `Container`, `Section`, `SectionHeader`                                  |
+| `grid-guides`     | Visible column guides for a hero or feature band                         |
+| `theme-switcher`  | Light / System / Dark radio, for the footer, mobile menu or settings     |
+| `stat`            | `Stat` (label, value, unit, trend, description) and `StatGroup` (ruled)  |
+| `gauge`           | Ring gauge with 80/95% thresholds, `null` = loading                      |
+| `status-dot`      | Coloured dot + label for deploy/health states                            |
+| `note`            | Inline callout (default/info/success/warning/error), optional action     |
+| `snippet`         | Copyable command, with an optional "Copy for agent" prompt               |
+| `middle-truncate` | Truncates ids and URLs in the middle                                     |
+| `smart-link`      | `SmartLink` (internal `next/link` or external new tab), `LinkAttributes` |
+| `theme-scope`     | `ThemeScope theme="hack"`: sub-brand subtree, popups included            |
+
+- `StatGroup columns`: 1–5, or per size `{ mobile, tablet, desktop, wide }` (`sm`/`md`/`lg`). A
+  short last row is filled by its last stat, so there are no empty grey cells.
+- `Note`: `role` defaults to `alert` for warning/error and `status` otherwise. Pass `role="status"`
+  for a warning that is on the page from the start (alert interrupts screen readers). The `action`
+  moves under the text on phones.
+- `TabsList variant="line"` scrolls sideways when the tabs don't fit; don't wrap it yourself.
+- Block links and actions (`actions`, `items`, `links`, …) take `external` (new tab, ↗) and
+  `linkProps` (`LinkAttributes`): put analytics hooks there, e.g.
+  `{ label: "Apply", href: "/apply", linkProps: { "data-ph": "hero-apply", onClick, prefetch: false } }`.
+  Never fork a block to add a `data-*` attribute.
+- `ArticleLayout` styles the plain Markdown elements of its body at element specificity. Wrap
+  components you put in the body (cards, buttons, videos) in `<div className="not-prose">`.
 
 `Button` adds `variant="contrast"` and `size="xl"` (marketing pill CTAs with `rounded-full`).
 
@@ -196,9 +215,14 @@ pattern catalogue in the start-brand skill (`references/patterns.md`) or `/brand
 
 ## Sub-brands
 
-START Global, Hack, Summit and Fellowship are classes that re-map the tokens:
-`<section className="theme-hack">…</section>`. Install with
-`pnpm dlx shadcn@latest add startmunich/ui/theme-hack`. Never hard-code a sub-brand's colours.
+START Global, Hack, Summit and Fellowship are classes that re-map the tokens. Install with
+`pnpm dlx shadcn@latest add startmunich/ui/theme-hack startmunich/ui/theme-scope` and wrap the
+microsite or section: `<ThemeScope theme="hack">…</ThemeScope>`. Dialogs, sheets, menus, popovers,
+tooltips and toasts render in portals outside the subtree; `ThemeScope` themes them too (CSS only),
+so never add `theme-*` classes to `DialogContent` and friends by hand. One portal-theming scope per
+page: a themed band inside a START page takes `portals={false}`. A bare
+`<section className="theme-hack">` still works for subtrees without popups. Never hard-code a
+sub-brand's colours. Microsites use the `microsite-header` and `microsite-footer` blocks.
 
 ## App-level wrappers
 
@@ -214,9 +238,10 @@ START Munich UI.
 `shadcn init` and `add` write to fixed paths and can replace or shadow files the app already has:
 
 - `lib/utils.ts` (from `base`/`utils`): if the app has a `lib/utils/` directory, the new file
-  shadows its `index.ts` (`@/lib/utils` now resolves to the file). Before installing, move `cn` into
-  the directory (`lib/utils/index.ts` re-exporting `cn` from the `cn` package) and delete the
-  generated `lib/utils.ts`, or rename the app's directory.
+  shadows its `index.ts` (`@/lib/utils` now resolves to the file). Before installing, move START's
+  `cn` (the generated `lib/utils.ts`, built with `createCn` and the type scale) into
+  `lib/utils/index.ts` and delete the generated file, or rename the app's directory. Never replace
+  it with the stock `cn` from the `cn` package.
 - `hooks/use-mobile.ts`, `components/theme-provider.tsx`, `components/mode-toggle.tsx`, the root
   layout and `globals.css`: an app version with the same path is overwritten (with `--overwrite`) or
   merged. Rename app files that only share the name first.
@@ -237,6 +262,11 @@ must compose them by hand.
 From v3 the registry no longer ships `eslint.design-system.{mjs,js}` or the `designSystem` alias.
 Delete `.claude/skills/start-design-system/` and `eslint.design-system.*` if an app still has them,
 and import `startUi` from `./eslint.ui.mjs`.
+
+From v3.1 every registry component imports `cn` from `@/lib/utils` (START's type-scale-aware merge)
+instead of the `cn` package, and the lint rule against type-scale classes on registry components is
+gone. Re-add every installed item once so none keeps the stock `cn`:
+`grep -rl 'from "cn"' src/components/ui` lists the ones still to update.
 
 ```bash
 pnpm dlx shadcn@latest add startmunich/ui/<name> --diff   # what changed upstream

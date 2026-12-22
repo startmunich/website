@@ -1,16 +1,18 @@
 "use client"
 
 import { ArrowUpRightIcon, BotIcon, CheckIcon } from "lucide-react"
-import Link from "next/link"
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { type LinkAttributes, SmartLink } from "@/components/ui/smart-link"
 
 export type CtaBandAction = {
   label: string
   href: string
   external?: boolean
+  /** Extra link attributes: `data-*` analytics hooks, `onClick`, `prefetch`, `target`/`rel`. */
+  linkProps?: LinkAttributes
 }
 
 export type CtaBandProps = Omit<React.ComponentProps<"section">, "title"> & {
@@ -93,25 +95,17 @@ function CtaBand({
               }),
               "rounded-full"
             )
-            return action.external ? (
-              <a
+            return (
+              <SmartLink
                 key={`${action.label}-${action.href}`}
                 href={action.href}
-                target="_blank"
-                rel="noreferrer"
+                external={action.external}
+                {...action.linkProps}
                 className={className}
               >
                 {action.label}
-                <ArrowUpRightIcon data-icon="inline-end" />
-              </a>
-            ) : (
-              <Link
-                key={`${action.label}-${action.href}`}
-                href={action.href}
-                className={className}
-              >
-                {action.label}
-              </Link>
+                {action.external && <ArrowUpRightIcon data-icon="inline-end" />}
+              </SmartLink>
             )
           })}
           {agentPrompt && <AgentPill prompt={agentPrompt} />}

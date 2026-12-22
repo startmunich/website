@@ -3,7 +3,6 @@
 import { Radio } from "@base-ui/react/radio"
 import { RadioGroup } from "@base-ui/react/radio-group"
 import { ArrowUpRightIcon, CalendarIcon, SearchIcon } from "lucide-react"
-import Link from "next/link"
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
@@ -16,6 +15,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 import { Input } from "@/components/ui/input"
+import { type LinkAttributes, SmartLink } from "@/components/ui/smart-link"
 
 export type EventListItem = {
   id: string
@@ -25,10 +25,22 @@ export type EventListItem = {
   /** Human date or range, already formatted: "12–14 Mar 2027". */
   date: string
   description?: string
-  /** Where the card links: the event page, a recap, a registration page. */
-  link: { label: string; href: string; external?: boolean }
+  /** A cover image above the card (`<img>` or `next/image` with `alt`), 16:9. */
+  image?: React.ReactNode
+  /** Where the card links: the event page, a recap, a registration page. Omit for no link. */
+  link?: {
+    label: string
+    href: string
+    /** Opens in a new tab and shows ↗. */
+    external?: boolean
+    /** Extra link attributes: `data-*` analytics hooks, `onClick`, `prefetch`, `target`/`rel`. */
+    linkProps?: LinkAttributes
+  }
   /** Which filter tab it belongs to, e.g. "upcoming" or "past". */
   group: string
+  /** Attributes for the item's `<li>`, e.g. `{ "data-testid": "event-card" }`. */
+  itemProps?: Omit<React.ComponentProps<"li">, "children"> &
+    Partial<Record<`data-${string}`, string | number | boolean>>
 }
 
 export type EventListProps = Omit<React.ComponentProps<"div">, "children"> & {
@@ -129,7 +141,16 @@ function EventList({
       ) : (
         <ul className="grid grid-cols-1 gap-x-6 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
           {visible.map((event) => (
-            <li key={event.id} className="flex flex-col gap-4">
+            <li
+              key={event.id}
+              {...event.itemProps}
+              className={cn("flex flex-col gap-4", event.itemProps?.className)}
+            >
+              {event.image && (
+                <div className="bg-surface-subtle shadow-border relative mb-2 aspect-video overflow-hidden rounded-lg [&_img]:size-full [&_img]:object-cover">
+                  {event.image}
+                </div>
+              )}
               <div className="flex items-center gap-3">
                 <Badge variant="secondary">{event.type}</Badge>
                 <span className="text-label-14 text-muted-foreground tabular-nums">
@@ -142,23 +163,18 @@ function EventList({
                   {event.description}
                 </p>
               )}
-              {event.link.external ? (
-                <a
+              {event.link && (
+                <SmartLink
                   href={event.link.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-label-14 text-foreground mt-auto inline-flex items-center gap-1 pt-2 font-medium hover:underline"
+                  external={event.link.external}
+                  {...event.link.linkProps}
+                  className="text-label-14 text-foreground mt-auto inline-flex items-center gap-1 self-start pt-2 font-medium hover:underline"
                 >
                   {event.link.label}
-                  <ArrowUpRightIcon aria-hidden="true" className="size-3.5" />
-                </a>
-              ) : (
-                <Link
-                  href={event.link.href}
-                  className="text-label-14 text-foreground mt-auto pt-2 font-medium hover:underline"
-                >
-                  {event.link.label}
-                </Link>
+                  {event.link.external && (
+                    <ArrowUpRightIcon aria-hidden="true" className="size-3.5" />
+                  )}
+                </SmartLink>
               )}
             </li>
           ))}

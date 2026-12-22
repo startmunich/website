@@ -9,6 +9,8 @@ import {
 } from "@/components/ui/accordion"
 
 export type FaqItem = {
+  /** Stable value for `defaultValue`; defaults to the question. */
+  value?: string
   question: string
   answer: React.ReactNode
 }
@@ -17,6 +19,10 @@ export type FaqProps = Omit<React.ComponentProps<"section">, "title"> & {
   title?: React.ReactNode
   description?: React.ReactNode
   items: FaqItem[]
+  /** Questions open on load, by `value` (or question). */
+  defaultValue?: string[]
+  /** A photo or illustration under the heading on desktop, e.g. a framed image. */
+  media?: React.ReactNode
 }
 
 /**
@@ -31,6 +37,8 @@ function Faq({
   title = "Frequently asked questions",
   description,
   items,
+  defaultValue,
+  media,
   className,
   ...props
 }: FaqProps) {
@@ -44,12 +52,20 @@ function Faq({
           {description && (
             <p className="text-copy-16 text-muted-foreground">{description}</p>
           )}
+          {media && (
+            <div className="bg-surface-subtle shadow-border relative mt-4 hidden aspect-[4/3] overflow-hidden rounded-xl lg:block [&_img]:size-full [&_img]:object-cover">
+              {media}
+            </div>
+          )}
         </div>
-        <Accordion className="col-span-full border-t lg:col-span-7 lg:col-start-6">
+        <Accordion
+          defaultValue={defaultValue}
+          className="col-span-full self-start border-t lg:col-span-7 lg:col-start-6"
+        >
           {items.map((item) => (
             <AccordionItem
-              key={item.question}
-              value={item.question}
+              key={item.value ?? item.question}
+              value={item.value ?? item.question}
               className="border-b"
             >
               <AccordionTrigger className="py-5 hover:no-underline">

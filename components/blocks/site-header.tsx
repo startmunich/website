@@ -2,7 +2,6 @@
 
 import { NavigationMenu } from "@base-ui/react/navigation-menu"
 import { ArrowUpRightIcon, ChevronDownIcon, MenuIcon } from "lucide-react"
-import Link from "next/link"
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
@@ -19,6 +18,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
+import { type LinkAttributes, SmartLink } from "@/components/ui/smart-link"
 import { ThemeSwitcher } from "@/components/ui/theme-switcher"
 
 export type SiteHeaderLink = {
@@ -26,6 +26,8 @@ export type SiteHeaderLink = {
   href: string
   /** Opens in a new tab and shows ↗. */
   external?: boolean
+  /** Extra link attributes: `data-*` analytics hooks, `onClick`, `prefetch`, `target`/`rel`. */
+  linkProps?: LinkAttributes
 }
 
 export type SiteHeaderGroup = {
@@ -44,6 +46,8 @@ export type SiteHeaderAction = {
   /** `primary` is the one pink action; everything else is outlined. */
   variant?: "primary" | "outline" | "ghost"
   external?: boolean
+  /** Extra link attributes: `data-*` analytics hooks, `onClick`, `prefetch`, `target`/`rel`. */
+  linkProps?: LinkAttributes
 }
 
 export type SiteHeaderProps = Omit<
@@ -79,32 +83,21 @@ function TextLink({
       )}
     </>
   )
-  return link.external ? (
-    <a
+  return (
+    <SmartLink
       {...props}
+      {...link.linkProps}
       href={link.href}
-      target="_blank"
-      rel="noreferrer"
+      external={link.external}
       className={className}
       onClick={(event) => {
         props.onClick?.(event)
+        link.linkProps?.onClick?.(event)
         onNavigate?.()
       }}
     >
       {content}
-    </a>
-  ) : (
-    <Link
-      {...props}
-      href={link.href}
-      className={className}
-      onClick={(event) => {
-        props.onClick?.(event)
-        onNavigate?.()
-      }}
-    >
-      {content}
-    </Link>
+    </SmartLink>
   )
 }
 

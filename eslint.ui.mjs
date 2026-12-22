@@ -53,10 +53,12 @@ export const VENDORED = [
   "**/eslint.ui.mjs",
 ]
 
-// Class names Tailwind cannot know: the next-themes `dark` class and the sub-brand
-// theme classes, which the theme-* items define as plain CSS.
+// Class names Tailwind cannot know: the next-themes `dark` class, the sub-brand
+// theme classes (plain CSS from the theme-* items) and `not-prose`, the escape
+// hatch from article-layout's prose styles.
 const KNOWN_NON_UTILITIES = [
   "^dark$",
+  "^not-prose$",
   "^theme-(?:global|hack|summit|fellowship)$",
 ]
 
@@ -81,9 +83,6 @@ const EVERY_STRING = {
 
 const TOKENS =
   "background, foreground, card, popover, primary, secondary, muted, accent, destructive, success, warning, info, link, surface-subtle, border, border-strong, input, ring, chart-1…5, sidebar-*"
-
-// The type scale's role names (`text-heading-32`, `text-copy-14`, `text-label-13-mono`, …).
-const TYPE_ROLE = "(?:heading|display|copy|label|button)-\\d+(?:-mono)?"
 
 const ICONS_MESSAGE =
   "START uses Lucide icons: import from `lucide-react`. Brand logos Lucide lacks (LinkedIn, Slack, …) go in a local SVG component under `components/brand-icons/`, or use `simple-icons` (path data only)."
@@ -164,13 +163,6 @@ export const RESTRICTED_SYNTAX = [
       "JSXAttribute[name.name=/^(className|class)$/] Literal[value=/(^|\\s)uppercase(\\s|$)/][value=/(^|\\s)tracking-(wide|wider|widest|\\[)/]",
     message:
       "No uppercase tracked eyebrows or labels: write a sentence-case label (`text-label-14 text-muted-foreground`), or drop it if the heading says enough. Keyboard keys use `Kbd`.",
-  },
-  {
-    // Registry components merge classes with the stock `cn`, which reads type-scale
-    // classes as text colours and drops the component's own colour.
-    selector: `JSXOpeningElement[name.name=/^(Button|Badge|Toggle|ToggleGroupItem|TabsTrigger|Input|Textarea|SelectTrigger|NativeSelect|DropdownMenuItem|NavigationMenuTrigger|NavigationMenuLink|SidebarMenuButton)$/] > JSXAttribute[name.name='className'] Literal[value=/(^|\\s|:)text-${TYPE_ROLE}(\\s|$)/]`,
-    message:
-      'Registry components cannot take a type-scale class: their class merging reads it as a colour. Use the component\'s `size` (e.g. `<Button size="xl">`), or wrap the text in an element that has the class.',
   },
   {
     selector: "JSXOpeningElement[name.name=/^(button|select|textarea)$/]",

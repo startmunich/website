@@ -1,6 +1,7 @@
 import type * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { type LinkAttributes, SmartLink } from "@/components/ui/smart-link"
 
 export type LogoWallItem = {
   /** Accessible name, e.g. the company name. */
@@ -8,6 +9,8 @@ export type LogoWallItem = {
   /** A monochrome logo in `currentColor` (SVG component or `<img>` with alt=""). */
   logo: React.ReactNode
   href?: string
+  /** Extra link attributes: `data-*` analytics hooks, `onClick`, `target`/`rel`. */
+  linkProps?: LinkAttributes
 }
 
 export type LogoWallProps = Omit<React.ComponentProps<"section">, "title"> & {
@@ -28,15 +31,15 @@ function Logo({ item }: { item: LogoWallItem }) {
     </span>
   )
   return item.href ? (
-    <a
+    <SmartLink
       href={item.href}
-      target="_blank"
-      rel="noreferrer"
+      external
       aria-label={item.name}
+      {...item.linkProps}
       className="hover:[&>span]:text-foreground rounded-md"
     >
       {logo}
-    </a>
+    </SmartLink>
   ) : (
     <span role="img" aria-label={item.name}>
       {logo}

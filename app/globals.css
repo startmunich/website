@@ -5,7 +5,7 @@
 /*
  * START Munich website styles.
  *
- * 1. START Munich UI v3 tokens, type scale, layout and material utilities, and the
+ * 1. START Munich UI v3.1 tokens, type scale, layout and material utilities, and the
  *    `.theme-summit` / `.theme-hack` sub-brand scopes. Installed from the registry
  *    (`shadcn add startmunich/ui/base`, `theme-summit`, `theme-hack`): don't edit
  *    them here; change them in startmunich/ui and re-run the add.
@@ -320,7 +320,9 @@
 }
 
 .theme-hack,
-:root.theme-hack {
+:root.theme-hack,
+body:has([data-theme-portals="hack"]) > [data-base-ui-portal],
+body:has([data-theme-portals="hack"]) [data-sonner-toaster] {
   color-scheme: dark;
   --background: #0c2724;
   --foreground: #e4f3ee;
@@ -381,7 +383,9 @@
 }
 
 .theme-summit,
-:root.theme-summit {
+:root.theme-summit,
+body:has([data-theme-portals="summit"]) > [data-base-ui-portal],
+body:has([data-theme-portals="summit"]) [data-sonner-toaster] {
   color-scheme: dark;
   --background: #170a1e;
   --foreground: #fbeef4;
@@ -603,11 +607,17 @@
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   gap: 1px;
-  background-color: var(--border);
   border: 1px solid var(--border);
   & > * {
-    background-color: var(--background);
     min-width: 0;
+    box-shadow: 0 0 0 1px var(--border);
+  }
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
 @utility material-base {

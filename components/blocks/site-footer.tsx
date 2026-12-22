@@ -1,14 +1,16 @@
 import { ArrowUpRightIcon } from "lucide-react"
-import Link from "next/link"
 import type * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { type LinkAttributes, SmartLink } from "@/components/ui/smart-link"
 import { ThemeSwitcher } from "@/components/ui/theme-switcher"
 
 export type SiteFooterLink = {
   label: string
   href: string
   external?: boolean
+  /** Extra link attributes: `data-*` analytics hooks, `onClick`, `prefetch`, `target`/`rel`. */
+  linkProps?: LinkAttributes
 }
 
 export type SiteFooterColumn = {
@@ -42,15 +44,18 @@ function FooterLink({
   link: SiteFooterLink
   className?: string
 }) {
-  return link.external ? (
-    <a href={link.href} target="_blank" rel="noreferrer" className={className}>
+  return (
+    <SmartLink
+      href={link.href}
+      external={link.external}
+      {...link.linkProps}
+      className={className}
+    >
       {link.label}
-      <ArrowUpRightIcon aria-hidden="true" className="size-3.5" />
-    </a>
-  ) : (
-    <Link href={link.href} className={className}>
-      {link.label}
-    </Link>
+      {link.external && (
+        <ArrowUpRightIcon aria-hidden="true" className="size-3.5" />
+      )}
+    </SmartLink>
   )
 }
 

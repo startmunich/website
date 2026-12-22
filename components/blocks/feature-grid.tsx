@@ -1,8 +1,12 @@
-import { ChevronRightIcon, type LucideIcon } from "lucide-react"
-import Link from "next/link"
+import {
+  ArrowUpRightIcon,
+  ChevronRightIcon,
+  type LucideIcon,
+} from "lucide-react"
 import type * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { type LinkAttributes, SmartLink } from "@/components/ui/smart-link"
 
 export type FeatureGridItem = {
   title: string
@@ -10,7 +14,14 @@ export type FeatureGridItem = {
   description: React.ReactNode
   /** A 16px Lucide icon, only when it helps scanning. */
   icon?: LucideIcon
-  link?: { label: string; href: string }
+  link?: {
+    label: string
+    href: string
+    /** Opens in a new tab and shows ↗. */
+    external?: boolean
+    /** Extra link attributes: `data-*` analytics hooks, `onClick`, `prefetch`, `target`/`rel`. */
+    linkProps?: LinkAttributes
+  }
 }
 
 export type FeatureGridProps = Omit<React.ComponentProps<"div">, "children"> & {
@@ -70,13 +81,19 @@ function FeatureGrid({
               {item.description}
             </p>
             {item.link && (
-              <Link
+              <SmartLink
                 href={item.link.href}
+                external={item.link.external}
+                {...item.link.linkProps}
                 className="text-label-14 text-foreground mt-auto inline-flex items-center gap-0.5 pt-2 font-medium hover:underline"
               >
                 {item.link.label}
-                <ChevronRightIcon aria-hidden="true" className="size-3.5" />
-              </Link>
+                {item.link.external ? (
+                  <ArrowUpRightIcon aria-hidden="true" className="size-3.5" />
+                ) : (
+                  <ChevronRightIcon aria-hidden="true" className="size-3.5" />
+                )}
+              </SmartLink>
             )}
           </div>
         )

@@ -1,8 +1,8 @@
-import { ArrowRightIcon } from "lucide-react"
-import Link from "next/link"
+import { ArrowRightIcon, ArrowUpRightIcon } from "lucide-react"
 import type * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { type LinkAttributes, SmartLink } from "@/components/ui/smart-link"
 
 export type BentoItem = {
   title: string
@@ -10,6 +10,12 @@ export type BentoItem = {
   /** An illustration, product mock or photo; it fills the top of the card. */
   media?: React.ReactNode
   href?: string
+  /** Opens `href` in a new tab and shows ↗. */
+  external?: boolean
+  /** Extra link attributes: `data-*` analytics hooks, `onClick`, `prefetch`, `target`/`rel`. */
+  linkProps?: LinkAttributes
+  /** Stable React key when titles repeat. */
+  id?: string
   /** Span two columns on desktop. */
   wide?: boolean
 }
@@ -57,7 +63,13 @@ function Bento({ items, columns = 2, className, ...props }: BentoProps) {
                   </p>
                 )}
               </div>
-              {item.href && (
+              {item.href && item.external && (
+                <ArrowUpRightIcon
+                  aria-hidden="true"
+                  className="text-muted-foreground group-hover:text-foreground size-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+                />
+              )}
+              {item.href && !item.external && (
                 <ArrowRightIcon
                   aria-hidden="true"
                   className="text-muted-foreground group-hover:text-foreground size-4 shrink-0 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
@@ -70,19 +82,22 @@ function Bento({ items, columns = 2, className, ...props }: BentoProps) {
           "group flex flex-col border bg-background",
           item.wide && "md:col-span-2"
         )
+        const key = item.id ?? item.title
         return item.href ? (
-          <Link
-            key={item.title}
+          <SmartLink
+            key={key}
             href={item.href}
+            external={item.external}
+            {...item.linkProps}
             className={cn(
               className,
               "hover:border-border-strong transition-colors"
             )}
           >
             {body}
-          </Link>
+          </SmartLink>
         ) : (
-          <div key={item.title} className={className}>
+          <div key={key} className={className}>
             {body}
           </div>
         )

@@ -1,9 +1,9 @@
 import { CheckIcon } from "lucide-react"
-import Link from "next/link"
 import type * as React from "react"
 
 import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"
+import { type LinkAttributes, SmartLink } from "@/components/ui/smart-link"
 
 export type Plan = {
   name: string
@@ -16,7 +16,13 @@ export type Plan = {
   /** Lead-in above the list, e.g. "Everything in Member, plus:". */
   featuresLabel?: string
   features: string[]
-  action: { label: string; href: string }
+  action: {
+    label: string
+    href: string
+    external?: boolean
+    /** Extra link attributes: `data-*` analytics hooks, `onClick`, `prefetch`, `target`/`rel`. */
+    linkProps?: LinkAttributes
+  }
   /** The recommended plan: a 2px pink top rule and the page's pink action. */
   highlighted?: boolean
 }
@@ -96,8 +102,10 @@ function PlanComparison({ plans, className, ...props }: PlanComparisonProps) {
               ))}
             </ul>
           </div>
-          <Link
+          <SmartLink
             href={plan.action.href}
+            external={plan.action.external}
+            {...plan.action.linkProps}
             className={cn(
               buttonVariants({
                 variant: plan.highlighted ? "default" : "outline",
@@ -107,7 +115,7 @@ function PlanComparison({ plans, className, ...props }: PlanComparisonProps) {
             )}
           >
             {plan.action.label}
-          </Link>
+          </SmartLink>
         </div>
       ))}
     </div>

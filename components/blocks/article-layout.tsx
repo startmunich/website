@@ -1,11 +1,11 @@
 "use client"
 
 import { CheckIcon, ChevronRightIcon, CopyIcon } from "lucide-react"
-import Link from "next/link"
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import { type LinkAttributes, SmartLink } from "@/components/ui/smart-link"
 
 export type ArticleLayoutProps = Omit<
   React.ComponentProps<"article">,
@@ -13,7 +13,7 @@ export type ArticleLayoutProps = Omit<
 > & {
   title: string
   /** Breadcrumb trail above the title; the last entry is the current section. */
-  breadcrumbs?: { label: string; href: string }[]
+  breadcrumbs?: { label: string; href: string; linkProps?: LinkAttributes }[]
   /** Author line or avatars under the title. */
   byline?: React.ReactNode
   /** Formatted date, shown in the aside. */
@@ -22,11 +22,48 @@ export type ArticleLayoutProps = Omit<
   readingTime?: string
   /** The article as Markdown: adds a "Copy page" button for agents and notes. */
   markdown?: string
-  /** The body. Plain elements get prose styles (headings, lists, links, code). */
+  /**
+   * The body. Plain elements get prose styles (headings, lists, links, code)
+   * at element specificity; wrap components in `<div className="not-prose">`.
+   */
   children: React.ReactNode
   /** Content after the body, e.g. a `cta-band`. */
   footer?: React.ReactNode
 }
+
+/**
+ * Prose styles for the plain elements of the body (Markdown output). The
+ * selectors weigh no more than a bare element (`:where(…) a`), so any class on
+ * a component passed as a child wins,
+ * and nothing inside `.not-prose` is touched: wrap embedded components
+ * (cards, buttons, videos) in `<div className="not-prose">`.
+ */
+const PROSE = [
+  "[:where(&)_a:not(:where(.not-prose,.not-prose_*))]:text-link",
+  "[:where(&)_a:not(:where(.not-prose,.not-prose_*))]:underline",
+  "[:where(&)_a:not(:where(.not-prose,.not-prose_*))]:underline-offset-4",
+  "[:where(&)_blockquote:not(:where(.not-prose,.not-prose_*))]:border-l-2",
+  "[:where(&)_blockquote:not(:where(.not-prose,.not-prose_*))]:pl-4",
+  "[:where(&)_blockquote:not(:where(.not-prose,.not-prose_*))]:text-muted-foreground",
+  "[:where(&)_code:not(:where(.not-prose,.not-prose_*))]:rounded-sm",
+  "[:where(&)_code:not(:where(.not-prose,.not-prose_*))]:bg-muted",
+  "[:where(&)_code:not(:where(.not-prose,.not-prose_*))]:px-1",
+  "[:where(&)_code:not(:where(.not-prose,.not-prose_*))]:text-copy-14-mono",
+  "[:where(&)_h2:not(:where(.not-prose,.not-prose_*))]:mt-12",
+  "[:where(&)_h2:not(:where(.not-prose,.not-prose_*))]:mb-4",
+  "[:where(&)_h2:not(:where(.not-prose,.not-prose_*))]:text-display-32",
+  "[:where(&)_h3:not(:where(.not-prose,.not-prose_*))]:mt-8",
+  "[:where(&)_h3:not(:where(.not-prose,.not-prose_*))]:mb-3",
+  "[:where(&)_h3:not(:where(.not-prose,.not-prose_*))]:text-heading-20",
+  "[:where(&)_li:not(:where(.not-prose,.not-prose_*))]:mt-2",
+  "[:where(&)_ol:not(:where(.not-prose,.not-prose_*))]:list-decimal",
+  "[:where(&)_ol:not(:where(.not-prose,.not-prose_*))]:pl-6",
+  "[:where(&)_p:not(:where(.not-prose,.not-prose_*))]:mt-6",
+  "[:where(&)_ul:not(:where(.not-prose,.not-prose_*))]:mt-6",
+  "[:where(&)_ul:not(:where(.not-prose,.not-prose_*))]:list-disc",
+  "[:where(&)_ul:not(:where(.not-prose,.not-prose_*))]:pl-6",
+  "[:where(&)_p:first-child]:mt-0",
+].join(" ")
 
 function CopyPage({ markdown }: { markdown: string }) {
   const [copied, setCopied] = React.useState(false)
@@ -97,9 +134,13 @@ function ArticleLayout({
                         className="size-3.5"
                       />
                     )}
-                    <Link href={crumb.href} className="hover:text-foreground">
+                    <SmartLink
+                      href={crumb.href}
+                      {...crumb.linkProps}
+                      className="hover:text-foreground"
+                    >
                       {crumb.label}
-                    </Link>
+                    </SmartLink>
                   </li>
                 ))}
               </ol>
@@ -112,7 +153,12 @@ function ArticleLayout({
             <div className="text-label-14 text-muted-foreground">{byline}</div>
           )}
         </header>
-        <div className="text-copy-16 text-foreground md:text-copy-18 [&_a]:text-link [&_blockquote]:text-muted-foreground [&_code]:bg-muted [&_code]:text-copy-14-mono [&_h2]:text-display-32 [&_h3]:text-heading-20 col-span-full max-w-(--article-width) lg:col-span-7 lg:col-start-3 [&_a]:underline [&_a]:underline-offset-4 [&_blockquote]:border-l-2 [&_blockquote]:pl-4 [&_code]:rounded-sm [&_code]:px-1 [&_h2]:mt-12 [&_h2]:mb-4 [&_h3]:mt-8 [&_h3]:mb-3 [&_li]:mt-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:mt-6 [&_p:first-child]:mt-0 [&_ul]:mt-6 [&_ul]:list-disc [&_ul]:pl-6">
+        <div
+          className={cn(
+            "text-copy-16 text-foreground md:text-copy-18 col-span-full max-w-(--article-width) lg:col-span-7 lg:col-start-3",
+            PROSE
+          )}
+        >
           {children}
         </div>
         {hasAside && (

@@ -2,13 +2,18 @@ import type * as React from "react"
 
 import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { type LinkAttributes, SmartLink } from "@/components/ui/smart-link"
 
 export type Person = {
+  /** Stable React key; defaults to `name` (set it when names can repeat). */
+  id?: string
   name: string
   role?: string
   /** Portrait URL; initials are shown without one. */
   image?: string
   href?: string
+  /** Extra link attributes: `data-*` analytics hooks, `onClick`, `target`/`rel`. */
+  linkProps?: LinkAttributes
 }
 
 export type PeopleGridProps = Omit<React.ComponentProps<"ul">, "children"> & {
@@ -72,16 +77,16 @@ function PeopleGrid({
           </>
         )
         return (
-          <li key={person.name}>
+          <li key={person.id ?? person.name}>
             {person.href ? (
-              <a
+              <SmartLink
                 href={person.href}
-                target="_blank"
-                rel="noreferrer"
+                external
+                {...person.linkProps}
                 className="group flex flex-col gap-4"
               >
                 {body}
-              </a>
+              </SmartLink>
             ) : (
               <div className="flex flex-col gap-4">{body}</div>
             )}

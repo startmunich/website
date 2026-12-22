@@ -1,8 +1,8 @@
 import { ChevronRightIcon } from "lucide-react"
-import Link from "next/link"
 import type * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { type LinkAttributes, SmartLink } from "@/components/ui/smart-link"
 
 export type AnnouncementProps = Omit<
   React.ComponentProps<"div">,
@@ -12,7 +12,13 @@ export type AnnouncementProps = Omit<
   badge?: string
   /** One sentence. */
   text: React.ReactNode
-  link?: { label: string; href: string }
+  link?: {
+    label: string
+    href: string
+    external?: boolean
+    /** Extra link attributes: `data-*` analytics hooks, `onClick`, `prefetch`, `target`/`rel`. */
+    linkProps?: LinkAttributes
+  }
 }
 
 /**
@@ -45,13 +51,15 @@ function Announcement({
       )}
       <span className="text-label-14 text-foreground">{text}</span>
       {link && (
-        <Link
+        <SmartLink
           href={link.href}
+          external={link.external}
+          {...link.linkProps}
           className="text-label-13 text-foreground shadow-border hover:bg-muted inline-flex h-7 items-center gap-0.5 rounded-full pr-2 pl-3 font-medium transition-colors"
         >
           {link.label}
           <ChevronRightIcon aria-hidden="true" className="size-3.5" />
-        </Link>
+        </SmartLink>
       )}
     </div>
   )

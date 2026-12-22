@@ -10,7 +10,7 @@ import type * as React from "react"
 import { cn } from "@/lib/utils"
 
 const noteVariants = cva(
-  "flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-copy-14 [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:shrink-0",
+  "flex w-full flex-wrap items-start gap-x-3 gap-y-2 rounded-lg px-3 py-2.5 text-copy-14 [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -60,14 +60,15 @@ function Note({
   label,
   action,
   icon = true,
+  role,
   className,
   children,
   ...props
-}: Omit<React.ComponentProps<"div">, "role"> &
+}: React.ComponentProps<"div"> &
   VariantProps<typeof noteVariants> & {
     /** Short lead-in, 1–2 words, shown in medium weight. */
     label?: React.ReactNode
-    /** One button or link, right-aligned. */
+    /** One button or link: right-aligned, below the text on narrow screens. */
     action?: React.ReactNode
     /** Show the variant's icon. */
     icon?: boolean
@@ -78,7 +79,13 @@ function Note({
     <div
       data-slot="note"
       data-variant={variant}
-      role={variant === "error" || variant === "warning" ? "alert" : "status"}
+      // `alert` interrupts screen readers: right for a new error, wrong for a
+      // warning that is on the page from the start. Pass `role="status"` (or
+      // `role="note"`) for persistent notices.
+      role={
+        role ??
+        (variant === "error" || variant === "warning" ? "alert" : "status")
+      }
       className={cn(noteVariants({ variant, fill }), className)}
       {...props}
     >
@@ -89,7 +96,16 @@ function Note({
           {children}
         </span>
       </p>
-      {action && <div className="-my-1 shrink-0">{action}</div>}
+      {action && (
+        <div
+          className={cn(
+            "shrink-0 max-sm:basis-full sm:-my-1",
+            icon && "max-sm:pl-7"
+          )}
+        >
+          {action}
+        </div>
+      )}
     </div>
   )
 }

@@ -2,10 +2,10 @@
 
 import { Radio } from "@base-ui/react/radio"
 import { RadioGroup } from "@base-ui/react/radio-group"
-import Link from "next/link"
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { type LinkAttributes, SmartLink } from "@/components/ui/smart-link"
 
 export type NewsItem = {
   id: string
@@ -15,6 +15,10 @@ export type NewsItem = {
   date: string
   category: string
   excerpt?: string
+  /** Opens `href` in a new tab and shows ↗. */
+  external?: boolean
+  /** Extra link attributes: `data-*` analytics hooks, `onClick`, `prefetch`, `target`/`rel`. */
+  linkProps?: LinkAttributes
 }
 
 export type NewsListProps = Omit<React.ComponentProps<"div">, "children"> & {
@@ -27,8 +31,10 @@ export type NewsListProps = Omit<React.ComponentProps<"div">, "children"> & {
 
 function Card({ item, large }: { item: NewsItem; large?: boolean }) {
   return (
-    <Link
+    <SmartLink
       href={item.href}
+      external={item.external}
+      {...item.linkProps}
       className={cn(
         "group bg-surface-subtle hover:bg-muted focus-visible:ring-ring/50 flex h-full flex-col gap-6 p-6 transition-colors outline-none focus-visible:ring-3 md:p-8",
         large && "min-h-80 md:min-h-96"
@@ -52,7 +58,7 @@ function Card({ item, large }: { item: NewsItem; large?: boolean }) {
           {item.excerpt}
         </p>
       )}
-    </Link>
+    </SmartLink>
   )
 }
 
