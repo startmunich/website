@@ -10,15 +10,16 @@
 // `restrictedSyntax` / `restrictedImports` instead of a separate config block. ESLint does
 // not merge a rule across blocks (the last block wins), so a second block would silently
 // drop either your entries or these.
-// `.mjs` so Node loads it as ESM in repos without "type": "module". The old
-// `eslint.design-system.{mjs,js}` paths and the `designSystem` name still re-export
-// this file for one release (until v3).
+// `.mjs` so Node loads it as ESM in repos without "type": "module".
 //
 // What it enforces, outside the files the registry installs (`startUi.vendored`):
 //   - only classes Tailwind knows about (typos and invented utilities fail);
 //   - colours come from semantic tokens (`bg-primary`, `text-muted-foreground`),
 //     never from Tailwind's palette, hex/rgb/oklch literals or inline styles;
-//   - corners come from the radius scale, fonts from the font tokens;
+//   - corners come from the radius scale, fonts from the font tokens, text sizes
+//     from the type scale (`text-heading-32`, `text-copy-14`, …);
+//   - the brand's rejected habits: `transition-all`, uppercase tracked eyebrows,
+//     black/extrabold headings, gradient text, bouncing;
 //   - UI is built from the START Munich UI components (Base UI) and Lucide icons,
 //     not Radix, other icon sets or hand-styled native controls.
 import betterTailwindcss from "eslint-plugin-better-tailwindcss"
@@ -45,12 +46,11 @@ export const VENDORED = [
   "**/components/theme-provider.tsx",
   "**/lib/fonts.ts",
   "**/lib/utils.ts",
+  "**/lib/highlighter.tsx",
   "**/hooks/use-mobile.ts",
   "**/hooks/use-highlighted-code.ts",
+  "**/components/blocks/**",
   "**/eslint.ui.mjs",
-  "**/eslint.ui.mjs",
-  "**/eslint.design-system.mjs",
-  "**/eslint.design-system.js",
 ]
 
 // Class names Tailwind cannot know: the next-themes `dark` class and the sub-brand
@@ -80,7 +80,10 @@ const EVERY_STRING = {
 }
 
 const TOKENS =
-  "background, foreground, card, popover, primary, secondary, muted, accent, destructive, border, input, ring, chart-1…5, sidebar-*"
+  "background, foreground, card, popover, primary, secondary, muted, accent, destructive, success, warning, info, link, surface-subtle, border, border-strong, input, ring, chart-1…5, sidebar-*"
+
+// The type scale's role names (`text-heading-32`, `text-copy-14`, `text-label-13-mono`, …).
+const TYPE_ROLE = "(?:heading|display|copy|label|button)-\\d+(?:-mono)?"
 
 const ICONS_MESSAGE =
   "START uses Lucide icons: import from `lucide-react`. Brand logos Lucide lacks (LinkedIn, Slack, …) go in a local SVG component under `components/brand-icons/`, or use `simple-icons` (path data only)."
@@ -156,6 +159,20 @@ export const RESTRICTED_SYNTAX = [
       "Base UI labels must sit inside their group: wrap it in `<DropdownMenuGroup>` (or `SelectGroup`, `ComboboxGroup`, …), otherwise it throws at runtime.",
   },
   {
+    // Eyebrows, kickers and overlines in tracked capitals are a rejected habit.
+    selector:
+      "JSXAttribute[name.name=/^(className|class)$/] Literal[value=/(^|\\s)uppercase(\\s|$)/][value=/(^|\\s)tracking-(wide|wider|widest|\\[)/]",
+    message:
+      "No uppercase tracked eyebrows or labels: write a sentence-case label (`text-label-14 text-muted-foreground`), or drop it if the heading says enough. Keyboard keys use `Kbd`.",
+  },
+  {
+    // Registry components merge classes with the stock `cn`, which reads type-scale
+    // classes as text colours and drops the component's own colour.
+    selector: `JSXOpeningElement[name.name=/^(Button|Badge|Toggle|ToggleGroupItem|TabsTrigger|Input|Textarea|SelectTrigger|NativeSelect|DropdownMenuItem|NavigationMenuTrigger|NavigationMenuLink|SidebarMenuButton)$/] > JSXAttribute[name.name='className'] Literal[value=/(^|\\s|:)text-${TYPE_ROLE}(\\s|$)/]`,
+    message:
+      'Registry components cannot take a type-scale class: their class merging reads it as a colour. Use the component\'s `size` (e.g. `<Button size="xl">`), or wrap the text in an element that has the class.',
+  },
+  {
     selector: "JSXOpeningElement[name.name=/^(button|select|textarea)$/]",
     message:
       "Use the START Munich UI component (`Button`, `Select`/`NativeSelect`, `Textarea`) instead of a hand-styled native control.",
@@ -229,6 +246,31 @@ export function startUi({
                 message:
                   "Arbitrary font. Use `font-sans`, `font-heading` or `font-mono`.",
               },
+              {
+                pattern: "^(?:.*:)?text-\\[(?:\\d|calc|clamp)",
+                message:
+                  "Arbitrary text size. Use the type scale: `text-heading-*` (apps), `text-display-*` (marketing), `text-copy-*`, `text-label-*`, `text-button-*`.",
+              },
+              {
+                pattern: "^(?:.*:)?transition-all$",
+                message:
+                  "Never `transition-all`: it animates layout and colour you did not mean to. Use `transition` (colour, opacity, shadow, transform), `transition-colors` or `transition-opacity`.",
+              },
+              {
+                pattern: "^(?:.*:)?font-(?:black|extrabold)$",
+                message:
+                  "START headings are 450 (marketing, `text-display-*`) or 600 (apps, `text-heading-*`). No black or extrabold weights.",
+              },
+              {
+                pattern: "^(?:.*:)?bg-clip-text$",
+                message:
+                  "No gradient text: hierarchy comes from size, weight and `text-muted-foreground`.",
+              },
+              {
+                pattern: "^(?:.*:)?animate-(?:bounce|ping)$",
+                message:
+                  "Default to stillness: no bouncing or pinging. Motion explains a state change (see the start-brand skill).",
+              },
             ],
           },
         ],
@@ -267,6 +309,3 @@ startUi.vendored = VENDORED
 /** START's selectors and import restrictions, for configs that must compose them by hand. */
 startUi.restrictedSyntax = RESTRICTED_SYNTAX
 startUi.restrictedImports = RESTRICTED_IMPORTS
-
-/** @deprecated Renamed to `startUi` (START Munich UI); this alias goes away in v3. */
-export const designSystem = startUi
