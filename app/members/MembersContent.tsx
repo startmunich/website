@@ -6,7 +6,6 @@ import { HeroCentered } from '@/components/blocks/hero-centered';
 import { StatsRow } from '@/components/blocks/stats-row';
 import { EmbedHeightReporter } from '@/components/site/embed-height-reporter';
 import { joinAction } from '@/components/site/join-action';
-import { MarkField } from '@/components/site/mark-field';
 import { Photo } from '@/components/site/photo';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { Section, SectionHeader } from '@/components/ui/section';
@@ -56,8 +55,9 @@ export default async function MembersContent() {
       <HeroCentered
         title="START Munich members"
         description="The students building Munich's next companies: 70+ active members and 600+ alumni from TUM, LMU, HM and other universities."
-        background={<MarkField />}
         guides
+        // Light guide lines only: hide the block's corner crosses (hero-centered has no prop for it yet).
+        className="[&_[data-slot=grid-guides]>span]:hidden"
       />
 
       <Section id="community" divider>
