@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+import { Button } from '@/components/primitives/button';
+import { Container, Section, SectionHeader } from '@/components/primitives/section';
 import { NewsCard } from '@/components/site/news-card';
 import { SocialLinks } from '@/components/site/social-links';
-import { Button } from '@/components/ui/button';
-import { Container, Section, SectionHeader } from '@/components/ui/section';
 import type { NewsItem } from '@/lib/types';
 
 const HEADER_HEIGHT = 80;

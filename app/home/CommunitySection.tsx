@@ -1,10 +1,10 @@
 import { ArrowRightIcon } from 'lucide-react';
 
 import { LogoFlare } from '@/components/flare';
-import { Badge } from '@/components/ui/badge';
-import { ButtonLink } from '@/components/ui/button';
-import { Section } from '@/components/ui/section';
-import { Eyebrow, Heading, Text } from '@/components/ui/typography';
+import { Badge } from '@/components/primitives/badge';
+import { ButtonLink } from '@/components/primitives/button';
+import { Section } from '@/components/primitives/section';
+import { Eyebrow, Heading, Text } from '@/components/primitives/typography';
 
 /** "Driven by passion. Built by students." — closing pitch with the WebGPU logo flare. */
 export function CommunitySection() {

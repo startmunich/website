@@ -1,7 +1,7 @@
 import Image from 'next/image';
 
-import { ButtonLink } from '@/components/ui/button';
-import { Card, CardMedia } from '@/components/ui/card';
+import { ButtonLink } from '@/components/primitives/button';
+import { Card, CardMedia } from '@/components/primitives/card';
 import { trackClick } from '@/lib/analytics';
 import { isRemoteImage } from '@/lib/images';
 import { cn } from '@/lib/utils';
@@ -84,7 +84,7 @@ export function EventCard({
   );
 
   const classes = cn(
-    'gap-4 border-transparent pb-4 shadow-card transition-all duration-500 hover:scale-[1.02] hover:shadow-xl hover:shadow-black/40',
+    'gap-4 border-transparent pb-4 shadow-card transition-all duration-500 hover:scale-[1.02] hover:shadow-xl hover:shadow-scrim/40',
     className,
   );
 

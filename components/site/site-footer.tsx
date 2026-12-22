@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
+import { Container } from '@/components/primitives/section';
 import { SocialLinks } from '@/components/site/social-links';
-import { Container } from '@/components/ui/section';
 import { Separator } from '@/components/ui/separator';
 import { footerNav, siteLinks } from '@/lib/site';
 

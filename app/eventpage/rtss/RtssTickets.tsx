@@ -46,7 +46,8 @@ export default function RtssTickets() {
           {/* A close, gently rocking stub matches the reference’s floating ticket. */}
           <div
             data-ticket-stub
-            className="absolute top-[3em] right-[7%] flex h-[24em] w-[24%] origin-center animate-[rtss-ticket-rock_6s_ease-in-out_infinite] flex-col items-center justify-between rounded-[1em] border-l border-dashed border-foreground/30 bg-brand-navy p-[1.75em] text-white shadow-card motion-reduce:-rotate-26 motion-reduce:animate-none"
+            // eslint-disable-next-line better-tailwindcss/no-restricted-classes -- the ticket scales with its font size (em), the radius has to too.
+            className="absolute top-[3em] right-[7%] flex h-[24em] w-[24%] origin-center animate-[rtss-ticket-rock_6s_ease-in-out_infinite] flex-col items-center justify-between rounded-[1em] border-l border-dashed border-foreground/30 bg-brand-stratos p-[1.75em] text-scrim-foreground shadow-card motion-reduce:-rotate-26 motion-reduce:animate-none"
           >
             <div>
               <p className="text-[1.875em] leading-tight font-semibold">RTSS</p>
@@ -72,6 +73,7 @@ export default function RtssTickets() {
             </div>
             <span className="text-[0.625em] tracking-widest">START MUNICH</span>
           </div>
+          {/* eslint-disable-next-line better-tailwindcss/no-restricted-classes -- the ticket scales with its font size (em), the radius has to too. */}
           <div className="absolute top-[8em] left-[5%] h-[24em] w-[74%] -rotate-18 overflow-hidden rounded-[1em] bg-foreground p-[3em] text-background shadow-card">
             <span className="absolute -bottom-[4em] -left-[2.5em] size-[24em] rounded-full border-[2.5em] border-primary/10" />
             <div className="relative flex items-center gap-[1em] border-b border-background/20 pb-[2em] text-left">

@@ -1,13 +1,13 @@
 import { LockIcon } from 'lucide-react';
 
+import { Badge } from '@/components/primitives/badge';
+import { Section, SectionHeader } from '@/components/primitives/section';
 import { CtaBanner } from '@/components/site/cta-banner';
 import { EmbedHeightReporter } from '@/components/site/embed-height-reporter';
 import { EmptyState } from '@/components/site/empty-state';
 import { PageHero } from '@/components/site/page-hero';
 import { SocialLinks } from '@/components/site/social-links';
 import { HeroStat, HeroStats } from '@/components/site/stat';
-import { Badge } from '@/components/ui/badge';
-import { Section, SectionHeader } from '@/components/ui/section';
 import type { YearlyStats } from '@/lib/eventCalendar';
 import type { StartEvent } from '@/lib/eventTypes';
 

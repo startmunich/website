@@ -1,16 +1,16 @@
 import * as React from 'react';
 
-import { ButtonLink } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { NoiseTexture } from '@/components/ui/noise-texture';
-import { Reveal } from '@/components/ui/reveal';
-import { Container } from '@/components/ui/section';
+import { ButtonLink } from '@/components/primitives/button';
+import { Card } from '@/components/primitives/card';
+import { NoiseTexture } from '@/components/primitives/noise-texture';
+import { Reveal } from '@/components/primitives/reveal';
+import { Container } from '@/components/primitives/section';
 import { cn } from '@/lib/utils';
 
 /**
  * START Labs building blocks. They sit on top of the shared primitives and only
  * add the sub-brand's voice: monospace `// labels`, square slide-fill buttons,
- * accent-ruled cards. Colours come from `.theme-labs`.
+ * accent-ruled cards. Colours are the main START Munich tokens.
  */
 
 /** The `// comment`-style label the Labs brand uses for eyebrows and metadata. */

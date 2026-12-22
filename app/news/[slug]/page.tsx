@@ -4,9 +4,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
+import { Container } from '@/components/primitives/section';
+import { Eyebrow, Heading, Text } from '@/components/primitives/typography';
 import { PostBody } from '@/components/site/post-body';
-import { Container } from '@/components/ui/section';
-import { Eyebrow, Heading, Text } from '@/components/ui/typography';
 import { OG_IMAGES } from '@/lib/metadata';
 import { getPostBySlug, type PostTheme } from '@/lib/posts';
 import { cn } from '@/lib/utils';
@@ -19,9 +19,10 @@ const BASE = 'https://www.startmunich.de';
 /** Sub-brand scope per post theme; `default` keeps the START Munich tokens. */
 const THEME_CLASS: Record<PostTheme, string> = {
   default: '',
-  rtsh: 'theme-rtsh [--radius:1rem]',
-  labs: 'theme-labs',
-  rtss: 'theme-rtss',
+  rtsh: 'theme-hack [--radius:1rem]',
+  // Labs has no CI palette, so its posts use the main START Munich tokens.
+  labs: '',
+  rtss: 'theme-summit',
 };
 
 const CATEGORY_LABEL: Record<string, string> = {

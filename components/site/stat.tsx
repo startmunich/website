@@ -3,8 +3,8 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import * as React from 'react';
 
-import { Card } from '@/components/ui/card';
-import { Text } from '@/components/ui/typography';
+import { Card } from '@/components/primitives/card';
+import { Text } from '@/components/primitives/typography';
 import { useAnimatedNumber, useInView } from '@/lib/hooks';
 import { cn } from '@/lib/utils';
 

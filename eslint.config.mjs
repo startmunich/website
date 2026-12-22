@@ -6,6 +6,8 @@ import simpleImportSort from 'eslint-plugin-simple-import-sort';
 // @ts-expect-error -- no types for this plugin
 import unusedImports from 'eslint-plugin-unused-imports';
 
+import { startUi } from './eslint.ui.mjs';
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
@@ -25,6 +27,13 @@ const config = [
       'playwright-report',
       'test-results',
       'public',
+      // Vendored from the START Munich UI registry (startmunich/ui): never edited here.
+      'components/ui',
+      'components/logo.tsx',
+      'components/theme-provider.tsx',
+      'lib/fonts.ts',
+      'lib/utils.ts',
+      'eslint.ui.mjs',
     ],
   },
   ...compat.extends('next/core-web-vitals', 'next/typescript'),
@@ -53,23 +62,6 @@ const config = [
 
       'simple-import-sort/imports': 'error',
       'simple-import-sort/exports': 'error',
-
-      // `cn` is our own helper in `@/lib/utils`. There is also an unrelated
-      // npm package called `cn`, which resolves to a different implementation
-      // that silently ships duplicate class-merging logic. Keep the import
-      // alias-only so a stray `from 'cn'` fails at review time, not at runtime.
-      'no-restricted-imports': [
-        'error',
-        {
-          paths: [
-            {
-              name: 'cn',
-              message:
-                "Import the site's `cn` helper from '@/lib/utils', not from the 'cn' package.",
-            },
-          ],
-        },
-      ],
     },
   },
   {
@@ -88,6 +80,26 @@ const config = [
       '@typescript-eslint/no-require-imports': 'off',
     },
   },
+  // START Munich UI guardrails (tokens, radius, fonts, Base UI, Lucide). The site's own
+  // restrictions go in through the options: ESLint keeps only the last block's entries
+  // for no-restricted-imports / no-unknown-classes, so a separate block would drop them.
+  ...startUi({
+    css: 'app/globals.css',
+    files: ['**/*.{ts,tsx}'],
+    // Real classes that are not Tailwind utilities: Cloudflare Turnstile's mount point.
+    ignore: ['^cf-turnstile$'],
+    restrictedImports: {
+      // `@/lib/utils` re-exports `cn` from shadcn's `cn` package (installed by START
+      // Munich UI). App code imports it from the alias so there is one place to change;
+      // only the vendored registry files import 'cn' directly.
+      paths: [
+        {
+          name: 'cn',
+          message: "Import the site's `cn` helper from '@/lib/utils', not from the 'cn' package.",
+        },
+      ],
+    },
+  }),
 ];
 
 export default config;

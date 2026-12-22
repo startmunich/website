@@ -1,8 +1,8 @@
 'use client';
 
-import { Button } from '@/components/ui/button';
-import { Section } from '@/components/ui/section';
-import { Heading, Text } from '@/components/ui/typography';
+import { Button } from '@/components/primitives/button';
+import { Section } from '@/components/primitives/section';
+import { Heading, Text } from '@/components/primitives/typography';
 
 export default function Error({
   reset,

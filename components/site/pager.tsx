@@ -8,7 +8,7 @@ import {
   PaginationItem,
   PaginationNext,
   PaginationPrevious,
-} from '@/components/ui/pagination';
+} from '@/components/primitives/pagination';
 import { cn } from '@/lib/utils';
 
 /**

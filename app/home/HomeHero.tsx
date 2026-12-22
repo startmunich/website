@@ -4,9 +4,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
-import { ButtonLink } from '@/components/ui/button';
-import { Container } from '@/components/ui/section';
-import { Text } from '@/components/ui/typography';
+import { ButtonLink } from '@/components/primitives/button';
+import { Container } from '@/components/primitives/section';
+import { Text } from '@/components/primitives/typography';
 import { trackClick } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
 

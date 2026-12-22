@@ -1,11 +1,11 @@
 import { ArrowRightIcon, ZapIcon } from 'lucide-react';
 import Link from 'next/link';
 
+import { Marquee } from '@/components/primitives/marquee';
+import { Reveal } from '@/components/primitives/reveal';
+import { Section, SectionHeader } from '@/components/primitives/section';
 import { LogoImage, LogoTile } from '@/components/site/logo-image';
 import { StatCard } from '@/components/site/stat';
-import { Marquee } from '@/components/ui/marquee';
-import { Reveal } from '@/components/ui/reveal';
-import { Section, SectionHeader } from '@/components/ui/section';
 import type { Startup } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
@@ -88,7 +88,7 @@ export function FactsSection({
                   src={startup.logoUrl}
                   name={startup.name}
                   className="max-h-10 max-w-[100px]"
-                  fallbackClassName="text-brand-navy"
+                  fallbackClassName="text-brand-stratos"
                 />
               </LogoTile>
             </Link>

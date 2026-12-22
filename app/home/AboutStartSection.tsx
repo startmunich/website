@@ -1,10 +1,10 @@
 import Image from 'next/image';
 
+import { ButtonLink } from '@/components/primitives/button';
+import { Card } from '@/components/primitives/card';
+import { Section } from '@/components/primitives/section';
+import { Heading, Text } from '@/components/primitives/typography';
 import { StatCard } from '@/components/site/stat';
-import { ButtonLink } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Section } from '@/components/ui/section';
-import { Heading, Text } from '@/components/ui/typography';
 
 const stats = [
   { label: 'Active Members', value: 70, suffix: '+' },

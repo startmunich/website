@@ -21,3 +21,13 @@ skills-lock.json
 
 # Keep the bundled globe geometry as its original compact data asset.
 public/eventpage/bayarea/assets/world.json
+
+# Vendored from the START Munich UI registry (startmunich/ui). Keep them byte-for-byte
+# so `shadcn add startmunich/ui/<name> --diff` only shows real drift.
+components/ui
+components/logo.tsx
+components/theme-provider.tsx
+lib/fonts.ts
+lib/utils.ts
+eslint.ui.mjs
+.claude/skills/start-ui

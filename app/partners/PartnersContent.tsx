@@ -3,17 +3,18 @@
 import { SearchIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
+import { FilterChip } from '@/components/primitives/filter-chip';
+import { Input } from '@/components/primitives/input';
+import { Container, Section } from '@/components/primitives/section';
+import { Heading } from '@/components/primitives/typography';
 import { CtaBanner } from '@/components/site/cta-banner';
 import { EmbedHeightReporter } from '@/components/site/embed-height-reporter';
 import { EmptyState } from '@/components/site/empty-state';
 import { LogoImage, LogoTile } from '@/components/site/logo-image';
 import { PageHero } from '@/components/site/page-hero';
 import { HeroStat, HeroStats } from '@/components/site/stat';
-import { Input } from '@/components/ui/input';
-import { Container, Section } from '@/components/ui/section';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { Heading } from '@/components/ui/typography';
+import { ToggleGroup } from '@/components/ui/toggle-group';
 import { siteLinks } from '@/lib/site';
 
 interface Partner {
@@ -131,17 +132,16 @@ export default function PartnersContent() {
       <div className="sticky top-20 z-40 border-b border-border bg-background/95 shadow-2xl backdrop-blur-md">
         <Container className="flex flex-col items-center justify-between gap-4 py-4 md:flex-row">
           <ToggleGroup
-            variant="pill"
             size="lg"
             value={[activeCategory]}
             onValueChange={(value) => value[0] && scrollToCategory(value[0])}
             className="no-scrollbar w-full overflow-x-auto pb-1 md:w-auto md:pb-0"
           >
-            <ToggleGroupItem value="ALL">All</ToggleGroupItem>
+            <FilterChip value="ALL">All</FilterChip>
             {sortedCategories.map((category) => (
-              <ToggleGroupItem key={category} value={category}>
+              <FilterChip key={category} value={category}>
                 {titleCase(category)}
-              </ToggleGroupItem>
+              </FilterChip>
             ))}
           </ToggleGroup>
           <div className="relative w-full md:w-56">
@@ -201,7 +201,7 @@ export default function PartnersContent() {
                           name={partner.name}
                           sizes="(max-width: 640px) 50vw, 20vw"
                           className="size-full"
-                          fallbackClassName="text-2xl text-brand-navy/60"
+                          fallbackClassName="text-2xl text-brand-stratos/60"
                         />
                       </LogoTile>
                       <p className="text-center text-sm font-bold transition-colors group-hover:text-primary">

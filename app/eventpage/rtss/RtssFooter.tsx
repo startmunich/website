@@ -13,7 +13,7 @@ const legalLinks = [
 
 export default function RtssFooter() {
   return (
-    <footer className="bg-brand-navy px-5 pt-[72px] pb-[110px] max-sm:py-12 sm:px-8 lg:px-10">
+    <footer className="bg-brand-stratos px-5 pt-[72px] pb-[110px] max-sm:py-12 sm:px-8 lg:px-10">
       <div className="flex items-center justify-between gap-10 border-b border-border pb-[80px] max-sm:flex-col max-sm:items-start max-sm:gap-6 max-sm:pb-6">
         <Link href="/" aria-label="START Munich home" className="leading-none">
           <Image
@@ -33,7 +33,7 @@ export default function RtssFooter() {
               key={href}
               href={href}
               {...trackClick('section_nav_clicked', { page: 'rtss', location: 'footer' })}
-              className="transition-colors hover:text-brand-pink max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"
+              className="transition-colors hover:text-brand-razzmatazz max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"
             >
               {label}
             </a>
@@ -44,7 +44,7 @@ export default function RtssFooter() {
               href={href}
               target="_blank"
               rel="noopener noreferrer"
-              className="transition-colors hover:text-brand-pink max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"
+              className="transition-colors hover:text-brand-razzmatazz max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"
             >
               {label}
             </a>
@@ -60,7 +60,7 @@ export default function RtssFooter() {
           {...trackClick('directions_clicked', { page: 'rtss' })}
           target="_blank"
           rel="noopener noreferrer"
-          className="transition-colors hover:text-brand-pink max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"
+          className="transition-colors hover:text-brand-razzmatazz max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"
         >
           {rtssConfig.venue} <span aria-hidden="true">↗</span>
         </a>

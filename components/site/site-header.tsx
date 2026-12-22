@@ -1,19 +1,20 @@
 'use client';
 
 import { ArrowUpRightIcon, ChevronRightIcon, MenuIcon } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import posthog from 'posthog-js';
 import * as React from 'react';
 
+import { Logo as BrandLogo } from '@/components/logo';
+import { Button, ButtonLink } from '@/components/primitives/button';
+import { Container } from '@/components/primitives/section';
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
-import { Button, ButtonLink } from '@/components/ui/button';
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -22,7 +23,6 @@ import {
   NavigationMenuList,
   NavigationMenuTrigger,
 } from '@/components/ui/navigation-menu';
-import { Container } from '@/components/ui/section';
 import { Separator } from '@/components/ui/separator';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { isNavGroup, mainNav, type NavLink, siteLinks } from '@/lib/site';
@@ -51,14 +51,7 @@ function Logo({ onClick }: { onClick?: () => void }) {
       onClick={onClick}
       className="flex shrink-0 items-center transition-opacity hover:opacity-80"
     >
-      <Image
-        src="/startlogo.svg"
-        alt="START Munich"
-        width={120}
-        height={54}
-        className="h-12 w-auto"
-        priority
-      />
+      <BrandLogo className="h-12 w-auto text-foreground" />
     </Link>
   );
 }

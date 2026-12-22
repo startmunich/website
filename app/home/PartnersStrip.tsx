@@ -1,8 +1,8 @@
 import Link from 'next/link';
 
+import { Marquee } from '@/components/primitives/marquee';
+import { Text } from '@/components/primitives/typography';
 import { LogoImage } from '@/components/site/logo-image';
-import { Marquee } from '@/components/ui/marquee';
-import { Text } from '@/components/ui/typography';
 import type { Partner } from '@/lib/types';
 
 /** "Backed by brands like" — greyscale partner logos on a ticker. */

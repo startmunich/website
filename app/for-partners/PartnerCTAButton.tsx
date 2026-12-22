@@ -2,7 +2,7 @@
 
 import posthog from 'posthog-js';
 
-import { ButtonLink, type ButtonLinkProps } from '@/components/ui/button';
+import { ButtonLink, type ButtonLinkProps } from '@/components/primitives/button';
 
 /** A contact button that records the click in PostHog before navigating. */
 export default function PartnerCTAButton({ href, ...props }: ButtonLinkProps) {

@@ -1,7 +1,7 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import * as React from 'react';
 
-import { Card } from '@/components/ui/card';
+import { Card } from '@/components/primitives/card';
 import { cn } from '@/lib/utils';
 
 const iconVariants = cva('flex shrink-0 items-center justify-center rounded-2xl bg-primary/15', {

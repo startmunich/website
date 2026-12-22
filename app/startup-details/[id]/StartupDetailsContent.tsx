@@ -5,15 +5,15 @@ import { useRouter } from 'next/navigation';
 import posthog from 'posthog-js';
 import type { ReactNode } from 'react';
 
+import { Badge } from '@/components/primitives/badge';
+import { Button, ButtonLink } from '@/components/primitives/button';
+import { Card } from '@/components/primitives/card';
+import { Section } from '@/components/primitives/section';
+import { Heading, Text } from '@/components/primitives/typography';
 import { LinkedInIcon } from '@/components/site/brand-icons';
 import { LogoImage } from '@/components/site/logo-image';
 import { initials } from '@/components/site/profile-card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
-import { Button, ButtonLink } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Section } from '@/components/ui/section';
-import { Heading, Text } from '@/components/ui/typography';
 import type { Company } from '@/lib/types';
 
 function DetailBlock({ title, children }: { title: string; children: ReactNode }) {
@@ -61,7 +61,7 @@ export default function StartupDetailsContent({ company }: { company: Company })
         </Button>
 
         <div className="flex flex-col gap-6 px-(--card-spacing) md:flex-row">
-          <div className="flex h-48 w-full shrink-0 items-center justify-center rounded-xl border-2 border-border bg-white p-6 transition-colors hover:border-primary md:w-48">
+          <div className="flex h-48 w-full shrink-0 items-center justify-center rounded-xl border-2 border-border bg-logo-surface p-6 transition-colors hover:border-primary md:w-48">
             {/* Variable-aspect company logo; max-w/max-h with auto-sizing. */}
             <LogoImage
               src={company.logoUrl}

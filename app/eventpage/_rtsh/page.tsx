@@ -2,12 +2,12 @@ import { ArrowRightIcon } from 'lucide-react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 
+import { ButtonLink } from '@/components/primitives/button';
+import { Card } from '@/components/primitives/card';
+import { Container, Section, SectionHeader } from '@/components/primitives/section';
+import { Eyebrow, Heading, Text } from '@/components/primitives/typography';
 import { Faq, type FaqItem } from '@/components/site/faq';
 import { MicrositeFooter } from '@/components/site/microsite-footer';
-import { ButtonLink } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Container, Section, SectionHeader } from '@/components/ui/section';
-import { Eyebrow, Heading, Text } from '@/components/ui/typography';
 import { cn } from '@/lib/utils';
 
 import BrevoForm from './BrevoForm';
@@ -103,10 +103,10 @@ const faqs: FaqItem[] = [
   },
 ];
 
-/** START Hack Munich microsite. Everything inside `.theme-rtsh` picks up the teal sub-brand. */
+/** START Hack Munich microsite. Everything inside `.theme-hack` picks up the START Hack sub-brand. */
 export default function RtshPage() {
   return (
-    <div id="top" className="theme-rtsh [--radius:1rem]">
+    <div id="top" className="theme-hack [--radius:1rem]">
       <section className="relative flex min-h-[92svh] flex-col justify-center overflow-hidden pt-32 pb-10">
         <HeroVideo src="/eventpage/rtsh/green-video.mp4" poster="/eventpage/rtsh/og-image.jpg" />
         <div className="absolute inset-0 bg-linear-to-b from-background/95 via-background/80 to-background" />
@@ -177,7 +177,7 @@ export default function RtshPage() {
               key={stat.label}
               variant="solid"
               size="lg"
-              className="items-center text-center shadow-2xl shadow-black/20"
+              className="items-center text-center shadow-2xl shadow-scrim/20"
             >
               <div className="px-(--card-spacing)">
                 <div className="text-5xl leading-none font-black tracking-tight text-primary uppercase sm:text-6xl">
@@ -232,7 +232,7 @@ export default function RtshPage() {
       </Section>
 
       <Section id="waitlist" spacing="none" container="narrow" className="scroll-mt-24 pb-24">
-        <Card className="items-center gap-4 border-border bg-linear-to-br from-secondary to-surface px-6 py-12 text-center shadow-2xl shadow-black/20 sm:px-12 sm:py-16">
+        <Card className="items-center gap-4 border-border bg-linear-to-br from-secondary to-surface px-6 py-12 text-center shadow-2xl shadow-scrim/20 sm:px-12 sm:py-16">
           <Eyebrow className="tracking-[0.24em]">Limited to 250 spots</Eyebrow>
           <Heading size="h3" className="text-primary">
             Sign up for the waiting list.

@@ -46,9 +46,9 @@ export default function RtssHero() {
     <header
       ref={ref}
       id="top"
-      className="relative isolate h-svh max-h-[1100px] min-h-[720px] overflow-hidden bg-brand-navy text-white max-[900px]:min-h-[700px]"
+      className="relative isolate h-svh max-h-[1100px] min-h-[720px] overflow-hidden bg-brand-stratos text-scrim-foreground max-[900px]:min-h-[700px]"
     >
-      <div className="relative z-10 overflow-hidden bg-background text-white">
+      <div className="relative z-10 overflow-hidden bg-background text-scrim-foreground">
         <span className="sr-only">
           {rtssConfig.title} · {rtssConfig.longDate} · {tickerVenue}
         </span>
@@ -69,7 +69,7 @@ export default function RtssHero() {
                   <span className="inline-flex h-8 items-center px-4 whitespace-nowrap">
                     {text}
                   </span>
-                  <span className="px-4 text-brand-pink">✦</span>
+                  <span className="px-4 text-brand-razzmatazz">✦</span>
                 </Fragment>
               ))}
             </div>

@@ -14,13 +14,13 @@ NocoDB — see [`docs/nocodb-migration.md`](docs/nocodb-migration.md) for why.
 
 - **Next.js 15** (App Router, React 19, Server Components, ISR, route handlers)
 - **TypeScript 5.9** (strict)
-- **Tailwind CSS 4** + **shadcn/ui on Base UI** (`base-nova`); design tokens and components are
-  documented in [`docs/design-system.md`](docs/design-system.md)
+- **Tailwind CSS 4** + **START Munich UI** (shadcn/ui `base-nova` on Base UI, Geist, Lucide); tokens
+  and components are documented in [`docs/ui.md`](docs/ui.md)
 - **PostHog** for analytics (EU-hosted, proxied through Next.js rewrites)
 - **Playwright** for end-to-end smoke tests
 - **Sanity** as the CMS/content source (public `production` dataset, read via `next-sanity`)
 - **Cloudflare Turnstile** for waitlist captcha
-- **pnpm 11** (enforced), **Node 24** (enforced via `engines` + `.nvmrc`)
+- **pnpm 12** (enforced), **Node 24** (enforced via `engines` + `.nvmrc`)
 
 ## Requirements
 
@@ -243,13 +243,14 @@ Three things to know when editing this code:
 
 ```
 app/           Routes, layouts, API route handlers
-components/    components/ui: shadcn/ui primitives (Base UI) + typography/layout primitives;
+components/    components/ui: START Munich UI components (vendored from startmunich/ui);
+               components/primitives: the site's button, card, typography and layout primitives;
                components/site: site composites (header, footer, hero, cards, CTA, FAQ);
                components/flare + components/aura: the WebGPU visuals (see below)
 lib/           Data fetching (startups, partners, startNetwork), types, metadata, hooks
 scripts/       Repo scripts: pnpm enforcement/hygiene, image compression
 tests/e2e/     Playwright specs
-docs/          Setup guides and the design-system reference
+docs/          Setup guides and the UI reference (docs/ui.md)
 .github/       CI workflows, Renovate config, copilot-instructions.md
 ```
 
@@ -290,8 +291,8 @@ preview URL via `PLAYWRIGHT_TEST_BASE_URL`.
 `components/flare` is the [vgpu](https://vgpu.dev) `nextjs-flare` example applied to the START
 Munich wordmark. It renders the logo through a five-pass WebGPU pipeline (logo → rim → separable
 blur → composite) with an animated light source that follows the pointer, and sits in the "About
-START" panel above the footer. Colours come from the brand tokens: the flare is `--brand-pink` and
-the vignette fades to the page `background` so the panel has no visible edge against the page.
+START" panel above the footer. Colours come from the brand tokens: the flare is `--brand-razzmatazz`
+and the vignette fades to the page `background` so the panel has no visible edge against the page.
 
 Three things to know before changing it:
 
@@ -525,24 +526,28 @@ tickets" is a trend of `ticket_cta_clicked` (break down by `location`) against `
 when one of those links leaves the site (e.g. `startup_website_clicked`) it also emits
 `outbound_link_clicked`.
 
-## Design System
+## UI
 
-Colours, radii, typography, spacing and motion are tokens in [`app/globals.css`](app/globals.css)
-(Tailwind 4, CSS-first; there is no `tailwind.config.ts`). Pages are composed from the shadcn/ui
-primitives in `components/ui/` (Base UI, `base-nova` style) and the site composites in
-`components/site/`. The full reference, including the sub-brand themes for Labs, START Hack and Road
-to START Summit, is [`docs/design-system.md`](docs/design-system.md).
+The site is built on [START Munich UI](https://github.com/startmunich/ui) (docs:
+https://ui.startmunich.de; private shadcn/ui registry, pinned to `v2.0.0`: START CI colours, the
+Geist type family, `base-nova` on Base UI, Lucide). Its tokens are installed into
+[`app/globals.css`](app/globals.css) (Tailwind 4, CSS-first; there is no `tailwind.config.ts`), its
+components into `components/ui/` (vendored, never edited here), and its guardrails into
+`eslint.ui.mjs` and `.claude/skills/start-ui/SKILL.md`. Pages are composed from
+`components/primitives/` (the site's button, card, typography and layout) and the site composites in
+`components/site/`. The full reference, including the sub-brand themes for Road to START Summit and
+START Hack, is [`docs/ui.md`](docs/ui.md).
 
-| Token                    | Value     | Utility examples                          |
-| ------------------------ | --------- | ----------------------------------------- |
-| `--primary` (brand pink) | `#d0006f` | `bg-primary`, `text-primary`, `ring-ring` |
-| `--background` (navy)    | `#00002c` | `bg-background`                           |
-| `--secondary` (blue)     | `#011152` | `bg-secondary`                            |
-| `--card`                 | 5% white  | `bg-card`                                 |
-| `--muted-foreground`     | 68% white | `text-muted-foreground`                   |
-| `--radius`               | `0.75rem` | `rounded-lg` … `rounded-3xl`              |
+| Token          | Value                                | Utility examples                          |
+| -------------- | ------------------------------------ | ----------------------------------------- |
+| `--primary`    | Munich Razzmatazz `#d0006f`          | `bg-primary`, `text-primary`, `ring-ring` |
+| `--background` | Stratos `#00002c` (the site is dark) | `bg-background`                           |
+| `--card`       | Navy, one step up from the page      | `bg-card`                                 |
+| `--radius`     | `0.625rem`                           | `rounded-lg` … `rounded-4xl`              |
+| Fonts          | Geist, Geist Mono                    | `font-sans`, `font-mono`                  |
 
-To change the brand, edit the palette at the top of `app/globals.css`; every component follows.
+To change a brand value, change it in `startmunich/ui` and re-run
+`pnpm dlx shadcn@latest init startmunich/ui/base` here (needs `gh auth login`).
 
 ## Data Sources
 

@@ -1,40 +1,20 @@
-import { JetBrains_Mono } from 'next/font/google';
 import localFont from 'next/font/local';
 
 /**
- * Avenir Next is the brand typeface. Only the weights the type scale uses are
- * registered, so the browser never synthesises a bold: 500 is body copy, 600
- * and 700 are UI emphasis, 900 is display headings.
- */
-export const avenir = localFont({
-  src: [
-    { path: '../public/fonts/AvenirNext-Regular-08.ttf', weight: '400', style: 'normal' },
-    { path: '../public/fonts/AvenirNext-Medium-06.ttf', weight: '500', style: 'normal' },
-    { path: '../public/fonts/AvenirNext-DemiBold-03.ttf', weight: '600', style: 'normal' },
-    { path: '../public/fonts/AvenirNext-Bold-01.ttf', weight: '700', style: 'normal' },
-    { path: '../public/fonts/AvenirNext-Heavy-09.ttf', weight: '900', style: 'normal' },
-  ],
-  variable: '--font-avenir',
-  display: 'swap',
-});
-
-/** Monospace face for the START Labs sub-brand (`.theme-labs`). */
-export const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  variable: '--font-jetbrains-mono',
-  display: 'swap',
-});
-
-/**
- * Geometric sans for the Road to START Summit microsite (`.theme-rtss`), which
- * sets its own display face. It is only applied inside that theme, so loading it
- * here keeps every other route on Avenir Next.
+ * Geist Black as a static (non-variable) cut, used only by the `text-outline`
+ * utility in `globals.css`.
  *
- * Self-hosted like Avenir (SIL Open Font License, see `Figtree-OFL.txt`) so
- * builds do not depend on fetching from Google.
+ * The page fonts come from START Munich UI (`fontVariables` in
+ * `@/lib/fonts`), and Geist there is the variable font. Variable fonts keep
+ * overlapping contours, which `-webkit-text-stroke` draws as stray lines inside
+ * the hollow headline letters ("BELONG.", "START MUNICH"). The static Black cut
+ * from the same `geist` package has the overlaps removed. Outlined text only ever
+ * appears inside `font-black` headings, so this single weight is enough.
  */
-export const figtree = localFont({
-  src: [{ path: '../public/fonts/Figtree-Variable.ttf', weight: '300 900', style: 'normal' }],
-  variable: '--font-figtree',
+export const geistOutline = localFont({
+  src: '../node_modules/geist/dist/fonts/geist-sans/Geist-Black.woff2',
+  weight: '900',
+  style: 'normal',
+  variable: '--font-geist-outline',
   display: 'swap',
 });

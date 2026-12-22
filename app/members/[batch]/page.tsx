@@ -3,12 +3,12 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 
+import { ButtonLink } from '@/components/primitives/button';
+import { Section, SectionHeader } from '@/components/primitives/section';
+import { Heading } from '@/components/primitives/typography';
 import { EmbedHeightReporter } from '@/components/site/embed-height-reporter';
 import { EmptyState } from '@/components/site/empty-state';
 import { ProfileCard } from '@/components/site/profile-card';
-import { ButtonLink } from '@/components/ui/button';
-import { Section, SectionHeader } from '@/components/ui/section';
-import { Heading } from '@/components/ui/typography';
 import { getMemberBatch } from '@/lib/members';
 import { OG_IMAGES } from '@/lib/metadata';
 

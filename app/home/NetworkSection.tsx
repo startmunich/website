@@ -1,6 +1,6 @@
+import { Section, SectionHeader } from '@/components/primitives/section';
+import { Text } from '@/components/primitives/typography';
 import { StatValue } from '@/components/site/stat';
-import { Section, SectionHeader } from '@/components/ui/section';
-import { Text } from '@/components/ui/typography';
 import {
   START_CHAPTER_COUNT,
   START_COUNTRY_COUNT,

@@ -22,6 +22,8 @@ import { cn } from '@/lib/utils';
 const ROW_CLASS = 'text-5xl font-black leading-[1.2] sm:text-6xl lg:text-7xl';
 
 /** Brand colours only, so the burst reads as ours rather than a party cannon. */
+// canvas-confetti only accepts hex strings, so the CI colours are spelled out here.
+// eslint-disable-next-line no-restricted-syntax -- library API needs literal hex values.
 const CONFETTI_COLOURS = ['#d0006f', '#ffffff', '#ff7ac2', '#011152'];
 
 /** The four-way colour rotation that gives the other chapters their rhythm. */
@@ -71,6 +73,7 @@ export default function ChapterMarquee() {
               // The list is rendered twice for a seamless loop. The second copy stays
               // clickable for the mouse but is pulled out of the tab order and the
               // accessibility tree, so there is exactly one Munich to focus or announce.
+              // eslint-disable-next-line no-restricted-syntax -- display-type marquee row, not a UI control.
               <button
                 key={`${city}-${index}`}
                 type="button"

@@ -3,12 +3,12 @@
 import Link from 'next/link';
 import posthog from 'posthog-js';
 
+import { Badge } from '@/components/primitives/badge';
+import { Card, CardMedia } from '@/components/primitives/card';
+import { Text } from '@/components/primitives/typography';
 import { LogoImage } from '@/components/site/logo-image';
 import { initials } from '@/components/site/profile-card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardMedia } from '@/components/ui/card';
-import { Text } from '@/components/ui/typography';
 import { cn } from '@/lib/utils';
 
 interface Founder {
@@ -86,7 +86,7 @@ export default function StartupCard({
 
   return (
     <Card interactive className={cn('group/card h-full', showDetails ? 'gap-4' : 'gap-3')}>
-      <CardMedia className="flex h-48 items-center justify-center bg-white p-8">
+      <CardMedia className="flex h-48 items-center justify-center bg-logo-surface p-8">
         {/* Logos have arbitrary aspect ratios, which next/image would distort. */}
         <LogoImage
           src={logoUrl}
