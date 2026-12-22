@@ -1,10 +1,8 @@
 import Image from 'next/image';
 import { PortableText, type PortableTextComponents } from 'next-sanity';
 
-import { ButtonLink } from '@/components/primitives/button';
-import { Card } from '@/components/primitives/card';
-import { Eyebrow, Heading, Text } from '@/components/primitives/typography';
-import { StatCard } from '@/components/site/stat';
+import { monoLogoClass } from '@/components/site/logo-image';
+import { buttonVariants } from '@/components/ui/button';
 import type {
   CallToActionBlock,
   CardGridBlock,
@@ -21,13 +19,22 @@ import type {
 import { cn } from '@/lib/utils';
 
 /*
- * Renders a post body. Text runs at reading width (`max-w-3xl`); media and
- * layout blocks break out to the full article container (`max-w-5xl`) so a
- * gallery or a partner wall gets room to breathe. Colours come from the
- * surrounding `.theme-*` scope, so the same blocks work in every sub-brand.
+ * Renders a post body. Text runs in the 680px reading column
+ * (`--article-width`, copy-18); media and layout blocks break out to the wider
+ * article container so a gallery or a partner wall gets room to breathe.
+ * Colours come from the surrounding `.theme-*` scope, so the same blocks work
+ * in every sub-brand. Type is the START Munich UI scale only.
  */
 
-const READING = 'mx-auto w-full max-w-3xl';
+const READING = 'mx-auto w-full max-w-(--article-width)';
+const P = 'text-copy-16 text-foreground md:text-copy-18';
+const H2 = 'text-display-32 text-foreground';
+const H3 = 'text-heading-20 text-foreground';
+const CAPTION = 'text-copy-14 text-muted-foreground';
+const UL =
+  'list-disc space-y-2 pl-6 text-copy-16 text-foreground marker:text-muted-foreground md:text-copy-18';
+const OL =
+  'list-decimal space-y-2 pl-6 text-copy-16 text-foreground marker:text-muted-foreground md:text-copy-18';
 
 /* ------------------------------------------------------------------ media */
 
@@ -49,7 +56,7 @@ function Figure({
     <figure className={cn('flex flex-col gap-3', className)}>
       <div
         className={cn(
-          'relative overflow-hidden rounded-2xl bg-muted',
+          'relative overflow-hidden rounded-lg bg-surface-subtle shadow-border',
           fill && 'aspect-4/3',
           imageClassName,
         )}
@@ -66,9 +73,7 @@ function Figure({
             : { width: image.width, height: image.height, className: 'h-auto w-full' })}
         />
       </div>
-      {image.caption && (
-        <figcaption className="text-sm text-muted-foreground">{image.caption}</figcaption>
-      )}
+      {image.caption && <figcaption className={CAPTION}>{image.caption}</figcaption>}
     </figure>
   );
 }
@@ -91,7 +96,7 @@ function Video({ value, inColumn = false }: { value: VideoBlock; inColumn?: bool
     >
       <div
         className={cn(
-          'relative overflow-hidden rounded-2xl border border-border bg-scrim',
+          'relative overflow-hidden rounded-lg bg-scrim shadow-border',
           VIDEO_ASPECT[value.orientation],
         )}
       >
@@ -117,9 +122,7 @@ function Video({ value, inColumn = false }: { value: VideoBlock; inColumn?: bool
           />
         )}
       </div>
-      {value.caption && (
-        <figcaption className="text-sm text-muted-foreground">{value.caption}</figcaption>
-      )}
+      {value.caption && <figcaption className={CAPTION}>{value.caption}</figcaption>}
     </figure>
   );
 }
@@ -156,30 +159,18 @@ function Gallery({ value }: { value: GalleryBlock }) {
 /** Rich text inside a column: same styles as the body, minus the reading-width cap. */
 const columnComponents: PortableTextComponents = {
   block: {
-    normal: ({ children }) => <Text>{children}</Text>,
-    h2: ({ children }) => <Heading size="h3">{children}</Heading>,
-    h3: ({ children }) => (
-      <Heading as="h3" size="h4" className="text-xl">
-        {children}
-      </Heading>
-    ),
+    normal: ({ children }) => <p className={P}>{children}</p>,
+    h2: ({ children }) => <h2 className={H2}>{children}</h2>,
+    h3: ({ children }) => <h3 className={H3}>{children}</h3>,
     blockquote: ({ children }) => (
-      <blockquote className="border-l-4 border-primary pl-5 text-xl font-bold text-foreground">
+      <blockquote className="border-l-2 pl-5 text-display-24 text-foreground">
         {children}
       </blockquote>
     ),
   },
   list: {
-    bullet: ({ children }) => (
-      <ul className="list-disc space-y-2 pl-6 text-muted-foreground marker:text-primary lg:text-lg">
-        {children}
-      </ul>
-    ),
-    number: ({ children }) => (
-      <ol className="list-decimal space-y-2 pl-6 text-muted-foreground marker:text-primary lg:text-lg">
-        {children}
-      </ol>
-    ),
+    bullet: ({ children }) => <ul className={UL}>{children}</ul>,
+    number: ({ children }) => <ol className={OL}>{children}</ol>,
   },
   marks: {
     link: ({ value, children }) => (
@@ -202,7 +193,7 @@ function TextLink({ href, children }: { href?: string; children: React.ReactNode
     <a
       href={href}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-      className="font-semibold text-primary underline-offset-4 hover:underline"
+      className="text-link underline underline-offset-4 hover:decoration-2"
     >
       {children}
     </a>
@@ -240,22 +231,23 @@ function TwoColumn({ value }: { value: TwoColumnBlock }) {
 
 function Stats({ value }: { value: StatsBlock }) {
   return (
-    <div
+    <dl
       className={cn(
-        'grid grid-cols-2 gap-4',
+        'grid grid-cols-2 border-y',
         value.stats.length === 3 && 'md:grid-cols-3',
         value.stats.length === 4 && 'md:grid-cols-4',
       )}
     >
-      {value.stats.map((stat, i) => (
-        <StatCard
+      {value.stats.map((stat) => (
+        <div
           key={stat.key}
-          value={stat.value}
-          label={stat.label}
-          variant={i === 0 ? 'highlight' : 'default'}
-        />
+          className="flex flex-col gap-1 py-6 pr-4 not-first:pl-4 md:not-first:border-l"
+        >
+          <dd className="order-first text-display-40 text-foreground tabular-nums">{stat.value}</dd>
+          <dt className="text-label-14 text-muted-foreground">{stat.label}</dt>
+        </div>
       ))}
-    </div>
+    </dl>
   );
 }
 
@@ -273,9 +265,9 @@ function SectionIntro({
   return (
     // Lines up with the reading column, while the cards below use the full width.
     <div className={cn(!inColumn && READING, 'flex flex-col gap-3')}>
-      {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-      <Heading size="h3">{heading}</Heading>
-      {intro && <Text>{intro}</Text>}
+      {eyebrow && <p className="text-label-14 font-medium text-muted-foreground">{eyebrow}</p>}
+      <h2 className={H2}>{heading}</h2>
+      {intro && <p className={cn(P, 'text-muted-foreground')}>{intro}</p>}
     </div>
   );
 }
@@ -293,18 +285,20 @@ function CardGrid({ value, inColumn = false }: { value: CardGridBlock; inColumn?
       <ul
         className={cn(
           'grid sm:grid-cols-2',
-          compact ? 'grid-cols-2 gap-3' : 'gap-6',
+          compact ? 'grid-cols-2 gap-3' : 'gap-4',
           !inColumn && compact && 'lg:grid-cols-4',
           !inColumn && !compact && value.cards.length % 3 === 0 && 'lg:grid-cols-3',
         )}
       >
         {value.cards.map((card) => (
           <li key={card.key} className="flex">
-            <Card size={compact ? 'sm' : 'default'} className="w-full pt-0">
+            <div className="flex w-full flex-col overflow-hidden rounded-lg border bg-background">
               {card.image ? (
                 <div
-                  data-slot="card-media"
-                  className={cn('relative', compact ? 'aspect-square' : 'aspect-4/3')}
+                  className={cn(
+                    'relative border-b bg-surface-subtle',
+                    compact ? 'aspect-square' : 'aspect-4/3',
+                  )}
                 >
                   <Image
                     src={card.image.url}
@@ -317,21 +311,17 @@ function CardGrid({ value, inColumn = false }: { value: CardGridBlock; inColumn?
                     className="object-cover"
                   />
                 </div>
-              ) : (
-                <div className="h-1 bg-primary" />
-              )}
-              <div className="flex flex-col gap-1.5 px-(--card-spacing)">
-                <Heading as="h3" size="h4" className={cn(compact && 'text-base')}>
-                  {card.title}
-                </Heading>
-                {card.text && <Text variant="small">{card.text}</Text>}
+              ) : null}
+              <div className={cn('flex flex-col gap-1.5', compact ? 'p-4' : 'p-6')}>
+                <h3 className={compact ? 'text-heading-16 text-foreground' : H3}>{card.title}</h3>
+                {card.text && <p className={CAPTION}>{card.text}</p>}
                 {card.credit && (
-                  <Text variant="small" className="font-semibold text-primary">
+                  <p className="text-label-14 font-medium text-foreground">
                     {card.link ? <TextLink href={card.link}>{card.credit}</TextLink> : card.credit}
-                  </Text>
+                  </p>
                 )}
               </div>
-            </Card>
+            </div>
           </li>
         ))}
       </ul>
@@ -355,16 +345,17 @@ function PartnerGrid({ value, inColumn = false }: { value: PartnerGridBlock; inC
       <SectionIntro heading={value.heading} intro={value.intro} inColumn={inColumn} />
       {groupByRole(value.partners).map(([role, partners]) => (
         <div key={role || 'partners'} className="flex flex-col gap-3">
-          {role && <Text variant="label">{role}</Text>}
+          {role && <p className="text-label-14 font-medium text-muted-foreground">{role}</p>}
           <ul
-            className={cn('grid grid-cols-2 gap-3 sm:grid-cols-3', !inColumn && 'lg:grid-cols-4')}
+            className={cn('grid-ruled grid-cols-2 sm:grid-cols-3', !inColumn && 'lg:grid-cols-4')}
           >
             {partners.map((partner) => {
               const tile = (
-                <Card
-                  size="sm"
-                  interactive={Boolean(partner.url)}
-                  className="h-full items-center justify-center"
+                <div
+                  className={cn(
+                    'flex h-full items-center justify-center p-6',
+                    partner.url && 'transition-colors hover:bg-surface-subtle',
+                  )}
                 >
                   {partner.logoUrl ? (
                     <div className="relative h-12 w-full">
@@ -374,18 +365,18 @@ function PartnerGrid({ value, inColumn = false }: { value: PartnerGridBlock; inC
                         fill
                         unoptimized
                         sizes="200px"
-                        className="object-contain"
+                        className={cn('object-contain', monoLogoClass)}
                       />
                     </div>
                   ) : (
-                    <span className="flex h-12 items-center text-center text-base leading-tight font-black text-foreground">
+                    <span className="flex h-12 items-center text-center text-heading-16 text-foreground">
                       {partner.name}
                     </span>
                   )}
-                </Card>
+                </div>
               );
               return (
-                <li key={partner.key}>
+                <li key={partner.key} className="border-r border-b">
                   {partner.url ? (
                     <a
                       href={partner.url}
@@ -419,7 +410,7 @@ function LinkedInPosts({ value }: { value: LinkedInBlock }) {
             src={src}
             title="Embedded LinkedIn post"
             loading="lazy"
-            className="h-[640px] w-full max-w-[504px] rounded-2xl border border-border bg-logo-surface"
+            className="h-160 w-full max-w-126 rounded-lg bg-surface-subtle shadow-border"
           />
         ))}
       </div>
@@ -429,17 +420,13 @@ function LinkedInPosts({ value }: { value: LinkedInBlock }) {
 
 function CallToAction({ value }: { value: CallToActionBlock }) {
   return (
-    <Card variant="highlight" size="lg" className="items-center text-center">
-      <Heading size="h3">{value.heading}</Heading>
-      {value.text && (
-        <Text variant="lead" className="max-w-[44ch]">
-          {value.text}
-        </Text>
-      )}
-      <ButtonLink href={value.url} size="lg" className="mt-2">
+    <div className="flex flex-col items-center gap-4 rounded-xl border bg-surface-subtle px-6 py-12 text-center">
+      <h2 className={H2}>{value.heading}</h2>
+      {value.text && <p className={cn(P, 'max-w-[44ch] text-muted-foreground')}>{value.text}</p>}
+      <a href={value.url} className={cn(buttonVariants({ size: 'lg' }), 'mt-2 rounded-full')}>
         {value.label}
-      </ButtonLink>
-    </Card>
+      </a>
+    </div>
   );
 }
 
@@ -447,76 +434,29 @@ function CallToAction({ value }: { value: CallToActionBlock }) {
 
 const bodyComponents: PortableTextComponents = {
   block: {
-    normal: ({ children }) => <Text className={READING}>{children}</Text>,
+    normal: ({ children }) => <p className={cn(READING, P)}>{children}</p>,
     // h1 and h4–h6 are not offered by the schema, but older test documents use them.
-    h1: ({ children }) => (
-      <Heading size="h3" as="h2" className={cn(READING, 'mt-6')}>
-        {children}
-      </Heading>
-    ),
-    h2: ({ children }) => (
-      <Heading size="h3" className={cn(READING, 'mt-6')}>
-        {children}
-      </Heading>
-    ),
-    h3: ({ children }) => (
-      <Heading as="h3" size="h4" className={cn(READING, 'mt-2 text-xl')}>
-        {children}
-      </Heading>
-    ),
-    h4: ({ children }) => (
-      <Heading as="h4" size="h4" className={READING}>
-        {children}
-      </Heading>
-    ),
-    h5: ({ children }) => (
-      <Heading as="h5" size="h4" className={READING}>
-        {children}
-      </Heading>
-    ),
-    h6: ({ children }) => (
-      <Heading as="h6" size="h4" className={READING}>
-        {children}
-      </Heading>
-    ),
+    h1: ({ children }) => <h2 className={cn(READING, H2, 'mt-6')}>{children}</h2>,
+    h2: ({ children }) => <h2 className={cn(READING, H2, 'mt-6')}>{children}</h2>,
+    h3: ({ children }) => <h3 className={cn(READING, H3, 'mt-2')}>{children}</h3>,
+    h4: ({ children }) => <h4 className={cn(READING, H3)}>{children}</h4>,
+    h5: ({ children }) => <h5 className={cn(READING, H3)}>{children}</h5>,
+    h6: ({ children }) => <h6 className={cn(READING, H3)}>{children}</h6>,
     blockquote: ({ children }) => (
-      <blockquote
-        className={cn(
-          READING,
-          'border-l-4 border-primary pl-6 text-2xl leading-snug font-bold text-foreground',
-        )}
-      >
+      <blockquote className={cn(READING, 'border-l-2 pl-6 text-display-24 text-foreground')}>
         {children}
       </blockquote>
     ),
   },
   list: {
-    bullet: ({ children }) => (
-      <ul
-        className={cn(
-          READING,
-          'list-disc space-y-2 pl-6 text-muted-foreground marker:text-primary lg:text-lg',
-        )}
-      >
-        {children}
-      </ul>
-    ),
-    number: ({ children }) => (
-      <ol
-        className={cn(
-          READING,
-          'list-decimal space-y-2 pl-6 text-muted-foreground marker:text-primary lg:text-lg',
-        )}
-      >
-        {children}
-      </ol>
-    ),
+    bullet: ({ children }) => <ul className={cn(READING, UL)}>{children}</ul>,
+    number: ({ children }) => <ol className={cn(READING, OL)}>{children}</ol>,
   },
   marks: {
     link: ({ value, children }) => (
       <TextLink href={(value as { href?: string })?.href}>{children}</TextLink>
     ),
-    strong: ({ children }) => <strong className="font-bold text-foreground">{children}</strong>,
+    strong: ({ children }) => <strong className="font-semibold text-foreground">{children}</strong>,
   },
   types: {
     postImage: ({ value }) => (
