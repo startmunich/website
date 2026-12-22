@@ -94,14 +94,13 @@ export default function StartupDetailsContent({ company }: { company: Company })
       }
     >
       {facts.length > 0 && (
-        <dl className="grid-ruled grid-cols-2 overflow-hidden rounded-lg text-copy-14">
+        <dl className="not-prose grid-ruled grid-cols-2 overflow-hidden rounded-lg text-copy-14">
           {facts.map(([label, value]) => (
             <div key={label} className="flex flex-col gap-1 p-4">
               <dt className="text-label-13 text-muted-foreground">{label}</dt>
               <dd className="text-label-14 text-foreground">{value}</dd>
             </div>
           ))}
-          {facts.length % 2 === 1 && <div aria-hidden="true" />}
         </dl>
       )}
 
@@ -115,7 +114,7 @@ export default function StartupDetailsContent({ company }: { company: Company })
       {company.founders.length > 0 && (
         <>
           <h2>{company.founders.length > 1 ? 'Founders' : 'Founder'}</h2>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          <div className="not-prose mt-6 grid gap-4 sm:grid-cols-2">
             {company.founders.map((founder) => (
               <div key={founder.name} className="flex items-center gap-4">
                 <Avatar size="lg" className="size-14">
@@ -125,7 +124,12 @@ export default function StartupDetailsContent({ company }: { company: Company })
                 <div className="flex min-w-0 flex-col">
                   <span className="text-label-16 font-medium">
                     {founder.linkedinUrl ? (
-                      <a href={founder.linkedinUrl} target="_blank" rel="noreferrer">
+                      <a
+                        href={founder.linkedinUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-link underline underline-offset-4"
+                      >
                         {founder.name}
                         <span className="sr-only"> on LinkedIn (opens in a new tab)</span>
                       </a>
