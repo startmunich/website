@@ -21,21 +21,16 @@ import { StatsRow } from '@/components/blocks/stats-row';
 import { EmbedHeightReporter } from '@/components/site/embed-height-reporter';
 import { LogoImage } from '@/components/site/logo-image';
 import { newsBentoItems } from '@/components/site/news-items';
+import { PersonAvatar } from '@/components/site/person-avatar';
 import { Photo } from '@/components/site/photo';
 import { SocialLinks } from '@/components/site/social-links';
 import { TextLink } from '@/components/site/text-link';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Section, SectionHeader } from '@/components/ui/section';
 import { applicationsOpen, NEXT_INTAKE } from '@/lib/applications';
+import { getAllMemberStories } from '@/lib/memberStories';
 import { OG_IMAGES } from '@/lib/metadata';
-import {
-  getFeaturedPartners,
-  getFeaturedStartups,
-  getMemberStories,
-  getNewsItems,
-} from '@/lib/sanityContent';
+import { getFeaturedPartners, getFeaturedStartups, getNewsItems } from '@/lib/sanityContent';
 import { siteLinks } from '@/lib/site';
-import { START_CHAPTER_COUNT, START_COUNTRY_COUNT } from '@/lib/startNetwork';
 import { cn } from '@/lib/utils';
 
 import { NetworkSection } from './home/NetworkSection';
@@ -58,19 +53,12 @@ export const metadata: Metadata = {
 // Revalidate the cached page every hour
 export const revalidate = 3600;
 
-const AGENT_PROMPT = `START Munich (https://www.startmunich.de) is the largest student-run entrepreneurship community in Munich, founded in 2003 and part of the START Network (${START_CHAPTER_COUNT} chapters in ${START_COUNTRY_COUNT} countries).
-- Apply or join the waitlist: https://www.startmunich.de/apply
-- Events: https://www.startmunich.de/events
-- Startups founded by members: https://www.startmunich.de/startups
-- Partners: https://www.startmunich.de/partners, partnership benefits at https://deals.startmunich.de
-- Contact: ${siteLinks.contact}`;
-
 export default async function HomePage() {
   const [partners, startupResult, news, stories] = await Promise.all([
     getFeaturedPartners(),
     getFeaturedStartups(),
     getNewsItems(),
-    getMemberStories(),
+    getAllMemberStories(),
   ]);
 
   const open = applicationsOpen();
@@ -100,9 +88,15 @@ export default async function HomePage() {
       <Announcement
         badge="Applications"
         text={
-          open
-            ? 'Winter semester applications are open.'
-            : `Winter semester applications are closed. ${NEXT_INTAKE}`
+          open ? (
+            'Winter semester applications are open.'
+          ) : (
+            // Two sentences, two lines at every width (each line balances on its own).
+            <>
+              <span className="block">Winter semester applications are closed.</span>
+              <span className="block">{NEXT_INTAKE}</span>
+            </>
+          )
         }
         link={{ label: open ? 'Apply now' : 'Join the waitlist', href: '/apply' }}
       />
@@ -290,12 +284,7 @@ export default async function HomePage() {
           quote={story.quote}
           name={story.name}
           role={story.role}
-          media={
-            <Avatar className="size-14">
-              {story.portraitUrl && <AvatarImage src={story.portraitUrl} alt="" />}
-              <AvatarFallback>{story.name.slice(0, 1)}</AvatarFallback>
-            </Avatar>
-          }
+          media={<PersonAvatar name={story.name} src={story.portraitUrl} className="size-14" />}
         />
       )}
 
@@ -308,7 +297,6 @@ export default async function HomePage() {
             : { label: 'Join the waitlist', href: '/apply' },
           { label: 'Become a partner', href: siteLinks.deals, external: true },
         ]}
-        agentPrompt={AGENT_PROMPT}
       />
     </>
   );
