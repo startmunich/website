@@ -23,7 +23,10 @@ function previousSitePath(): string | undefined {
   if (navigation?.entries && typeof index === 'number') {
     if (index < 1) return undefined;
     const url = navigation.entries()[index - 1]?.url;
-    return url ? new URL(url).pathname : undefined;
+    if (!url) return undefined;
+    // Guard anyway: an initial `about:blank` entry can be listed too.
+    const previous = new URL(url);
+    return previous.origin === window.location.origin ? previous.pathname : undefined;
   }
   if (!document.referrer || window.history.length < 2) return undefined;
   const referrer = new URL(document.referrer);
