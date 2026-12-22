@@ -15,22 +15,22 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
 import { Container } from '@/components/ui/section';
+import { type SubBrand, ThemeScope } from '@/components/ui/theme-scope';
 import { OG_IMAGES } from '@/lib/metadata';
 import { getPostBySlug, type PostTheme } from '@/lib/posts';
-import { cn } from '@/lib/utils';
 
 export const revalidate = 3600;
 export const dynamic = 'force-dynamic';
 
 const BASE = 'https://www.startmunich.de';
 
-/** Sub-brand scope per post theme; `default` keeps the START Munich tokens. */
-const THEME_CLASS: Record<PostTheme, string> = {
-  default: '',
-  rtsh: 'theme-hack',
+/** Sub-brand per post theme; `default` keeps the START Munich tokens. */
+const POST_SUB_BRAND: Record<PostTheme, SubBrand | undefined> = {
+  default: undefined,
+  rtsh: 'hack',
   // Labs has no CI palette, so its posts use the main START Munich tokens.
-  labs: '',
-  rtss: 'theme-summit',
+  labs: undefined,
+  rtss: 'summit',
 };
 
 const CATEGORY_LABEL: Record<string, string> = {
@@ -87,8 +87,9 @@ export default async function NewsPostPage({ params }: Params) {
   const date = formatDate(post.publishedAt);
   const category = CATEGORY_LABEL[post.category] ?? 'News';
 
-  return (
-    <article className={cn('bg-background text-foreground', THEME_CLASS[post.theme])}>
+  const subBrand = POST_SUB_BRAND[post.theme];
+  const article = (
+    <article className="bg-background text-foreground">
       <Container size="article" className="flex flex-col gap-6 pt-12 md:pt-20">
         <Breadcrumb>
           <BreadcrumbList>
@@ -167,5 +168,14 @@ export default async function NewsPostPage({ params }: Params) {
         <TextLink href="/news">All news</TextLink>
       </div>
     </article>
+  );
+
+  // A themed band inside a START page: the site header's menus keep START colours.
+  return subBrand ? (
+    <ThemeScope theme={subBrand} portals={false}>
+      {article}
+    </ThemeScope>
+  ) : (
+    article
   );
 }

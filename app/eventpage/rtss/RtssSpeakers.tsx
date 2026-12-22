@@ -77,8 +77,8 @@ function PersonCard({ person }: { person: (typeof speakersAndJury)[number] }) {
             className="object-cover grayscale"
           />
         </DialogTrigger>
-        {/* The popup is portalled out of the page, so it re-applies the theme. */}
-        <DialogContent showCloseButton={false} className="theme-summit gap-6 p-6 sm:max-w-md">
+        {/* Portalled out of the page; the RTSS ThemeScope themes it all the same. */}
+        <DialogContent showCloseButton={false} className="gap-6 p-6 sm:max-w-md">
           <div className="flex items-center gap-4 pr-10">
             <Image
               src={portrait}

@@ -1,9 +1,17 @@
 import { CheckIcon, XIcon } from 'lucide-react';
 
 import { Faq } from '@/components/blocks/faq';
+import { FramedVideo } from '@/components/blocks/framed-video';
+import { MicrositeFooter } from '@/components/blocks/microsite-footer';
+import { MicrositeHeader } from '@/components/blocks/microsite-header';
 import { EmbedHeightReporter } from '@/components/site/embed-height-reporter';
-import { FramedVideo } from '@/components/site/framed-video';
-import { MicrositeFooter, MicrositeHeader } from '@/components/site/microsite-chrome';
+import {
+  micrositeFooterColumns,
+  MicrositeFooterLogo,
+  MicrositeHomeLogo,
+  MicrositeLegal,
+  micrositeSections,
+} from '@/components/site/microsite';
 import { buttonVariants } from '@/components/ui/button';
 import { Container, Section, SectionHeader } from '@/components/ui/section';
 import { cn } from '@/lib/utils';
@@ -242,8 +250,9 @@ export default function LabsContent() {
       <EmbedHeightReporter messageType="iframe-height" />
       <div className="dark min-h-svh overflow-x-clip bg-background text-foreground">
         <MicrositeHeader
+          logo={<MicrositeHomeLogo />}
           name="START Labs"
-          links={navLinks}
+          links={micrositeSections(navLinks, 'header')}
           skipTo="#about"
           action={
             <ApplyLink location="header" variant="contrast" size="default">
@@ -265,9 +274,11 @@ export default function LabsContent() {
         />
         <Finale />
         <MicrositeFooter
+          logo={<MicrositeFooterLogo />}
           name="START Labs"
           description="MedTech edition. Eight weeks, real clinical challenges, your own startup. Organised by START Munich and OneAIM."
-          links={navLinks}
+          columns={micrositeFooterColumns(navLinks)}
+          legal={<MicrositeLegal name="START Labs" />}
         />
       </div>
     </>

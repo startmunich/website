@@ -2,11 +2,21 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 
 import { Faq, type FaqItem } from '@/components/blocks/faq';
+import { FramedVideo } from '@/components/blocks/framed-video';
+import { HeroSplit } from '@/components/blocks/hero-split';
+import { MicrositeFooter } from '@/components/blocks/microsite-footer';
+import { MicrositeHeader } from '@/components/blocks/microsite-header';
 import { StatsRow } from '@/components/blocks/stats-row';
-import { FramedVideo } from '@/components/site/framed-video';
-import { MicrositeFooter, MicrositeHeader } from '@/components/site/microsite-chrome';
+import {
+  micrositeFooterColumns,
+  MicrositeFooterLogo,
+  MicrositeHomeLogo,
+  MicrositeLegal,
+  micrositeSections,
+} from '@/components/site/microsite';
 import { buttonVariants } from '@/components/ui/button';
-import { Container, Section, SectionHeader } from '@/components/ui/section';
+import { Section, SectionHeader } from '@/components/ui/section';
+import { ThemeScope } from '@/components/ui/theme-scope';
 import { cn } from '@/lib/utils';
 
 import BrevoForm from './BrevoForm';
@@ -111,16 +121,17 @@ const faqs: FaqItem[] = [
 
 /**
  * START Hack Munich microsite (unrouted while the event is between editions;
- * `/eventpage/rtsh` redirects elsewhere). Everything inside `.theme-hack`
+ * `/eventpage/rtsh` redirects elsewhere). Everything inside `ThemeScope theme="hack"`
  * picks up the START Hack sub-brand and stays dark.
  */
 export default function RtshPage() {
   return (
-    <div className="theme-hack min-h-svh overflow-x-clip">
+    <ThemeScope theme="hack" className="min-h-svh overflow-x-clip">
       <MicrositeHeader
+        logo={<MicrositeHomeLogo />}
         name="START Hack Munich 2026"
         shortName="START Hack"
-        links={navLinks}
+        links={micrositeSections(navLinks, 'header')}
         skipTo="#about"
         action={
           <a
@@ -132,57 +143,41 @@ export default function RtshPage() {
         }
       />
 
-      <section aria-labelledby="rtsh-title">
-        <Container>
-          <div className="grid-page gap-y-8 pt-16 pb-12 md:pt-24 lg:pt-32 lg:pb-16">
-            <h1
-              id="rtsh-title"
-              className="col-span-full text-display-40 text-foreground md:text-display-56 lg:col-span-7 lg:text-display-64"
-            >
-              START Hack Munich 2026
-              <span className="block text-muted-foreground">
-                From hello world to hello users in 24 hours.
-              </span>
-            </h1>
-            <div className="col-span-full flex flex-col gap-8 lg:col-span-4 lg:col-start-9 lg:self-end">
-              <p className="text-copy-18 text-muted-foreground">
-                Munich&rsquo;s most entrepreneurial hackathon is back. 250 builders, one weekend,
-                real challenges from real startups, 21–22 November 2026 at the TUM Audimax.
-              </p>
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <a href="#waitlist" className={cn(buttonVariants({ size: 'xl' }), 'rounded-full')}>
-                  Join the waitlist
-                </a>
-                <a
-                  href="#faq"
-                  className={cn(buttonVariants({ variant: 'outline', size: 'xl' }), 'rounded-full')}
-                >
-                  Read the FAQ
-                </a>
-              </div>
+      <HeroSplit
+        title={
+          <>
+            START Hack Munich 2026
+            <span className="block text-muted-foreground">
+              From hello world to hello users in 24 hours.
+            </span>
+          </>
+        }
+        description="Munich’s most entrepreneurial hackathon is back. 250 builders, one weekend, real challenges from real startups, 21–22 November 2026 at the TUM Audimax."
+        actions={[
+          { label: 'Join the waitlist', href: '#waitlist' },
+          { label: 'Read the FAQ', href: '#faq' },
+        ]}
+      >
+        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg bg-border shadow-border md:grid-cols-4">
+          {facts.map((fact) => (
+            <div key={fact.label} className="flex flex-col gap-1 bg-background p-4 md:p-6">
+              <dt className="text-label-13 text-muted-foreground">{fact.label}</dt>
+              <dd className="flex flex-col gap-0.5">
+                <span className="text-label-16 font-medium text-foreground tabular-nums md:text-label-18">
+                  {fact.value}
+                </span>
+                <span className="text-label-13 text-muted-foreground">{fact.sub}</span>
+              </dd>
             </div>
-          </div>
-          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg bg-border shadow-border md:grid-cols-4">
-            {facts.map((fact) => (
-              <div key={fact.label} className="flex flex-col gap-1 bg-background p-4 md:p-6">
-                <dt className="text-label-13 text-muted-foreground">{fact.label}</dt>
-                <dd className="flex flex-col gap-0.5">
-                  <span className="text-label-16 font-medium text-foreground tabular-nums md:text-label-18">
-                    {fact.value}
-                  </span>
-                  <span className="text-label-13 text-muted-foreground">{fact.sub}</span>
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <FramedVideo
-            src="/eventpage/rtsh/green-video.mp4"
-            poster="/eventpage/rtsh/og-image.jpg"
-            label="Teams building at START Hack Munich"
-            className="mt-4"
-          />
-        </Container>
-      </section>
+          ))}
+        </dl>
+        <FramedVideo
+          src="/eventpage/rtsh/green-video.mp4"
+          poster="/eventpage/rtsh/og-image.jpg"
+          label="Teams building at START Hack Munich"
+          className="mt-4"
+        />
+      </HeroSplit>
 
       <Section id="about" className="scroll-mt-16">
         <SectionHeader
@@ -249,10 +244,12 @@ export default function RtshPage() {
       </Section>
 
       <MicrositeFooter
+        logo={<MicrositeFooterLogo />}
         name="START Hack Munich 2026"
         description="Munich’s most entrepreneurial hackathon: 250 builders, 24 hours, 21–22 November 2026 at the TUM Audimax."
-        links={navLinks}
+        columns={micrositeFooterColumns(navLinks)}
+        legal={<MicrositeLegal name="START Hack Munich 2026" />}
       />
-    </div>
+    </ThemeScope>
   );
 }
