@@ -16,7 +16,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { Container, Section, SectionHeader } from '@/components/ui/section';
 import { cn } from '@/lib/utils';
 
-import { ApplyLink, LabsLabel } from './components';
+import { ApplyLink } from './components';
 import { criteria, formatSpecs, labsFaqs } from './data';
 import { JourneyTimeline } from './JourneyTimeline';
 
@@ -38,9 +38,6 @@ function Hero() {
       <Container>
         <div className="grid-page gap-y-8 pt-16 pb-12 md:pt-24 lg:pt-32 lg:pb-16">
           <div className="col-span-full flex flex-col gap-6 lg:col-span-7">
-            <p className="text-label-14 font-medium text-muted-foreground">
-              START Labs · MedTech edition
-            </p>
             <h1
               id="labs-title"
               className="text-display-40 text-foreground md:text-display-56 lg:text-display-64"
@@ -123,7 +120,6 @@ function Problem() {
     <Section id="about" divider className="scroll-mt-16">
       <SectionHeader
         align="split"
-        label={<LabsLabel>The problem</LabsLabel>}
         title={
           <>
             The world isn&rsquo;t broken.{' '}
@@ -148,7 +144,7 @@ function Problem() {
 function Format() {
   return (
     <Section id="program" divider className="scroll-mt-16">
-      <SectionHeader label={<LabsLabel>The format</LabsLabel>} title="How it works" />
+      <SectionHeader title="How it works" />
       <div className="mt-12 grid border-t border-l sm:grid-cols-2 md:mt-16 lg:grid-cols-4">
         {formatSpecs.map((spec) => (
           <div key={spec.number} className="flex flex-col gap-3 border-r border-b p-6 md:p-8">
@@ -166,11 +162,7 @@ function Format() {
 function Journey() {
   return (
     <Section id="manifesto" divider className="scroll-mt-16">
-      <SectionHeader
-        label={<LabsLabel>The 8-week journey</LabsLabel>}
-        title="Your roadmap to launch"
-        className="mb-12 md:mb-16"
-      />
+      <SectionHeader title="Your roadmap to launch" className="mb-12 md:mb-16" />
       <JourneyTimeline />
     </Section>
   );
@@ -189,7 +181,6 @@ function Criteria() {
   return (
     <Section divider aria-labelledby="criteria-heading">
       <SectionHeader
-        label={<LabsLabel>Candidate profile</LabsLabel>}
         title={<span id="criteria-heading">Are you the one?</span>}
         description="No MedTech experience needed. No connections required. Just the right mindset."
       />
@@ -240,8 +231,8 @@ function Finale() {
 /**
  * START Labs (MedTech edition) microsite. Renders without the site chrome (see
  * `standaloneRoutes`). Labs has no CI palette, so it uses the main START Munich
- * tokens, pinned dark (`dark` on its root) whatever the visitor picked; its one
- * sub-brand trait is the mono `// label`. Also embedded elsewhere in an
+ * tokens, pinned dark (`dark` on its root) whatever the visitor picked. Also
+ * embedded elsewhere in an
  * iframe, hence the height reporter.
  */
 export default function LabsContent() {

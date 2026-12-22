@@ -154,7 +154,7 @@ See `docs/ui.md` for the full reference. The short version:
   blocks with the START parts from `components/site/microsite.tsx`. `/labs` has no CI palette and
   uses the main tokens. Don't hard-code their colours.
 - Fonts: the Geist family, loaded once by `fontVariables` from `@/lib/fonts` on `<html>`
-  (`font-sans`, `font-mono` for code, IDs and Labs). No other faces.
+  (`font-sans`, `font-mono` for code and IDs). No other faces.
 - Merge conditional classes with `cn()` from `@/lib/utils` (START's type-scale-aware merge) rather
   than string concatenation.
 - Polymorphism uses Base UI's `render` prop (`<BreadcrumbLink render={<Link href="…" />}>`), not

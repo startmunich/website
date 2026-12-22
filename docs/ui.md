@@ -32,7 +32,7 @@ Use the scale, never raw sizes:
 | `text-heading-*` (600)          | Card and sub-section titles, product-style headings       |
 | `text-copy-*`                   | Running text (`copy-18` for leads and articles)           |
 | `text-label-*`                  | Navigation, metadata, captions, eyebrow labels            |
-| `*-mono`                        | Code, IDs and Labs' `// label` voice only                 |
+| `*-mono`                        | Code and IDs only                                         |
 
 Headings are sentence case. No all-caps, no outline or gradient text, no black weights.
 

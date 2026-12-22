@@ -31,11 +31,3 @@ export function ApplyLink({
     </a>
   );
 }
-
-/**
- * The Labs section label: a short code-comment tag (`// The format`), the one
- * place the sub-brand speaks in Geist Mono.
- */
-export function LabsLabel({ children }: { children: string }) {
-  return <span className="font-mono">{`// ${children}`}</span>;
-}
