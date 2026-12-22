@@ -48,6 +48,8 @@ export function ChapterList() {
           )}
         </li>
       ))}
+      {/* 23 chapters leave one cell open in both 2 and 3 columns; fill it so the ruled grid stays whole. */}
+      <li aria-hidden="true" />
     </ul>
   );
 }

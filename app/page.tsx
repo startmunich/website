@@ -35,6 +35,7 @@ import {
 } from '@/lib/sanityContent';
 import { siteLinks } from '@/lib/site';
 import { START_CHAPTER_COUNT, START_COUNTRY_COUNT } from '@/lib/startNetwork';
+import { cn } from '@/lib/utils';
 
 import { NetworkSection } from './home/NetworkSection';
 
@@ -170,11 +171,15 @@ export default async function HomePage() {
         id="build"
         title="Build companies with people who did it before"
         media={
-          <ul className="grid size-full auto-rows-fr grid-cols-2 gap-px bg-border sm:grid-cols-4">
-            {startupResult.featuredStartups.slice(0, 8).map((startup) => (
+          <ul className="grid-ruled grid-cols-2 border-0 border-b sm:grid-cols-4">
+            {/* The showcase fades its bottom 40%, so the logos stay in the top rows. */}
+            {startupResult.featuredStartups.slice(0, 12).map((startup, index) => (
               <li
                 key={startup.id}
-                className="flex h-full items-center justify-center bg-background p-4 md:p-6"
+                className={cn(
+                  'flex h-20 items-center justify-center p-4 md:h-28 md:p-6',
+                  index >= 4 && 'max-sm:hidden',
+                )}
               >
                 <LogoImage
                   src={startup.logoUrl}
