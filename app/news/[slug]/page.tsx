@@ -1,19 +1,11 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
+import { BackLink } from '@/components/site/back-link';
 import { Photo } from '@/components/site/photo';
 import { PostBody } from '@/components/site/post-body';
 import { TextLink } from '@/components/site/text-link';
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb';
 import { Container } from '@/components/ui/section';
 import { type SubBrand, ThemeScope } from '@/components/ui/theme-scope';
 import { OG_IMAGES } from '@/lib/metadata';
@@ -91,21 +83,12 @@ export default async function NewsPostPage({ params }: Params) {
   const article = (
     <article className="bg-background text-foreground">
       <Container size="article" className="flex flex-col gap-6 pt-12 md:pt-20">
-        <Breadcrumb>
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink render={<Link href="/news" />}>News</BreadcrumbLink>
-            </BreadcrumbItem>
-            {category !== 'News' && (
-              <>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                  <BreadcrumbPage>{category}</BreadcrumbPage>
-                </BreadcrumbItem>
-              </>
-            )}
-          </BreadcrumbList>
-        </Breadcrumb>
+        <div className="flex items-center justify-between gap-4">
+          <BackLink href="/news" label="news" />
+          {category !== 'News' && (
+            <span className="text-label-14 text-muted-foreground">{category}</span>
+          )}
+        </div>
         <h1 className="text-display-40 text-balance text-foreground md:text-display-48">
           {post.title}
         </h1>

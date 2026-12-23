@@ -5,6 +5,7 @@ import { expect, type Page, test } from '@playwright/test';
 // on the batch. Both routes are dynamic and share the `members` segment; the prefetch
 // for `/members` made from the batch page carried no loading state below that segment,
 // and Next's router held the transition open for good. `app/members/loading.tsx` fixes it.
+// (A direct load has no site history, so the back link is a plain link to `/members`.)
 //
 // Data-independent: CI has no members-platform key, so batches come from the group-photo
 // fallback and have no members. Either way a batch link exists and the navigation must land.
@@ -50,16 +51,12 @@ test.describe('navigating from a batch back to /members', () => {
   // Up to three request-time renders that each may wait out a slow members platform.
   test.describe.configure({ timeout: 60_000 });
 
-  test('the breadcrumb link completes', async ({ page }) => {
+  test('the back link completes', async ({ page }) => {
     const batch = await firstBatchPath(page);
     await page.goto(batch);
     await settlePrefetch(page);
 
-    await page
-      .getByRole('navigation', { name: 'breadcrumb' })
-      .getByRole('link', { name: 'Members' })
-      .first()
-      .click();
+    await page.locator('[data-slot="back-link"]').first().click();
     await expectMembersPage(page);
   });
 

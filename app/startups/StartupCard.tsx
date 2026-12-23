@@ -3,9 +3,9 @@
 import Link from 'next/link';
 import posthog from 'posthog-js';
 
-import { initials } from '@/components/site/initials';
 import { LogoImage } from '@/components/site/logo-image';
-import { Avatar, AvatarFallback, AvatarGroup, AvatarImage } from '@/components/ui/avatar';
+import { PersonAvatar } from '@/components/site/person-avatar';
+import { AvatarGroup } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import type { Company } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -84,10 +84,12 @@ export default function StartupCard({ company, badge, priority, className }: Sta
           <div className="mt-auto flex items-center gap-3 pt-2">
             <AvatarGroup>
               {company.founders.slice(0, 4).map((founder) => (
-                <Avatar key={founder.name} size="sm">
-                  {founder.imageUrl && <AvatarImage src={founder.imageUrl} alt="" />}
-                  <AvatarFallback>{initials(founder.name)}</AvatarFallback>
-                </Avatar>
+                <PersonAvatar
+                  key={founder.name}
+                  name={founder.name}
+                  src={founder.imageUrl}
+                  size="sm"
+                />
               ))}
             </AvatarGroup>
             <p className="min-w-0 truncate text-label-13 text-muted-foreground">

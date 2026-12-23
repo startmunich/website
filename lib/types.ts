@@ -21,7 +21,8 @@ export interface Founder {
   name: string;
   role: string;
   batch: string;
-  imageUrl: string;
+  /** A real photo; without one the avatar shows initials. */
+  imageUrl?: string;
   linkedinUrl?: string;
 }
 

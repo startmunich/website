@@ -100,19 +100,8 @@ const SWEEP_ROUTES = [
 
 const JUSTIFIED = [
   {
-    category: 'fixed-cover',
-    route: '/eventpage/bayarea',
-    reason:
-      'Standalone Bay Area document: the scroll-pinned journey covers the viewport by design.',
-  },
-  {
-    category: 'heading-orphan',
-    route: '/eventpage/bayarea',
-    reason: 'Standalone static Bay Area document, outside the Next.js layout.',
-  },
-  {
     category: 'grid-lone-item',
-    match: /advisory-board|base-ui-|Prof\. Dr\. Theresa/,
+    match: /section#team|base-ui-|Prof\. Dr\. Theresa/,
     reason: 'People grid: portraits keep their size; a trailing portrait stays in reading order.',
   },
   {

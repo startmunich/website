@@ -3,7 +3,6 @@ import { HeroCentered } from '@/components/blocks/hero-centered';
 import { EmbedHeightReporter } from '@/components/site/embed-height-reporter';
 import { joinAction } from '@/components/site/join-action';
 import { LogoImage } from '@/components/site/logo-image';
-import { MarkField } from '@/components/site/mark-field';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { Section } from '@/components/ui/section';
 import { spanRest } from '@/lib/grid';
@@ -36,8 +35,9 @@ export default async function MemberNetworkContent() {
       <HeroCentered
         title="Where our members work"
         description="The companies where START Munich members and alumni build their careers, from venture capital firms to global tech companies."
-        background={<MarkField />}
         guides
+        // Light guide lines only: hide the block's corner crosses (hero-centered has no prop for it yet).
+        className="[&_[data-slot=grid-guides]>span]:hidden"
       />
 
       <Section aria-label="Companies by sector">
