@@ -28,6 +28,24 @@ const HIDE_FROM: Record<Breakpoint, string> = {
   xl: "xl:hidden",
 }
 
+const CORNERS = [
+  "top-left",
+  "top-right",
+  "bottom-left",
+  "bottom-right",
+] as const
+
+// Each cross is the 1px square where its two guide lines cross: the same box
+// edges as the lines' borders, so both snap to the same device pixel at any
+// width and pixel ratio (no translate(-50%), no centring of an even box).
+// `z-1` keeps them above the content that follows the guides in the DOM.
+const CORNER_POSITION: Record<(typeof CORNERS)[number], string> = {
+  "top-left": "top-0 left-0",
+  "top-right": "top-0 right-0",
+  "bottom-left": "bottom-0 left-0",
+  "bottom-right": "right-0 bottom-0",
+}
+
 /** `{ base: 1, lg: 2 }` → one layer per distinct count with the classes that show it. */
 function columnLayers(columns: GridGuidesColumns) {
   const layers: { count: number; from: Breakpoint; until?: Breakpoint }[] = []
@@ -57,8 +75,10 @@ function columnLayers(columns: GridGuidesColumns) {
  * Defaults to the page grid (4 columns, 6 from md, 12 from lg). `columns`
  * takes a fixed count or one per screen size (`{ base: 1, lg: 2 }` for a
  * sign-in page that splits from lg). `crosses` marks the outer corners with
- * small plus signs. Decorative: `aria-hidden`, no pointer events. At most one
- * per view, never nested.
+ * small plus signs, centred on the line intersections: each arm reaches 10px
+ * past its line, so keep 10px free around the frame (the heroes inset it
+ * with `inset-y-6`) and never clip it with `overflow-hidden`. Decorative:
+ * `aria-hidden`, no pointer events. At most one per view, never nested.
  */
 function GridGuides({
   columns,
@@ -72,7 +92,7 @@ function GridGuides({
   columns?: number | GridGuidesColumns
   /** Horizontal bands (1 = just the top and bottom edges). */
   rows?: number
-  /** Plus signs at the four outer corners. */
+  /** Plus signs at the four outer corners; their arms reach 10px outside the frame. */
   crosses?: boolean
   dashed?: boolean
 }) {
@@ -89,7 +109,9 @@ function GridGuides({
       data-slot="grid-guides"
       aria-hidden="true"
       className={cn(
-        "pointer-events-none absolute inset-0 select-none",
+        // The crosses' colour: opaque, so an arm over a guide line or over the
+        // other arm paints the same pixel colour as one over the background.
+        "pointer-events-none absolute inset-0 select-none [--grid-guides-cross:color-mix(in_oklab,var(--foreground)_40%,var(--background))]",
         className
       )}
       {...props}
@@ -129,21 +151,19 @@ function GridGuides({
         ))}
       </div>
       {crosses &&
-        (
-          [
-            "-top-2.5 -left-2.5",
-            "-top-2.5 -right-2.5",
-            "-bottom-2.5 -left-2.5",
-            "-right-2.5 -bottom-2.5",
-          ] as const
-        ).map((position) => (
+        CORNERS.map((corner) => (
           <span
-            key={position}
-            className={cn(
-              "before:bg-foreground/40 after:bg-foreground/40 absolute size-5 before:absolute before:top-1/2 before:left-0 before:h-px before:w-full after:absolute after:top-0 after:left-1/2 after:h-full after:w-px",
-              position
-            )}
-          />
+            key={corner}
+            data-slot="grid-guides-cross"
+            data-corner={corner}
+            className={cn("absolute z-1 size-px", CORNER_POSITION[corner])}
+          >
+            {/* The arms: the horizontal one runs through the centre pixel,
+                the vertical one is two halves so no pixel is painted twice. */}
+            <span className="absolute -inset-x-2.5 inset-y-0 bg-(--grid-guides-cross)" />
+            <span className="absolute inset-x-0 bottom-full h-2.5 bg-(--grid-guides-cross)" />
+            <span className="absolute inset-x-0 top-full h-2.5 bg-(--grid-guides-cross)" />
+          </span>
         ))}
     </div>
   )

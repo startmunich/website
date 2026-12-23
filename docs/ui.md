@@ -1,7 +1,7 @@
 # UI
 
 The START Munich site is built on [START Munich UI](https://github.com/startmunich/ui) (private,
-docs at https://ui.startmunich.de, pinned to `v3.2.2`): a shadcn/ui registry with the START CI
+docs at https://ui.startmunich.de, pinned to `v3.2.4`): a shadcn/ui registry with the START CI
 colours, the Geist type family, the `base-nova` components on Base UI, page sections and 23 page
 blocks. This page is the website's reference on top of it. The brand rules (voice, one pink action
 per view, type, motion, photography, the review checklist) are in `.claude/skills/start-brand/`; the

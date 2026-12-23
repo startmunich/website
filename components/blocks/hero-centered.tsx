@@ -70,7 +70,12 @@ function HeroCentered({
       )}
       <div className="page-container">
         <div className="relative flex flex-col items-center gap-6 px-4 py-24 text-center md:py-32">
-          {guides && <GridGuides columns={1} crosses={crosses} />}
+          {guides && (
+            // Inset 24px from the hero's edges: the crosses reach 10px past
+            // the frame and must never sit under a sticky header or be cut
+            // off by the section's overflow-hidden.
+            <GridGuides columns={1} crosses={crosses} className="inset-y-6" />
+          )}
           <Heading className="text-display-40 text-foreground md:text-display-64 relative max-w-[16ch]">
             {title}
           </Heading>
