@@ -41,11 +41,13 @@ export function ChapterList() {
             <Button
               variant="ghost"
               onClick={handleCheer}
-              aria-label={`${HOME_CHAPTER}, ${chapter.country}. Our home chapter: activate to say Prost.`}
               className="-mx-2 -my-1 h-auto flex-col items-start gap-0 px-2 py-1 text-left"
             >
               <span className="text-label-16 font-medium text-link">{chapter.city}</span>
               <span className="text-label-13 text-muted-foreground">{chapter.country}</span>
+              {/* Extra context after the visible text, so the name still starts with what sighted
+                  speech-input users see (WCAG 2.5.3). */}
+              <span className="sr-only">. Our home chapter: activate to say Prost.</span>
             </Button>
           ) : (
             <>
