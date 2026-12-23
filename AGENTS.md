@@ -181,7 +181,7 @@ See `docs/ui.md` for the full reference. The short version:
 ### UI: START Munich UI
 
 UI comes from [START Munich UI](https://github.com/startmunich/ui) (`startmunich/ui`, docs at
-https://ui.startmunich.de, pinned to `#v3.2.4`), a private shadcn/ui registry (base-nova on **Base
+https://ui.startmunich.de, pinned to `#v3.2.5`), a private shadcn/ui registry (base-nova on **Base
 UI**, START CI tokens, Geist, Lucide, page blocks). **Read `.claude/skills/start-ui/SKILL.md` and
 `.claude/skills/start-brand/` before writing or reviewing UI**; `docs/ui.md` covers what this site
 adds on top (light/dark, sub-brand microsites, `components/site/`).
