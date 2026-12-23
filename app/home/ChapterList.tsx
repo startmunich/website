@@ -34,11 +34,11 @@ export function ChapterList() {
   }, []);
 
   return (
-    // Beside the flare panel (lg+), the list fills the shared row and its rows split the height
-    // evenly, so both blocks end on the same line.
+    // Beside the flare panel (lg+), the list's own height sets the shared row (the panel has
+    // none of its own), so both blocks end on the same line. Cells hug their two lines.
     <ul className="grid-ruled grid-cols-2 sm:grid-cols-3 lg:h-full lg:auto-rows-fr">
       {START_CHAPTERS.map((chapter) => (
-        <li key={chapter.city} className="flex min-h-16 flex-col justify-center px-4 py-3">
+        <li key={chapter.city} className="flex flex-col justify-center px-4 py-3">
           {chapter.city === HOME_CHAPTER ? (
             <Button
               variant="ghost"
@@ -61,7 +61,7 @@ export function ChapterList() {
       ))}
       <li
         className={cn(
-          'flex min-h-16 flex-col justify-center px-4 py-3',
+          'flex flex-col justify-center px-4 py-3',
           spanRest(START_CHAPTERS.length, START_CHAPTERS.length + 1, COLUMNS),
         )}
       >
