@@ -58,10 +58,10 @@ block. Lists keyed by `id` where names can repeat (`people-grid`, `bento`, `stat
 `event-list` items take an `image`, `place`, `itemProps` (e.g. `data-testid`) and an optional
 `link`; `event-list variant="compact"` is the square-cover tile grid (four columns), and
 `filters={false} search={false}` drops the filter row. `hero-split` takes a `label` above the
-headline; both heroes take `crosses={false}` to draw `guides` without corner crosses (the preferred
-look). `bento` takes `mediaAspect` (media fills a fixed ratio; wide and row-filling cards keep the
-row's height) and `fillLastRow`. `article-layout` takes a `back` slot (a `BackLink`) and breadcrumb
-`icon`s; inside it wrap components in `not-prose`.
+headline; both heroes draw `guides` with corner crosses by default (part of the look);
+`crosses={false}` is only for a dense or secondary hero. `bento` takes `mediaAspect` (media fills a
+fixed ratio; wide and row-filling cards keep the row's height) and `fillLastRow`. `article-layout`
+takes a `back` slot (a `BackLink`) and breadcrumb `icon`s; inside it wrap components in `not-prose`.
 
 ## Primitives (components/ui)
 

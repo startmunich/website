@@ -12,7 +12,8 @@
 - **Header** 64px (`h-header`), solid background, a 1px hairline (shadow) at the bottom; logo left,
   at most five nav items, actions right. **Footer** quiet, on `surface-subtle`.
 - `GridGuides` may draw the columns behind a hero or one feature band: structure made visible, at
-  most once per page, never as wallpaper.
+  most once per page, never as wallpaper. Behind a hero it keeps its corner crosses (`crosses`, on
+  in both hero blocks); drop them only for a dense or secondary hero.
 
 ## Rhythm
 
