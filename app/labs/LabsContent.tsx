@@ -251,19 +251,21 @@ export default function LabsContent() {
             </ApplyLink>
           }
         />
-        <Hero />
-        <Problem />
-        <Format />
-        <Journey />
-        <Criteria />
-        <Faq
-          id="faq"
-          className="scroll-mt-16 border-t"
-          title="Questions and answers"
-          description="Everything you need to know before you apply."
-          items={labsFaqs}
-        />
-        <Finale />
+        <main id="main">
+          <Hero />
+          <Problem />
+          <Format />
+          <Journey />
+          <Criteria />
+          <Faq
+            id="faq"
+            className="scroll-mt-16 border-t"
+            title="Questions and answers"
+            description="Everything you need to know before you apply."
+            items={labsFaqs}
+          />
+          <Finale />
+        </main>
         <MicrositeFooter
           logo={<MicrositeFooterLogo />}
           name="START Labs"
