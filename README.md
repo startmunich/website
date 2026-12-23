@@ -265,6 +265,7 @@ docs/          Setup guides and the UI reference (docs/ui.md)
 | `pnpm format:check` / `:write` | Prettier (cached)                            |
 | `pnpm test:e2e`                | Playwright against `localhost:3000`          |
 | `pnpm test:e2e:ui`             | Playwright UI mode                           |
+| `pnpm test:e2e:fixtures`       | Playwright against fixtures (after a build)  |
 | `pnpm package-manager:check`   | Assert pnpm hygiene (no `package-lock.json`) |
 
 A **Husky** `pre-commit` hook runs **lint-staged** (ESLint `--fix` + Prettier on staged files) and
@@ -284,7 +285,9 @@ placement and the year statistics are the kind of arithmetic that fails silently
 decides _what_ the page shows belongs there rather than in a Playwright spec.
 
 Locally, Playwright expects a server you started yourself (`pnpm dev`). In CI it targets a Vercel
-preview URL via `PLAYWRIGHT_TEST_BASE_URL`.
+preview URL via `PLAYWRIGHT_TEST_BASE_URL`. `pnpm test:e2e:fixtures` (after `pnpm build`) instead
+starts the fake members platform and a production server itself, so the event and member specs run
+against fixed data; CI runs those specs that way on every PR (`.github/workflows/e2e-fixtures.yml`).
 
 ## WebGPU logo flare
 

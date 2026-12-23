@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { gotoSettled } from './support';
+
 // Content regressions reported from the live site. These assert real content
 // rather than a 2xx, so a data or layout regression fails here instead of
 // reaching production.
@@ -16,26 +18,37 @@ import { expect, test } from '@playwright/test';
 // `image` field, so a broken asset reference — a migrated row whose upload did
 // not land, or a document edited to point at a deleted asset — renders as an
 // empty box. Assert the directory serves decodable images from the Sanity CDN.
+//
+// Each logo is scrolled into view (they are lazy-loaded) and polled until it has
+// finished loading: on a cold start the CDN can take a few seconds to produce a
+// transform, and an image read before then has no pixels yet without being
+// broken. A broken asset never decodes, so it still fails once the poll runs out.
 test('startup logos are served by the Sanity CDN and actually decode', async ({ page }) => {
-  await page.goto('/startups');
+  await gotoSettled(page, '/startups');
 
   const logos = page.locator('img[alt$=" logo"]');
   await expect(logos.first()).toBeVisible();
 
-  const results = await logos.evaluateAll((nodes) =>
-    nodes.slice(0, 12).map((node) => {
-      const img = node as HTMLImageElement;
-      return {
-        src: img.currentSrc || img.src,
-        pixels: img.naturalWidth * img.naturalHeight,
-      };
-    }),
-  );
+  const count = Math.min(await logos.count(), 12);
+  expect(count).toBeGreaterThan(0);
 
-  expect(results.length).toBeGreaterThan(0);
-  for (const { src, pixels } of results) {
+  for (let i = 0; i < count; i += 1) {
+    const logo = logos.nth(i);
+    await logo.scrollIntoViewIfNeeded();
+    const src = await logo.evaluate((img: HTMLImageElement) => img.currentSrc || img.src);
     expect(src, 'logo was not served by the Sanity CDN').toContain('cdn.sanity.io');
-    expect(pixels, `logo failed to decode: ${src}`).toBeGreaterThan(0);
+    await expect
+      .poll(
+        () =>
+          logo.evaluate(async (img: HTMLImageElement) => {
+            if (!img.complete) return 0;
+            // decode() rejects for an image that loaded but cannot be decoded.
+            await img.decode().catch(() => undefined);
+            return img.naturalWidth * img.naturalHeight;
+          }),
+        { message: `logo failed to decode: ${src}`, timeout: 15_000 },
+      )
+      .toBeGreaterThan(0);
   }
 });
 
@@ -49,7 +62,7 @@ test('startup logos are served by the Sanity CDN and actually decode', async ({ 
 // It reads the rendered offsets and derives the month from each, rather than
 // asserting on source, so it still fails on what a visitor actually sees.
 test('event markers sit in the month each event actually happens', async ({ page }) => {
-  await page.goto('/events');
+  await gotoSettled(page, '/events');
   await page.setViewportSize({ width: 1440, height: 1000 });
 
   // The strip renders its explicit empty state when no event source is
@@ -111,7 +124,7 @@ test('event markers sit in the month each event actually happens', async ({ page
 // holds an event for it, so this asserts it reaches the calendar rather than
 // asserting a hand-written card with a hardcoded id.
 test('YC Stories reaches the annual calendar', async ({ page }) => {
-  await page.goto('/events');
+  await gotoSettled(page, '/events');
 
   if ((await page.getByTestId('events-calendar-empty').count()) > 0) {
     await expect(page.getByTestId('events-calendar-empty')).toBeVisible();

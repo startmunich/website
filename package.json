@@ -16,6 +16,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
+    "test:e2e:fixtures": "E2E_FIXTURES=1 playwright test",
     "audit:responsive": "node scripts/responsive-audit.cjs",
     "package-manager:check": "node scripts/check-pnpm-hygiene.cjs",
     "generate:og:rtss": "node scripts/generate-rtss-og.mjs",
