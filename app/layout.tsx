@@ -8,11 +8,17 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { fontVariables } from '@/lib/fonts';
 import { cn } from '@/lib/utils';
 
-import { geistOutline } from './fonts';
-
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  // Browser chrome follows the page: Stratos in dark (the default), white in light.
+  // <meta name="theme-color"> takes a literal colour, not a CSS variable.
+  themeColor: [
+    // eslint-disable-next-line no-restricted-syntax -- meta tag needs a literal colour (Stratos).
+    { media: '(prefers-color-scheme: dark)', color: '#00002c' },
+    // eslint-disable-next-line no-restricted-syntax -- meta tag needs a literal colour (white).
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+  ],
 };
 
 export const metadata: Metadata = {
@@ -21,7 +27,7 @@ export const metadata: Metadata = {
     template: '%s | START Munich',
   },
   description:
-    'START Munich is the largest student-run entrepreneurship community in Munich. We empower the next generation of founders to dare, build, and belong.',
+    'START Munich is the largest student-run entrepreneurship community in Munich: students who dare to start, build companies together and belong to a network of founders.',
   metadataBase: new URL('https://www.startmunich.de'),
   openGraph: {
     type: 'website',
@@ -75,10 +81,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
       // Dark is the default look: `dark` is on <html> from the first byte, so visitors
       // without JS (and crawlers) get it too. ThemeProvider (next-themes) then applies
-      // the visitor's choice from the header's ModeToggle before paint.
-      // Fonts: the Geist family from START Munich UI (`lib/fonts.ts`), plus the
-      // static Geist Black cut that `text-outline` needs (see `./fonts.ts`).
-      className={cn('dark', fontVariables, geistOutline.variable, 'antialiased')}
+      // the visitor's choice (theme switcher in the footer and the mobile menu)
+      // before paint. Fonts: the Geist family from START Munich UI (`lib/fonts.ts`).
+      className={cn('dark', fontVariables, 'antialiased')}
     >
       <body className="flex min-h-screen flex-col">
         <ThemeProvider defaultTheme="dark">

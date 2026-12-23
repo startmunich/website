@@ -14,6 +14,7 @@ export type ClickEvent =
   | 'ticket_cta_clicked'
   | 'startup_application_clicked'
   | 'apply_cta_clicked'
+  | 'application_started'
   | 'cta_clicked'
   | 'event_card_clicked'
   | 'event_registration_clicked'

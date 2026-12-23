@@ -21,7 +21,8 @@ export interface Founder {
   name: string;
   role: string;
   batch: string;
-  imageUrl: string;
+  /** A real photo; without one the avatar shows initials. */
+  imageUrl?: string;
   linkedinUrl?: string;
 }
 
@@ -58,4 +59,13 @@ export interface Company {
   lastUpdated?: string;
   isMTZ?: boolean;
   isEWOR?: boolean;
+}
+
+export interface MemberStory {
+  id: string;
+  name: string;
+  /** "Co-Founder, Nimbus". */
+  role: string;
+  quote: string;
+  portraitUrl?: string;
 }

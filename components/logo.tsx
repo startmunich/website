@@ -1,4 +1,4 @@
-import { cn } from "cn"
+import { cn } from "@/lib/utils"
 
 const EMBLEM =
   "M30.2747 14.728C13.5566 14.728 0 28.2816 0 45.0027C0 61.7239 13.5535 75.2774 30.2747 75.2774C46.9958 75.2774 60.5494 61.7239 60.5494 45.0027C60.5494 28.2816 46.9928 14.728 30.2747 14.728ZM41.9661 58.7795L30.2747 33.5954L18.5832 58.7795H13.4871L30.2778 22.6529L47.0684 58.7795H41.9661Z"
@@ -18,6 +18,18 @@ const WORDMARK = [
   "M82.2787 0H79.6842V90H82.2787V0Z",
 ]
 
+const LOGO_VIEWBOX = "0 0 222 90"
+const MARK_VIEWBOX = "0 14.728 60.55 60.55"
+
+/**
+ * The raw drawing, for exporting standalone SVG files (`fill` your own colour).
+ * `Logo` and `LogoMark` render exactly these paths.
+ */
+const logoPaths = {
+  logo: { viewBox: LOGO_VIEWBOX, paths: [EMBLEM, ...WORDMARK] },
+  mark: { viewBox: MARK_VIEWBOX, paths: [EMBLEM] },
+} as const
+
 function Logo({
   className,
   title = "START Munich",
@@ -26,7 +38,7 @@ function Logo({
   return (
     <svg
       data-slot="logo"
-      viewBox="0 0 222 90"
+      viewBox={LOGO_VIEWBOX}
       role="img"
       fill="currentColor"
       className={cn("h-8 w-auto min-w-[18px] shrink-0", className)}
@@ -50,7 +62,7 @@ function LogoMark({
   return (
     <svg
       data-slot="logo-mark"
-      viewBox="0 14.728 60.55 60.55"
+      viewBox={MARK_VIEWBOX}
       role="img"
       fill="currentColor"
       className={cn("size-8 min-w-[18px] shrink-0", className)}
@@ -62,4 +74,4 @@ function LogoMark({
   )
 }
 
-export { Logo, LogoMark }
+export { Logo, LogoMark, logoPaths }

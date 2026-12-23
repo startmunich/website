@@ -1,28 +1,28 @@
-import { ArrowLeftIcon } from 'lucide-react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
-import { Container } from '@/components/primitives/section';
-import { Eyebrow, Heading, Text } from '@/components/primitives/typography';
+import { BackLink } from '@/components/site/back-link';
+import { Photo } from '@/components/site/photo';
 import { PostBody } from '@/components/site/post-body';
+import { TextLink } from '@/components/site/text-link';
+import { Container } from '@/components/ui/section';
+import { type SubBrand, ThemeScope } from '@/components/ui/theme-scope';
 import { OG_IMAGES } from '@/lib/metadata';
 import { getPostBySlug, type PostTheme } from '@/lib/posts';
-import { cn } from '@/lib/utils';
 
 export const revalidate = 3600;
 export const dynamic = 'force-dynamic';
 
 const BASE = 'https://www.startmunich.de';
 
-/** Sub-brand scope per post theme; `default` keeps the START Munich tokens. */
-const THEME_CLASS: Record<PostTheme, string> = {
-  default: '',
-  rtsh: 'theme-hack [--radius:1rem]',
+/** Sub-brand per post theme; `default` keeps the START Munich tokens. */
+const POST_SUB_BRAND: Record<PostTheme, SubBrand | undefined> = {
+  default: undefined,
+  rtsh: 'hack',
   // Labs has no CI palette, so its posts use the main START Munich tokens.
-  labs: '',
-  rtss: 'theme-summit',
+  labs: undefined,
+  rtss: 'summit',
 };
 
 const CATEGORY_LABEL: Record<string, string> = {
@@ -77,80 +77,88 @@ export default async function NewsPostPage({ params }: Params) {
   if (!post) notFound();
 
   const date = formatDate(post.publishedAt);
+  const category = CATEGORY_LABEL[post.category] ?? 'News';
 
-  return (
-    <article className={cn('bg-background text-foreground', THEME_CLASS[post.theme])}>
-      <header className="relative flex min-h-[70svh] flex-col justify-end overflow-hidden pt-32 pb-12 md:pb-16">
-        {post.image && (
-          <Image
-            src={post.image.url}
-            alt={post.image.alt}
-            fill
-            priority
-            unoptimized
-            sizes="100vw"
-            placeholder={post.image.lqip ? 'blur' : 'empty'}
-            blurDataURL={post.image.lqip}
-            className="object-cover"
-          />
-        )}
-        <div className="absolute inset-0 bg-linear-to-b from-background/60 via-background/75 to-background" />
-
-        <Container size="narrow" className="relative z-10 flex flex-col gap-6">
-          <Link
-            href="/"
-            className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-bold text-muted-foreground transition-colors hover:text-primary"
-          >
-            <ArrowLeftIcon className="size-4" />
-            Back to home
-          </Link>
-          <Eyebrow>
-            {CATEGORY_LABEL[post.category] ?? 'News'}
-            {date && <> · {date}</>}
-          </Eyebrow>
-          <Heading size="display" as="h1" className="max-w-[18ch] lg:text-7xl">
-            {post.title}
-          </Heading>
-          {post.description && (
-            <Text variant="lead" className="max-w-[56ch]">
-              {post.description}
-            </Text>
+  const subBrand = POST_SUB_BRAND[post.theme];
+  const article = (
+    <article className="bg-background text-foreground">
+      <Container size="article" className="flex flex-col gap-6 pt-12 md:pt-20">
+        <div className="flex items-center justify-between gap-4">
+          <BackLink href="/news" label="news" />
+          {category !== 'News' && (
+            <span className="text-label-14 text-muted-foreground">{category}</span>
           )}
+        </div>
+        <h1 className="text-display-40 text-balance text-foreground md:text-display-48">
+          {post.title}
+        </h1>
+        {post.description && (
+          <p className="text-copy-18 text-pretty text-muted-foreground md:text-copy-20">
+            {post.description}
+          </p>
+        )}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-label-14 text-muted-foreground">
           {post.author && (
-            <div className="flex items-center gap-3">
+            <span className="flex items-center gap-2">
               {post.author.imageUrl && (
                 <Image
                   src={post.author.imageUrl}
                   alt=""
-                  width={40}
-                  height={40}
+                  width={24}
+                  height={24}
                   unoptimized
-                  className="size-10 rounded-full object-cover"
+                  className="size-6 rounded-full object-cover"
                 />
               )}
-              <Text variant="small">
-                By{' '}
-                {post.author.linkedin ? (
-                  <a
-                    href={post.author.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-bold text-foreground hover:text-primary"
-                  >
-                    {post.author.name}
-                  </a>
-                ) : (
-                  <span className="font-bold text-foreground">{post.author.name}</span>
-                )}
-              </Text>
-            </div>
+              {post.author.linkedin ? (
+                <a
+                  href={post.author.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-foreground hover:underline"
+                >
+                  {post.author.name}
+                </a>
+              ) : (
+                <span className="font-medium text-foreground">{post.author.name}</span>
+              )}
+            </span>
           )}
-        </Container>
-      </header>
-
-      <Container size="narrow" className="pb-24 md:pb-32">
-        <PostBody body={post.body} />
+          {post.author && date && <span aria-hidden="true">·</span>}
+          {date && <time dateTime={post.publishedAt}>{date}</time>}
+        </div>
       </Container>
+
+      {post.image && (
+        <div className="mx-auto mt-10 w-full max-w-5xl px-(--page-margin) md:mt-14">
+          <Photo
+            src={post.image.url}
+            alt={post.image.alt}
+            priority
+            sizes="(max-width: 1024px) 100vw, 1024px"
+            placeholder={post.image.lqip ? 'blur' : 'empty'}
+            blurDataURL={post.image.lqip}
+            className="aspect-video"
+          />
+        </div>
+      )}
+
+      <div className="mx-auto w-full max-w-5xl px-(--page-margin) py-12 md:py-20">
+        <PostBody body={post.body} />
+      </div>
+
+      <div className="mx-auto w-full max-w-5xl border-t px-(--page-margin) py-10">
+        <TextLink href="/news">All news</TextLink>
+      </div>
     </article>
+  );
+
+  // A themed band inside a START page: the site header's menus keep START colours.
+  return subBrand ? (
+    <ThemeScope theme={subBrand} portals={false}>
+      {article}
+    </ThemeScope>
+  ) : (
+    article
   );
 }

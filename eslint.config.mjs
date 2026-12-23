@@ -29,6 +29,7 @@ const config = [
       'public',
       // Vendored from the START Munich UI registry (startmunich/ui): never edited here.
       'components/ui',
+      'components/blocks',
       'components/logo.tsx',
       'components/mode-toggle.tsx',
       'components/theme-provider.tsx',

@@ -25,6 +25,7 @@ public/eventpage/bayarea/assets/world.json
 # Vendored from the START Munich UI registry (startmunich/ui). Keep them byte-for-byte
 # so `shadcn add startmunich/ui/<name> --diff` only shows real drift.
 components/ui
+components/blocks
 components/logo.tsx
 components/mode-toggle.tsx
 components/theme-provider.tsx
@@ -32,3 +33,4 @@ lib/fonts.ts
 lib/utils.ts
 eslint.ui.mjs
 .claude/skills/start-ui
+.claude/skills/start-brand

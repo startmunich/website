@@ -1,111 +1,59 @@
-'use client';
+import { Photo } from '@/components/site/photo';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-import Image from 'next/image';
-import { useState } from 'react';
-
-import { cn } from '@/lib/utils';
-
-import { LabsLabel } from './components';
 import { timelineItems } from './data';
 
-/** The eight-week roadmap: pick a milestone on the line to see what happens that week. */
+/** The eight-week roadmap: one tab per milestone, the first open by default. */
 export function JourneyTimeline() {
-  const [expanded, setExpanded] = useState<number | null>(null);
-  const item = expanded !== null ? timelineItems[expanded] : null;
-
   return (
-    <div className="relative">
-      <div className="relative mb-20 h-0.5 rounded-full">
-        <div className="absolute inset-0 rounded-full bg-linear-to-r from-primary/30 via-primary/60 to-primary/30" />
-        <div className="absolute inset-0 flex justify-between">
-          {timelineItems.map((milestone, index) => {
-            const active = expanded === index;
-            return (
-              // eslint-disable-next-line no-restricted-syntax -- timeline node (dot + labels), not a UI control.
-              <button
-                key={milestone.week}
-                type="button"
-                aria-pressed={active}
-                aria-label={`${milestone.week}: ${milestone.title}`}
-                onClick={() => setExpanded(active ? null : index)}
-                className="group relative outline-none"
-              >
-                <span
-                  className={cn(
-                    'absolute -top-8 left-1/2 -translate-x-1/2 font-mono text-[clamp(10px,2vw,13px)] font-medium whitespace-nowrap transition-colors',
-                    active ? 'text-primary' : 'text-muted-foreground',
-                  )}
-                >
-                  {milestone.week}
-                </span>
-                <span
-                  className={cn(
-                    'block size-3 -translate-y-1/2 rounded-full transition-all duration-300 group-focus-visible:ring-3 group-focus-visible:ring-ring/50',
-                    active
-                      ? 'scale-150 bg-primary shadow-[0_0_20px_color-mix(in_oklab,var(--primary)_40%,transparent)]'
-                      : 'bg-foreground/40 group-hover:scale-125',
-                  )}
-                />
-                <span className="absolute top-4 left-1/2 -translate-x-1/2 font-mono text-[clamp(7px,1.5vw,9px)] tracking-widest whitespace-nowrap text-muted-foreground/60 uppercase">
-                  {milestone.tag}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+    <Tabs defaultValue={timelineItems[0].week} className="gap-8">
+      <div className="-mx-(--page-margin) overflow-x-auto px-(--page-margin)">
+        <TabsList
+          aria-label="Programme milestones"
+          variant="line"
+          className="h-auto w-full min-w-max justify-start gap-x-6 border-b p-0 group-data-horizontal/tabs:h-auto"
+        >
+          {timelineItems.map((item) => (
+            <TabsTrigger
+              key={item.week}
+              value={item.week}
+              className="h-auto flex-none flex-col items-start gap-0.5 px-0 py-2"
+            >
+              <span className="tabular-nums">{item.week}</span>
+              <span className="text-muted-foreground">{item.tag}</span>
+            </TabsTrigger>
+          ))}
+        </TabsList>
       </div>
-
-      <div className="relative min-h-[420px]">
-        {item ? (
-          <div
-            key={item.week}
-            className="border border-l-2 border-foreground/5 border-l-primary bg-foreground/2 p-6 motion-safe:animate-fade-in-up sm:p-10"
-          >
-            <div className="grid gap-8 md:grid-cols-2">
-              <div className="relative aspect-4/3 overflow-hidden border border-foreground/10">
-                <Image
-                  src={item.image}
-                  alt={item.title}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  className="object-cover opacity-70 transition-all duration-500 hover:scale-105 hover:opacity-90"
-                />
-              </div>
-              <div className="flex flex-col gap-4">
-                <LabsLabel size="xs">
-                  {item.week} · {item.tag}
-                </LabsLabel>
-                <h3 className="text-[clamp(20px,2.5vw,24px)] font-bold text-foreground uppercase">
-                  {item.title}
-                </h3>
-                <p className="font-mono text-sm leading-relaxed text-muted-foreground">
-                  {item.desc}
-                </p>
-                <div className="mt-2 flex flex-col gap-3">
-                  <LabsLabel size="xs" className="text-muted-foreground/60">
-                    What happens
-                  </LabsLabel>
-                  <ul className="flex flex-col gap-2">
-                    {item.details.map((detail) => (
-                      <li
-                        key={detail}
-                        className="flex items-start gap-2 font-mono text-xs text-muted-foreground"
-                      >
-                        <span className="text-primary">•</span>
-                        {detail}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+      {timelineItems.map((item) => (
+        <TabsContent key={item.week} value={item.week}>
+          <div className="grid gap-8 md:grid-cols-2 md:gap-12">
+            <Photo
+              src={item.image}
+              alt={item.title}
+              sizes="(max-width: 768px) 100vw, 700px"
+              className="aspect-4/3"
+            />
+            <div className="flex flex-col gap-4 md:pt-2">
+              <p className="text-label-14 text-muted-foreground tabular-nums">
+                {item.week} · {item.tag}
+              </p>
+              <h3 className="text-display-24 text-foreground md:text-display-32">{item.title}</h3>
+              <p className="text-copy-16 text-muted-foreground md:text-copy-18">{item.desc}</p>
+              <div className="mt-2 flex flex-col gap-3 border-t pt-6">
+                <p className="text-label-13 text-muted-foreground">What happens</p>
+                <ul className="flex flex-col gap-2">
+                  {item.details.map((detail) => (
+                    <li key={detail} className="text-copy-16 text-foreground">
+                      {detail}
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
           </div>
-        ) : (
-          <p className="pt-12 text-center font-mono text-xs text-muted-foreground/60">
-            Click any week to see details
-          </p>
-        )}
-      </div>
-    </div>
+        </TabsContent>
+      ))}
+    </Tabs>
   );
 }

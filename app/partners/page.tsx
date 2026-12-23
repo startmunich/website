@@ -1,25 +1,28 @@
 import type { Metadata } from 'next';
 
 import { OG_IMAGES } from '@/lib/metadata';
+import { getAllPartners, getFeaturedPartners } from '@/lib/sanityContent';
 
 import PartnersContent from './PartnersContent';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Our Partners',
+  title: 'Partners',
   description:
-    "Meet START Munich's partners — leading companies, VCs, research institutions, and ecosystem players that empower our student entrepreneur community.",
+    "START Munich's partners: technology companies, investors, research institutions and initiatives that work with Munich's student founders.",
   alternates: { canonical: 'https://www.startmunich.de/partners' },
   openGraph: {
     url: 'https://www.startmunich.de/partners',
-    title: 'Our Partners | START Munich',
+    title: 'Partners | START Munich',
     description:
-      "Meet START Munich's partners — leading companies, VCs, research institutions, and ecosystem players that empower our student entrepreneur community.",
+      "START Munich's partners: technology companies, investors, research institutions and initiatives that work with Munich's student founders.",
     images: OG_IMAGES,
   },
 };
 
-export default function PartnersPage() {
-  return <PartnersContent />;
+export default async function PartnersPage() {
+  // Same Sanity source as /api/partners; degrades to an empty list rather than throwing.
+  const [partners, featured] = await Promise.all([getAllPartners(), getFeaturedPartners()]);
+  return <PartnersContent partners={partners} featured={featured} />;
 }

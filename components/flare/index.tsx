@@ -56,6 +56,8 @@ import { ICON_LOGO, WORDMARK_LOGO } from './logo-variants';
  */
 const FALLBACK_WORDMARK_CLASSES = 'relative hidden aspect-80/36 w-[62%] max-h-[40%] sm:block';
 const FALLBACK_ICON_CLASSES = 'relative aspect-square w-1/2 max-h-1/2 sm:hidden';
+/** The SVGs are white (the GPU raster needs that); light mode inverts the static copy to ink. */
+const FALLBACK_MARK_TONE = 'object-contain invert dark:invert-0';
 
 /** The crossfade window, matching the one the canvas uses. */
 const FADE_CLASSES = 'transition-opacity duration-700 motion-reduce:transition-none';
@@ -164,7 +166,7 @@ export function LogoFlare() {
             data-flare-mark="icon"
             fill
             loading="lazy"
-            className="object-contain"
+            className={FALLBACK_MARK_TONE}
             sizes="(max-width: 640px) 50vw, 0px"
           />
         </div>
@@ -175,7 +177,7 @@ export function LogoFlare() {
             data-flare-mark="wordmark"
             fill
             loading="lazy"
-            className="object-contain"
+            className={FALLBACK_MARK_TONE}
             sizes="(max-width: 640px) 0px, 31vw"
           />
         </div>
@@ -198,10 +200,6 @@ export function LogoFlare() {
           className="object-cover object-right"
           sizes={PANEL_PHOTO.sizes}
         />
-        {/* The flare blends into the page through a vignette; the photograph gets
-            the same hand-off at the bottom edge so the panel does not end in a
-            hard line against the dark background. */}
-        <div className="absolute inset-0 bg-linear-to-t from-background/50 via-transparent to-transparent" />
       </div>
 
       <canvas

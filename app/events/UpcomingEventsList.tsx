@@ -3,17 +3,15 @@
 import { ChevronDownIcon } from 'lucide-react';
 import { useState } from 'react';
 
-import { Button } from '@/components/primitives/button';
-import { EmptyState } from '@/components/site/empty-state';
-import { EventCard } from '@/components/site/event-card';
+import { EventTile } from '@/components/site/event-tile';
+import { Button } from '@/components/ui/button';
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import type { StartEvent } from '@/lib/eventTypes';
 import { cn } from '@/lib/utils';
 
-import { formatEventDate } from './formatEventDate';
-
 /**
- * Presentational half of the upcoming-events grid. The page fetches on the server (see `./page`),
- * and only the mobile "show all" toggle needs to run in the browser.
+ * The upcoming-events grid. The page fetches on the server (see `./page`); only the mobile
+ * "show all" toggle runs in the browser.
  */
 
 const MOBILE_LIMIT = 3;
@@ -23,40 +21,40 @@ export default function UpcomingEventsList({ events }: { events: StartEvent[] })
 
   if (events.length === 0) {
     return (
-      <EmptyState
-        data-testid="upcoming-events-empty"
-        description="Nothing on the calendar right now — check back soon."
-      />
+      <Empty data-testid="upcoming-events-empty" className="border py-16">
+        <EmptyHeader>
+          <EmptyTitle>Nothing on the calendar right now</EmptyTitle>
+          <EmptyDescription>
+            New events are added every few weeks, so check back soon.
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     );
   }
 
   return (
-    <div data-testid="upcoming-events">
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    <div data-testid="upcoming-events" className="flex flex-col gap-6">
+      <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {events.map((event, index) => (
-          <div
+          <EventTile
             key={event.id}
+            event={event}
             data-testid="upcoming-event"
             className={cn(!showAll && index >= MOBILE_LIMIT && 'hidden sm:block')}
-          >
-            <EventCard
-              href={event.registrationUrl ?? undefined}
-              title={event.title}
-              date={formatEventDate(event.startAt)}
-              imageUrl={event.coverImageUrl ?? undefined}
-              className="h-full"
-            />
-          </div>
+          />
         ))}
-      </div>
+      </ul>
 
       {!showAll && events.length > MOBILE_LIMIT && (
-        <div className="mt-6 text-center sm:hidden">
-          <Button variant="outline" size="lg" shape="pill" onClick={() => setShowAll(true)}>
-            See {events.length - MOBILE_LIMIT} more events
-            <ChevronDownIcon />
-          </Button>
-        </div>
+        <Button
+          variant="outline"
+          size="xl"
+          className="rounded-full sm:hidden"
+          onClick={() => setShowAll(true)}
+        >
+          Show {events.length - MOBILE_LIMIT} more events
+          <ChevronDownIcon data-icon="inline-end" />
+        </Button>
       )}
     </div>
   );

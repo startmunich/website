@@ -3,158 +3,101 @@
 import Link from 'next/link';
 import posthog from 'posthog-js';
 
-import { Badge } from '@/components/primitives/badge';
-import { Card, CardMedia } from '@/components/primitives/card';
-import { Text } from '@/components/primitives/typography';
 import { LogoImage } from '@/components/site/logo-image';
-import { initials } from '@/components/site/profile-card';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { PersonAvatar } from '@/components/site/person-avatar';
+import { AvatarGroup } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import type { Company } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
-interface Founder {
-  name: string;
-  imageUrl: string;
-  linkedinUrl?: string;
+export function trackStartupClick(company: Pick<Company, 'id' | 'name' | 'category'>) {
+  posthog.capture('startup_card_clicked', {
+    startup_id: company.id,
+    startup_name: company.name,
+    category: company.category,
+  });
 }
 
-function FounderChip({ founder }: { founder: Founder }) {
-  const content = (
-    <>
-      <Avatar className="size-10 border border-border">
-        <AvatarImage src={founder.imageUrl} alt={founder.name} />
-        <AvatarFallback className="bg-primary text-xs font-bold text-primary-foreground">
-          {initials(founder.name)}
-        </AvatarFallback>
-      </Avatar>
-      <span className="text-sm text-foreground/80">{founder.name}</span>
-    </>
-  );
-  return founder.linkedinUrl ? (
-    // `relative z-10` lifts the founder link above the card's stretched link.
-    <a
-      href={founder.linkedinUrl}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="relative z-10 flex items-center gap-2 transition-opacity hover:opacity-80"
-    >
-      {content}
-    </a>
-  ) : (
-    <div className="flex items-center gap-2">{content}</div>
-  );
+/** "Fintech · AI · Founded 2021": the card's one line of metadata. */
+export function startupMeta(company: Pick<Company, 'category' | 'foundingYear'>) {
+  return [
+    ...company.category.slice(0, 2),
+    company.foundingYear && `Founded ${company.foundingYear}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }
 
 interface StartupCardProps {
-  id: string | number;
-  name: string;
-  logoUrl: string;
-  summary: string;
-  category?: string[];
-  foundingYear?: string | number;
-  founders?: Founder[];
-  isMTZ?: boolean;
-  /** Programme label in the corner: "★ Featured", "YC", "EWOR". */
+  company: Company;
+  /** Programme label in the corner: "Featured", "YC", "EWOR". */
   badge?: string;
-  showDetails?: boolean;
+  /** Load the logo eagerly: the first cards on the page. */
+  priority?: boolean;
+  className?: string;
 }
 
 /**
- * A portfolio company. The name is a stretched link to the detail page, so the
- * whole card is clickable while founder links inside it stay independent (no
- * nested anchors).
+ * A portfolio company as a square-cornered hairline card: the logo, monochrome, on a quiet plate;
+ * name, metadata, summary and the founders' faces underneath. The name is a stretched link to the
+ * detail page, so the whole card is clickable without nesting anchors.
  */
-export default function StartupCard({
-  id,
-  name,
-  logoUrl,
-  summary,
-  category,
-  foundingYear,
-  founders = [],
-  isMTZ,
-  badge,
-  showDetails = false,
-}: StartupCardProps) {
-  const onNavigate = () => {
-    posthog.capture('startup_card_clicked', { startup_id: id, startup_name: name, category });
-    try {
-      sessionStorage.setItem('startups-scroll', String(window.scrollY));
-    } catch {
-      // Storage unavailable (private mode) — scroll restoration is a nicety.
-    }
-  };
-
+export default function StartupCard({ company, badge, priority, className }: StartupCardProps) {
+  const meta = startupMeta(company);
   return (
-    <Card interactive className={cn('group/card h-full', showDetails ? 'gap-4' : 'gap-3')}>
-      <CardMedia className="flex h-48 items-center justify-center bg-logo-surface p-8">
-        {/* Logos have arbitrary aspect ratios, which next/image would distort. */}
+    <article
+      className={cn(
+        'group relative flex h-full flex-col border bg-background transition-colors has-[a:hover]:border-border-strong',
+        className,
+      )}
+    >
+      <div className="flex h-36 items-center justify-center border-b bg-surface-subtle p-8">
         <LogoImage
-          src={logoUrl}
-          name={name}
-          alt={`${name} logo`}
-          className="h-auto max-h-full w-auto max-w-full object-contain transition-transform duration-300 group-hover/card:scale-105"
+          src={company.logoUrl}
+          name={company.name}
+          alt={`${company.name} logo`}
+          loading={priority ? 'eager' : 'lazy'}
+          className="max-h-14 w-auto max-w-40"
+          fallbackClassName="text-heading-20"
         />
-      </CardMedia>
-
-      <div className={cn('flex grow flex-col gap-3', showDetails ? 'px-6' : 'px-5')}>
-        <div className="flex items-center gap-2">
-          <h3
-            className={cn(
-              'leading-tight font-bold text-foreground',
-              showDetails ? 'text-2xl' : 'text-lg',
-            )}
-          >
+      </div>
+      <div className="flex flex-1 flex-col gap-3 p-5">
+        <div className="flex items-start gap-2">
+          <h3 className="min-w-0 flex-1 text-heading-20 text-foreground">
             <Link
-              href={`/startup-details/${id}`}
+              href={`/startup-details/${company.id}`}
               prefetch={false}
-              onClick={onNavigate}
-              className="outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
+              onClick={() => trackStartupClick(company)}
+              className="outline-none after:absolute after:inset-0 focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
             >
-              {name}
+              {company.name}
             </Link>
           </h3>
-          {isMTZ && (
-            <Badge size="sm" className="rounded-md">
-              MTZ
-            </Badge>
-          )}
-          {badge && (
-            <Badge variant="glass" size="sm" className="ml-auto">
-              {badge}
-            </Badge>
-          )}
+          {company.isMTZ && <Badge variant="outline">MTZ</Badge>}
+          {badge && <Badge variant="secondary">{badge}</Badge>}
         </div>
-
-        {showDetails && ((category && category.length > 0) || foundingYear) && (
-          <div className="flex flex-wrap gap-2">
-            {category?.slice(0, 2).map((cat) => (
-              <Badge key={cat} variant="glass" size="sm" className="rounded-md font-medium">
-                {cat}
-              </Badge>
-            ))}
-            {foundingYear && (
-              <Badge variant="glass" size="sm" className="rounded-md font-medium">
-                Founded {foundingYear}
-              </Badge>
-            )}
-          </div>
+        {meta && <p className="text-label-13 text-muted-foreground">{meta}</p>}
+        {company.summary && (
+          <p className="line-clamp-3 text-copy-14 text-muted-foreground">{company.summary}</p>
         )}
-
-        <Text variant="small" className={cn(showDetails && 'line-clamp-3')}>
-          {summary}
-        </Text>
-
-        {showDetails && founders.length > 0 && (
-          <div className="mt-auto flex flex-col gap-3 border-t border-border pt-4">
-            <Text variant="label">{founders.length > 1 ? 'Founders' : 'Founder'}</Text>
-            <div className="flex flex-wrap gap-3">
-              {founders.map((founder) => (
-                <FounderChip key={founder.name} founder={founder} />
+        {company.founders.length > 0 && (
+          <div className="mt-auto flex items-center gap-3 pt-2">
+            <AvatarGroup>
+              {company.founders.slice(0, 4).map((founder) => (
+                <PersonAvatar
+                  key={founder.name}
+                  name={founder.name}
+                  src={founder.imageUrl}
+                  size="sm"
+                />
               ))}
-            </div>
+            </AvatarGroup>
+            <p className="min-w-0 truncate text-label-13 text-muted-foreground">
+              {company.founders.map((founder) => founder.name).join(', ')}
+            </p>
           </div>
         )}
       </div>
-    </Card>
+    </article>
   );
 }

@@ -1,50 +1,54 @@
 'use client';
 
+import { ChevronDownIcon } from 'lucide-react';
 import { useState } from 'react';
 
-import { EmptyState } from '@/components/site/empty-state';
-import { EventCard } from '@/components/site/event-card';
-import { Pager } from '@/components/site/pager';
+import { EventTile } from '@/components/site/event-tile';
+import { Button } from '@/components/ui/button';
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import type { StartEvent } from '@/lib/eventTypes';
 
-import { formatEventDate } from './formatEventDate';
-
 /**
- * Presentational half of the past-events grid. The page fetches on the server (see `./page`), and
- * only the page-number controls need to run in the browser. Cards are the shared `EventCard`, the
- * same component the upcoming grid uses, so the two can't drift apart.
+ * The past-events archive: the same `EventTile` as the upcoming grid, so the two can't drift
+ * apart, revealed eight at a time. Only the "show more" control runs in the browser.
  */
 
-const EVENTS_PER_PAGE = 12;
+const PAGE_SIZE = 8;
 
 export default function PastEventsList({ events }: { events: StartEvent[] }) {
-  const [currentPage, setCurrentPage] = useState(1);
+  const [visible, setVisible] = useState(PAGE_SIZE);
 
   if (events.length === 0) {
-    return <EmptyState data-testid="past-events-empty" description="No past events to show yet." />;
+    return (
+      <Empty data-testid="past-events-empty" className="border py-16">
+        <EmptyHeader>
+          <EmptyTitle>No past events to show yet</EmptyTitle>
+          <EmptyDescription>Recaps appear here once an event has happened.</EmptyDescription>
+        </EmptyHeader>
+      </Empty>
+    );
   }
 
-  const totalPages = Math.ceil(events.length / EVENTS_PER_PAGE);
-  const page = Math.min(currentPage, totalPages);
-  const startIndex = (page - 1) * EVENTS_PER_PAGE;
-  const pageEvents = events.slice(startIndex, startIndex + EVENTS_PER_PAGE);
+  const remaining = events.length - visible;
 
   return (
-    <div data-testid="past-events">
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {pageEvents.map((event) => (
-          <EventCard
-            key={event.id}
-            // No registration URL means there is nothing to link to: a plain card, not href="#".
-            href={event.registrationUrl ?? undefined}
-            title={event.title}
-            date={formatEventDate(event.startAt)}
-            imageUrl={event.coverImageUrl ?? undefined}
-          />
+    <div data-testid="past-events" className="flex flex-col items-center gap-10">
+      <ul className="grid w-full grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {events.slice(0, visible).map((event) => (
+          <EventTile key={event.id} event={event} />
         ))}
-      </div>
-
-      <Pager page={page} totalPages={totalPages} onPageChange={setCurrentPage} />
+      </ul>
+      {remaining > 0 && (
+        <Button
+          variant="outline"
+          size="xl"
+          className="rounded-full"
+          onClick={() => setVisible((count) => count + PAGE_SIZE)}
+        >
+          Show {Math.min(remaining, PAGE_SIZE)} more
+          <ChevronDownIcon data-icon="inline-end" />
+        </Button>
+      )}
     </div>
   );
 }

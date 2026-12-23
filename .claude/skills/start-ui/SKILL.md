@@ -1,6 +1,6 @@
 ---
 name: start-ui
-description: START Munich UI rules. Use whenever you build, style or review UI in a START Munich app (any startmunich/* repo with a components.json): pages, components, forms, tables, charts, colours, fonts, icons, logos, dark mode or sub-brand themes. Also use before adding or changing anything in components/ui.
+description: START Munich UI rules. Use whenever you build, style or review UI in a START Munich app (any startmunich/* repo with a components.json): pages, components, blocks, forms, tables, charts, colours, type, layout, fonts, icons, logos, dark mode or sub-brand themes. Also use before adding or changing anything in components/ui or components/blocks. Pair with the start-brand skill for voice, patterns and the review checklist.
 ---
 
 # START Munich UI
@@ -13,9 +13,15 @@ does not define is stock shadcn/ui.
 `pnpm lint:check` enforces most rules below (`eslint.ui.mjs`). If the linter and this file disagree,
 the linter wins; tell the user so `startmunich/ui` can be fixed.
 
+This skill is the _how_ (tokens, components, mechanics). The **`start-brand`** skill
+(`.claude/skills/start-brand/SKILL.md`) is the _what and why_: identity, voice, colour and type
+judgment, layout, the block catalogue and the review checklist to run before you finish. Read both.
+Live docs: https://ui.startmunich.de (Markdown twins: `/index.md`, `/brand.md`, `/llms.txt`).
+
 ## Before writing UI
 
-1. **Use an existing component.** `src/components/ui/` (or `components/ui/`) holds the START Munich
+1. **Use an existing block or component.** `components/blocks/` holds page sections (site header,
+   heroes, feature grid, CTA band, footer, …; content in props), `components/ui/` the START Munich
    UI components. Read the file before using it: the props are Base UI's, not Radix's.
 2. **Missing one?** Install it from the registry, never from shadcn directly and never by hand:
 
@@ -39,9 +45,10 @@ The registry installs these; never hand-edit, lint or format them (`startUi.vend
 `eslint.ui.mjs` exports the same globs; the ESLint config already skips them):
 
 ```
-components/ui/**            components/logo.tsx          components/mode-toggle.tsx
-components/theme-provider.tsx  lib/fonts.ts             lib/utils.ts
-hooks/use-mobile.ts         hooks/use-highlighted-code.ts  eslint.ui.mjs
+components/ui/**            components/blocks/**         components/logo.tsx
+components/mode-toggle.tsx  components/theme-provider.tsx  lib/fonts.ts
+lib/utils.ts                lib/highlighter.tsx          hooks/use-mobile.ts
+hooks/use-highlighted-code.ts  eslint.ui.mjs
 ```
 
 Add the same paths (under `src/` if the app uses it) to `.prettierignore`, and spread
@@ -54,69 +61,116 @@ vendored files to the app's style.
 
 Only semantic tokens, as Tailwind utilities:
 
-| Token                                            | Use                                                    |
-| ------------------------------------------------ | ------------------------------------------------------ |
-| `background` / `foreground`                      | Page and body text                                     |
-| `card`, `popover` (+ `-foreground`)              | Raised and floating surfaces                           |
-| `primary` / `primary-foreground`                 | START Munich pink (Razzmatazz `#D0006F`): main action  |
-| `secondary`, `muted`, `accent` (+ `-foreground`) | Quiet fills, secondary text, hover states              |
-| `destructive`                                    | Errors and destructive actions                         |
-| `border`, `input`, `ring`                        | Hairlines, control borders, focus                      |
-| `chart-1` … `chart-5`                            | Data series, in this order                             |
-| `sidebar-*`                                      | The `Sidebar` component                                |
-| `brand-stratos`, `brand-razzmatazz`, …           | Raw CI palette: only where colour must not follow mode |
+| Token                                            | Use                                                         |
+| ------------------------------------------------ | ----------------------------------------------------------- |
+| `background` / `foreground`                      | Page and body text                                          |
+| `muted-foreground`                               | Secondary text (≥ 6.8:1 in light, ≥ 7:1 in dark)            |
+| `surface-subtle`                                 | Page wells: footer, sidebar, code                           |
+| `card`, `popover` (+ `-foreground`)              | Raised and floating surfaces                                |
+| `primary` / `primary-foreground`                 | Razzmatazz `#D0006F`: **the one** main action per view      |
+| `link`                                           | Pink text (links, a highlighted figure); AA in both modes   |
+| `secondary`, `muted`, `accent` (+ `-foreground`) | Quiet fills, hover and selected states                      |
+| `destructive` (+ `-foreground`)                  | Errors and destructive actions                              |
+| `success`, `warning`, `info` (+ `-foreground`)   | Status, always with a word or icon                          |
+| `border`, `border-strong`, `input`, `ring`       | Hairlines, hover borders, control borders, focus            |
+| `chart-1` … `chart-5` (+ `-foreground`)          | Data series in this order; `-foreground` for text on a fill |
+| `sidebar-*`                                      | The `Sidebar` component                                     |
+| `brand-stratos`, `brand-razzmatazz`, …           | Raw CI palette: only where colour must not follow mode      |
 
 - **Never** Tailwind palette colours (`bg-blue-500`), hex/rgb/oklch literals, arbitrary colours
   (`bg-[#…]`) or inline `style={{ color }}`. Need a tier? Use opacity: `text-foreground/70`.
 - Charts: `var(--chart-1)` … in configs, never hex.
-- **Status colours (success, warning) are not tokens here**: neither shadcn nor the CI defines them.
-  Prefer what exists: `destructive` for errors, `primary`/`muted` and an icon plus text for the
-  rest. If the app really needs them, add them once in its own `globals.css`, outside the block
-  `base` installs, in this shape (shadcn's green-600/amber-600 in light, green-400/amber-300 in
-  dark), and use `bg-success text-success-foreground`, `text-warning`, … everywhere:
-
-  ```css
-  :root {
-    --success: oklch(0.627 0.194 149.214);
-    --success-foreground: oklch(1 0 0);
-    --warning: oklch(0.666 0.179 58.318);
-    --warning-foreground: oklch(1 0 0);
-  }
-  .dark {
-    --success: oklch(0.792 0.209 151.711);
-    --success-foreground: oklch(0.145 0 0);
-    --warning: oklch(0.828 0.189 84.429);
-    --warning-foreground: oklch(0.145 0 0);
-  }
-  @theme inline {
-    --color-success: var(--success);
-    --color-success-foreground: var(--success-foreground);
-    --color-warning: var(--warning);
-    --color-warning-foreground: var(--warning-foreground);
-  }
-  ```
-
-  Same names in every app (`success`, `warning`, each with `-foreground`), so they can move into
-  START Munich UI later without renaming. Never one-off palette classes (`text-green-600`).
-
+- **Pink text is `text-link`**, never `text-primary` (pink on Stratos is 3.8:1; `link` is lifted).
+- One pink action per view: `Button` default variant once; others `outline`/`ghost`/`secondary`.
+  Dense product toolbars use `variant="contrast"` (foreground on background) for their main action.
 - CI: no more than three colours in one design. Pink is the accent, not a background.
-- Dark mode sits on Stratos navy. Pink **text** on dark surfaces is only 3.8:1: use `text-primary`
-  there for ≥18px or bold text and icons only; small links stay `text-foreground underline`.
-- Light/dark come from `ThemeProvider` (class strategy). Never branch on the theme in JS to pick
-  colours; tokens already switch.
+- Dark mode sits on Stratos navy. Light/dark come from `ThemeProvider` (class strategy). Never
+  branch on the theme in JS to pick colours; tokens already switch.
 
-## Type, radius, icons, logo
+## Type
 
-- Fonts: the **Geist** family. `font-sans` (Geist, also headings via `font-heading`) for all text,
-  `font-mono` (Geist Mono) for ids, code and tabular figures, `font-serif` (Geist Serif) only for
-  editorial accents such as quotes, `font-pixel` (Geist Pixel) only for large display moments, never
-  body text. Load them once with `fontVariables` from `@/lib/fonts` on `<html>`. No other faces, no
-  `font-[…]`, and no extra `next/font` loads in the layout.
+The Geist family on Geist's named scale. Every class sets size, line height, tracking and weight:
+
+| Class                                        | Use                                                   |
+| -------------------------------------------- | ----------------------------------------------------- |
+| `text-display-{72,64,56,48,40,32,24,20}`     | Marketing headings, weight 450, tight tracking        |
+| `text-heading-{72…14}`                       | App and docs headings, weight 600                     |
+| `text-copy-{24,20,18,16,14,13}`              | Multi-line text (apps default to 14, marketing 16–18) |
+| `text-label-{20,18,16,14,13,12}`             | Single lines: nav, menus, table cells, metadata       |
+| `text-button-{16,14,12}`                     | Custom controls only                                  |
+| `text-copy-14-mono`, `text-label-13-mono`, … | Code, commands and ids in Geist Mono                  |
+
+- Sentence case. No `uppercase` + `tracking-*` eyebrows, no `font-black`/`font-extrabold`, no
+  `text-[17px]` (all lint errors). Headings balance and copy pretty-wraps by default.
+- Numbers: `tabular-nums` on Geist Sans. `font-mono` only for code, ids, paths and keys.
+- Type roles combine with colours on any component:
+  `<TableCell className="text-label-13 text-muted-foreground">`. Every registry component and your
+  own code merge classes with START's `cn` from `@/lib/utils`, which knows the scale. Never import
+  `cn` from the `cn` package or `tailwind-merge` directly: their stock merging reads `text-label-13`
+  as a colour and drops the real one. Components installed before v3.1 import the stock `cn`: re-add
+  them (see Updating).
+- `font-serif` (Geist Serif) for editorial display ≥ 32px only; `font-pixel` (Geist Pixel) for one
+  display moment ≥ 24px. Load fonts once with `fontVariables` from `@/lib/fonts` on `<html>`. No
+  other faces, no `font-[…]`, no extra `next/font` loads.
 - Geist and Geist Mono are variable fonts: outlined text (`-webkit-text-stroke`) shows the glyphs'
-  internal contour overlaps. For outlined display text use a static weight (e.g. Geist Pixel, or a
-  filled weight with no stroke) instead of stroking the variable face.
-- Radius: the scale `rounded-sm` … `rounded-4xl`, all derived from `--radius`. No `rounded-[…]`
-  (`rounded-[inherit]` is fine).
+  internal contour overlaps. Don't stroke them.
+
+## Layout, materials, motion
+
+- `page-container` (or `<Container>`): 1400px content, 24px margins. `Container size="article"`:
+  680px. `<Section>` gives 120/96/64px vertical rhythm (`section-y`); `divider` adds a hairline.
+  `<SectionHeader title description label action align size>` for every section heading.
+- `grid-page`: 4/6/12 columns with 24px gutters. `grid-ruled grid-cols-*`: peers divided by 1px
+  lines instead of cards; cells sit on the surrounding surface, so a short last row leaves empty
+  space, never a grey block. `<GridGuides>` draws the columns (once per page at most).
+- `no-scrollbar` hides the scrollbar of a sideways scroller (tab rows, chips); keep it scrollable.
+- `h-header` is the 64px header height; `max-w-page`, `max-w-article` for widths.
+- Surfaces by height: `material-base` (= `shadow-border`, a hairline), `material-small`, `-medium`,
+  `-large`, `-tooltip`, `-menu`, `-modal`, `-fullscreen`. No custom `shadow-[…]`.
+- Radius: `--radius` is 0.5rem: `rounded-md` 6px controls, `rounded-lg` surfaces, `rounded-xl` menus
+  and modals. No `rounded-[…]` (`rounded-[inherit]` is fine).
+- Motion: `transition`/`transition-colors`, never `transition-all` (lint error). `ease-swift`,
+  `animate-scale-in`, `animate-fade-in`; durations `--duration-fast`, `--duration-popover`,
+  `--duration-overlay` (150/200/300ms). Reduced motion is honoured globally.
+
+## START components
+
+Install with `pnpm dlx shadcn@latest add startmunich/ui/<name>`; all land in `components/ui/`:
+
+| Item              | What                                                                     |
+| ----------------- | ------------------------------------------------------------------------ |
+| `section`         | `Container`, `Section`, `SectionHeader`                                  |
+| `grid-guides`     | Visible column guides for a hero or feature band                         |
+| `theme-switcher`  | Light / System / Dark radio, for the footer, mobile menu or settings     |
+| `stat`            | `Stat` (label, value, unit, trend, description) and `StatGroup` (ruled)  |
+| `gauge`           | Ring gauge with 80/95% thresholds, `null` = loading                      |
+| `status-dot`      | Coloured dot + label for deploy/health states                            |
+| `note`            | Inline callout (default/info/success/warning/error), optional action     |
+| `snippet`         | Copyable command, with an optional "Copy for agent" prompt               |
+| `middle-truncate` | Truncates ids and URLs in the middle                                     |
+| `smart-link`      | `SmartLink` (internal `next/link` or external new tab), `LinkAttributes` |
+| `theme-scope`     | `ThemeScope theme="hack"`: sub-brand subtree, popups included            |
+
+- `StatGroup columns`: 1–5, or per size `{ mobile, tablet, desktop, wide }` (`sm`/`md`/`lg`). A
+  short last row is filled by its last stat, so there are no empty grey cells.
+- `Note`: `role` defaults to `alert` for warning/error and `status` otherwise. Pass `role="status"`
+  for a warning that is on the page from the start (alert interrupts screen readers). The `action`
+  moves under the text on phones.
+- `TabsList variant="line"` scrolls sideways when the tabs don't fit; don't wrap it yourself.
+- Block links and actions (`actions`, `items`, `links`, …) take `external` (new tab, ↗) and
+  `linkProps` (`LinkAttributes`): put analytics hooks there, e.g.
+  `{ label: "Apply", href: "/apply", linkProps: { "data-ph": "hero-apply", onClick, prefetch: false } }`.
+  Never fork a block to add a `data-*` attribute.
+- `ArticleLayout` styles the plain Markdown elements of its body at element specificity. Wrap
+  components you put in the body (cards, buttons, videos) in `<div className="not-prose">`.
+
+`Button` adds `variant="contrast"` and `size="xl"` (marketing pill CTAs with `rounded-full`).
+
+Blocks (`registry:block`, into `components/blocks/`; content in props, no copy baked in): see the
+pattern catalogue in the start-brand skill (`references/patterns.md`) or `/brand.md`.
+
+## Icons and logo
+
 - Icons: **Lucide only** (`lucide-react`). Size via the component defaults or `size-*`. Lucide has
   no brand logos (LinkedIn, Slack, Notion, GitHub, …): put each as a small SVG component in
   `src/components/brand-icons/` (`fill="currentColor"`, `aria-hidden`, `size-*` like Lucide), or
@@ -161,28 +215,33 @@ Only semantic tokens, as Tailwind utilities:
 
 ## Sub-brands
 
-START Global, Hack, Summit and Fellowship are classes that re-map the tokens:
-`<section className="theme-hack">…</section>`. Install with
-`pnpm dlx shadcn@latest add startmunich/ui/theme-hack`. Never hard-code a sub-brand's colours.
+START Global, Hack, Summit and Fellowship are classes that re-map the tokens. Install with
+`pnpm dlx shadcn@latest add startmunich/ui/theme-hack startmunich/ui/theme-scope` and wrap the
+microsite or section: `<ThemeScope theme="hack">…</ThemeScope>`. Dialogs, sheets, menus, popovers,
+tooltips and toasts render in portals outside the subtree; `ThemeScope` themes them too (CSS only),
+so never add `theme-*` classes to `DialogContent` and friends by hand. One portal-theming scope per
+page: a themed band inside a START page takes `portals={false}`. A bare
+`<section className="theme-hack">` still works for subtrees without popups. Never hard-code a
+sub-brand's colours. Microsites use the `microsite-header` and `microsite-footer` blocks.
 
 ## App-level wrappers
 
-Registry components stay generic (Card has no link variant; Button sizes are app-UI sized). When a
-product surface needs more (a clickable card, larger marketing buttons), write a small wrapper in
-`src/components/<feature>/` or `src/components/primitives/` built from the registry components and
-tokens, e.g.
+Registry components stay generic (Card has no link variant). When a product surface needs more (a
+clickable card), first check the blocks, then write a small wrapper in `src/components/<feature>/`
+or `src/components/primitives/` built from the registry components and tokens, e.g.
 `<Link href={href} className="block rounded-xl focus-visible:ring-3 focus-visible:ring-ring/50"><Card>…</Card></Link>`
-or a `MarketingButton` that passes `className="h-11 px-6 text-base"` to `Button`. Never copy or edit
-`components/ui/*` for it; if several apps need the same wrapper, propose it to START Munich UI.
+Never copy or edit `components/ui/*` for it; if several apps need the same wrapper, propose it to
+START Munich UI.
 
 ## Installing without clobbering app files
 
 `shadcn init` and `add` write to fixed paths and can replace or shadow files the app already has:
 
 - `lib/utils.ts` (from `base`/`utils`): if the app has a `lib/utils/` directory, the new file
-  shadows its `index.ts` (`@/lib/utils` now resolves to the file). Before installing, move `cn` into
-  the directory (`lib/utils/index.ts` re-exporting `cn` from the `cn` package) and delete the
-  generated `lib/utils.ts`, or rename the app's directory.
+  shadows its `index.ts` (`@/lib/utils` now resolves to the file). Before installing, move START's
+  `cn` (the generated `lib/utils.ts`, built with `createCn` and the type scale) into
+  `lib/utils/index.ts` and delete the generated file, or rename the app's directory. Never replace
+  it with the stock `cn` from the `cn` package.
 - `hooks/use-mobile.ts`, `components/theme-provider.tsx`, `components/mode-toggle.tsx`, the root
   layout and `globals.css`: an app version with the same path is overwritten (with `--overwrite`) or
   merged. Rename app files that only share the name first.
@@ -200,9 +259,14 @@ must compose them by hand.
 
 ## Updating
 
-Older apps may still have `.claude/skills/start-design-system/` and `eslint.design-system.{mjs,js}`
-from when this was `startmunich/design-system`. After installing `startmunich/ui/guardrails`, delete
-them and import `startUi` from `./eslint.ui.mjs` (`designSystem` is a deprecated alias).
+From v3 the registry no longer ships `eslint.design-system.{mjs,js}` or the `designSystem` alias.
+Delete `.claude/skills/start-design-system/` and `eslint.design-system.*` if an app still has them,
+and import `startUi` from `./eslint.ui.mjs`.
+
+From v3.1 every registry component imports `cn` from `@/lib/utils` (START's type-scale-aware merge)
+instead of the `cn` package, and the lint rule against type-scale classes on registry components is
+gone. Re-add every installed item once so none keeps the stock `cn`:
+`grep -rl 'from "cn"' src/components/ui` lists the ones still to update.
 
 ```bash
 pnpm dlx shadcn@latest add startmunich/ui/<name> --diff   # what changed upstream
@@ -213,7 +277,7 @@ To re-apply `base` in an app that already has `components.json`, use
 `pnpm dlx shadcn@latest add startmunich/ui/base --overwrite`: `init --force` regenerates
 `components.json` and resets custom aliases (e.g. `aliases.hooks`).
 
-Pin with a release tag for reproducible installs: `startmunich/ui/button#v1.1.0` (releases and
+Pin with a release tag for reproducible installs: `startmunich/ui/button#v3.0.0` (releases and
 changelog: https://github.com/startmunich/ui/releases). Unpinned installs follow `startmunich/ui`'s
 `main` branch. A major version bump means renamed or removed items, props or tokens: read the
 release notes before updating across a major.

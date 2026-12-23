@@ -1,119 +1,99 @@
-'use client';
-
-import { useEffect, useState } from 'react';
-
-import { Section } from '@/components/primitives/section';
-import { Heading, Text } from '@/components/primitives/typography';
-import { BrandPanel } from '@/components/site/cta-banner';
+import { CtaBand } from '@/components/blocks/cta-band';
+import { HeroCentered } from '@/components/blocks/hero-centered';
 import { EmbedHeightReporter } from '@/components/site/embed-height-reporter';
-import { EmptyState } from '@/components/site/empty-state';
-import { LogoImage, LogoTile } from '@/components/site/logo-image';
-import { PageHero } from '@/components/site/page-hero';
-import { Skeleton } from '@/components/ui/skeleton';
+import { joinAction } from '@/components/site/join-action';
+import { LogoImage } from '@/components/site/logo-image';
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
+import { Section } from '@/components/ui/section';
+import { spanRest } from '@/lib/grid';
+import { getNetworkCompanies } from '@/lib/sanityContent';
+import { cn } from '@/lib/utils';
 
-interface Company {
-  id: string;
-  name: string;
-  type: string;
-  logoUrl: string;
-}
+// The logo wall's columns; the last logo spans what is left of its row.
+const NETWORK_COLUMNS = { base: 2, sm: 3, lg: 4 } as const;
 
-async function fetchCompanies(): Promise<Company[]> {
-  try {
-    const baseUrl =
-      typeof window !== 'undefined'
-        ? window.location.origin
-        : process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
+/**
+ * Where members and alumni work, grouped by sector. Read from Sanity on the
+ * server (the same `getNetworkCompanies` that `/api/member-network` serves), so
+ * every logo is in the initial HTML and nothing shifts while it loads.
+ */
+export default async function MemberNetworkContent() {
+  const companies = await getNetworkCompanies();
 
-    const response = await fetch(`${baseUrl}/api/member-network`);
-    if (!response.ok) throw new Error('Failed to fetch');
-    return await response.json();
-  } catch (error) {
-    console.error('Error fetching member network:', error);
-    return [];
-  }
-}
-
-export default function MemberNetworkContent() {
-  const [loading, setLoading] = useState(true);
-  const [companies, setCompanies] = useState<Company[]>([]);
-
-  useEffect(() => {
-    fetchCompanies().then((data) => {
-      setCompanies(data);
-      setLoading(false);
-    });
-  }, []);
-
-  // Largest categories first
-  const categories = Array.from(new Set(companies.map((c) => c.type))).sort(
-    (a, b) =>
-      companies.filter((c) => c.type === b).length - companies.filter((c) => c.type === a).length,
-  );
+  // Largest sectors first.
+  const groups = Object.entries(
+    companies.reduce<Record<string, typeof companies>>((acc, company) => {
+      (acc[company.type] ??= []).push(company);
+      return acc;
+    }, {}),
+  ).sort(([, a], [, b]) => b.length - a.length);
 
   return (
     <>
       <EmbedHeightReporter />
 
-      <PageHero
-        image="/memberNetwork/hero-opt.png"
-        title="Member"
-        outlineTitle="Network"
-        description="Discover where our talented members are making their mark across the industry"
+      <HeroCentered
+        title="Where our members work"
+        description="The companies where START Munich members and alumni build their careers, from venture capital firms to global tech companies."
+        guides
+        // Light guide lines only: hide the block's corner crosses (hero-centered has no prop for it yet).
+        className="[&_[data-slot=grid-guides]>span]:hidden"
       />
 
-      <Section spacing="sm" className="pt-8 lg:pt-20">
-        <BrandPanel className="mb-16 md:p-10">
-          <Heading as="h2" size="h4" className="mb-3 text-xl md:text-2xl">
-            Where Our Members Work
-          </Heading>
-          <Text>
-            Our community spans some of the world&apos;s leading companies, research institutions,
-            and startups. From global tech giants to early-stage ventures, START Munich members are
-            building careers that make an impact.
-          </Text>
-        </BrandPanel>
-
-        {loading ? (
-          <div
-            className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4"
-            aria-busy
-            aria-label="Loading member network"
-          >
-            {Array.from({ length: 8 }).map((_, i) => (
-              <Skeleton key={i} className="h-[100px] rounded-xl" />
-            ))}
-          </div>
-        ) : categories.length === 0 ? (
-          <EmptyState description="The member network is being updated — check back soon." />
+      <Section aria-label="Companies by sector">
+        {groups.length === 0 ? (
+          <Empty className="border">
+            <EmptyHeader>
+              <EmptyTitle>The member network is being updated</EmptyTitle>
+              <EmptyDescription>Check back soon.</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         ) : (
-          categories.map((category) => (
-            <div key={category} className="mb-16">
-              <Heading as="h2" size="h4" className="mb-6 text-xl font-black uppercase md:text-2xl">
-                {category}
-              </Heading>
-              <div className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4">
-                {companies
-                  .filter((c) => c.type === category)
-                  .map((company) => (
-                    <LogoTile
+          <div className="flex flex-col border-t">
+            {groups.map(([sector, items]) => (
+              <section
+                key={sector}
+                aria-labelledby={`sector-${sector}`}
+                className="grid-page gap-y-6 border-b py-10 md:py-12"
+              >
+                <div className="col-span-full flex flex-col gap-1 lg:col-span-3">
+                  <h2 id={`sector-${sector}`} className="text-heading-24 text-foreground">
+                    {sector}
+                  </h2>
+                  <p className="text-label-14 text-muted-foreground">
+                    {items.length} {items.length === 1 ? 'company' : 'companies'}
+                  </p>
+                </div>
+                <ul className="col-span-full grid grid-cols-2 pt-px pl-px sm:grid-cols-3 lg:col-span-9 lg:grid-cols-4">
+                  {items.map((company, index) => (
+                    <li
                       key={company.id}
-                      className="h-auto min-h-[100px] w-full border border-border p-5 hover:scale-100 hover:shadow-lg hover:shadow-primary/10"
+                      className={cn(
+                        '-mt-px -ml-px flex h-28 items-center justify-center border px-6',
+                        spanRest(index, items.length, NETWORK_COLUMNS),
+                      )}
                     >
                       <LogoImage
                         src={company.logoUrl}
                         name={company.name}
-                        sizes="(max-width: 768px) 50vw, 25vw"
-                        className="h-14 w-full"
-                        fallbackClassName="text-lg text-brand-stratos/70"
+                        sizes="160px"
+                        className="h-10 w-32 md:h-12 md:w-40"
                       />
-                    </LogoTile>
+                    </li>
                   ))}
-              </div>
-            </div>
-          ))
+                </ul>
+              </section>
+            ))}
+          </div>
         )}
       </Section>
+
+      <CtaBand
+        className="border-t"
+        title="Build your network with us"
+        description="Join a community whose members and alumni work at the companies above."
+        actions={[joinAction(), { label: 'Member journey', href: '/member-journey' }]}
+      />
     </>
   );
 }

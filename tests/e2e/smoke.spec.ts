@@ -16,6 +16,10 @@ const routes = [
   { path: '/events', name: 'events' },
   { path: '/about-us', name: 'about us' },
   { path: '/join-start/2026', name: 'join-start 2026' },
+  { path: '/news', name: 'news' },
+  { path: '/member-journey', name: 'member journey' },
+  { path: '/member-network', name: 'member network' },
+  { path: '/labs', name: 'labs' },
   { path: '/eventpage/rtss', name: 'eventpage/rtss' },
   { path: '/eventpage/bayarea', name: 'eventpage/bayarea' },
 ];
