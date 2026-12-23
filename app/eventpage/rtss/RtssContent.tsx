@@ -8,7 +8,6 @@ import {
   micrositeSections,
 } from '@/components/site/microsite';
 import { ThemeScope } from '@/components/ui/theme-scope';
-import { trackClick } from '@/lib/analytics';
 
 import { navItems, rtssConfig } from './rtss-data';
 import { TicketsLink } from './rtss-ui';
@@ -55,15 +54,7 @@ export default function RtssContent() {
         columns={micrositeFooterColumns(navItems, 'rtss')}
         legal={
           <MicrositeLegal name={rtssConfig.title}>
-            <a
-              href={rtssConfig.directionsUrl}
-              {...trackClick('directions_clicked', { page: 'rtss' })}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-sm hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-            >
-              {rtssConfig.venue} ↗<span className="sr-only"> (opens in a new tab)</span>
-            </a>
+            <span>{rtssConfig.nextEdition}</span>
           </MicrositeLegal>
         }
       />

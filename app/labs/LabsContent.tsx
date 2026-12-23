@@ -61,7 +61,8 @@ function Hero() {
               </a>
             </div>
             <p className="text-label-13 text-muted-foreground">
-              Deadline 30 April 2026 · Limited spots · Munich, in person
+              Applications open 15 March 2027 · Deadline 16 April 2027 · Limited spots · Munich, in
+              person
             </p>
           </div>
         </div>

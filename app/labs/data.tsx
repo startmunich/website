@@ -113,6 +113,16 @@ export const criteria = {
 
 export const labsFaqs: FaqItem[] = [
   {
+    question: 'When can I apply?',
+    answer: (
+      <>
+        Applications for the next edition open on{' '}
+        <strong className="font-medium text-foreground">15 March 2027</strong> and close on{' '}
+        <strong className="font-medium text-foreground">16 April 2027</strong>.
+      </>
+    ),
+  },
+  {
     question: 'Is this paid?',
     answer: (
       <>
