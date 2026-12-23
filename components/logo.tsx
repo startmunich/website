@@ -30,6 +30,18 @@ const logoPaths = {
   mark: { viewBox: MARK_VIEWBOX, paths: [EMBLEM] },
 } as const
 
+/**
+ * `role="img"` named by `title`, or decorative (`aria-hidden`) when `title` is
+ * empty: an SVG with `role="img"` and no name fails axe `svg-img-alt`.
+ */
+function a11yProps(title: string) {
+  return title ? ({ role: "img" } as const) : ({ "aria-hidden": true } as const)
+}
+
+/**
+ * The full START Munich logo (emblem and wordmark). Pass `title=""` where its
+ * surroundings already name it (e.g. a link with an `aria-label`).
+ */
 function Logo({
   className,
   title = "START Munich",
@@ -39,12 +51,12 @@ function Logo({
     <svg
       data-slot="logo"
       viewBox={LOGO_VIEWBOX}
-      role="img"
+      {...a11yProps(title)}
       fill="currentColor"
       className={cn("h-8 w-auto min-w-[18px] shrink-0", className)}
       {...props}
     >
-      <title>{title}</title>
+      {title && <title>{title}</title>}
       <path d={EMBLEM} />
       {WORDMARK.map((d) => (
         <path key={d} d={d} />
@@ -53,7 +65,10 @@ function Logo({
   )
 }
 
-/** The circular START emblem, for favicons, avatars and tight spaces. */
+/**
+ * The circular START emblem, for favicons, avatars and tight spaces. Like
+ * `Logo`, `title=""` makes it decorative.
+ */
 function LogoMark({
   className,
   title = "START Munich",
@@ -63,12 +78,12 @@ function LogoMark({
     <svg
       data-slot="logo-mark"
       viewBox={MARK_VIEWBOX}
-      role="img"
+      {...a11yProps(title)}
       fill="currentColor"
       className={cn("size-8 min-w-[18px] shrink-0", className)}
       {...props}
     >
-      <title>{title}</title>
+      {title && <title>{title}</title>}
       <path d={EMBLEM} />
     </svg>
   )

@@ -20,7 +20,7 @@ export function MicrositeHomeLogo() {
       aria-label="START Munich home"
       className="flex items-center rounded-sm focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
     >
-      <Logo className="h-7 w-auto text-foreground" />
+      <Logo className="h-7 w-auto text-foreground" title="" />
     </Link>
   );
 }

@@ -17,7 +17,11 @@ export type MicrositeHeaderProps = Omit<
   React.ComponentProps<"header">,
   "children"
 > & {
-  /** The parent brand's logo, already wrapped in a link (e.g. to the main site). */
+  /**
+   * The parent brand's logo, already wrapped in a link (e.g. to the main site).
+   * Name the link once: an `aria-label` on the link with `<Logo title="" />`
+   * inside, or no label and the logo's own title.
+   */
   logo: React.ReactNode
   /** The sub-brand or event, e.g. "Road to START Summit". */
   name: string
