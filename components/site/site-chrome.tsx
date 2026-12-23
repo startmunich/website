@@ -43,6 +43,17 @@ const trackedNav: SiteHeaderItem[] = mainNav.map((item) =>
 const trackedActions = headerActions.map(withApplyTracking);
 
 /**
+ * The route's content inside `<main>`. Keep this component between `<main>` and `children`:
+ * `children` is the route's React Server Components tree, which can still be streaming in when
+ * hydration starts (a lazy element). If it suspends as the direct child of a host element,
+ * React replays that element, claims its DOM node a second time and throws hydration error #418
+ * (#453). A component in between suspends on its own instead.
+ */
+function RouteContent({ children }: { children: ReactNode }) {
+  return children;
+}
+
+/**
  * Wraps every route in the START Munich UI site header and footer, except
  * standalone microsites (see `standaloneRoutes`) which bring their own chrome.
  * This is the page's only <main>; pages render their sections directly.
@@ -52,7 +63,11 @@ export function SiteChrome({ children }: { children: ReactNode }) {
   const standalone = standaloneRoutes.some((route) => pathname.startsWith(route));
 
   if (standalone) {
-    return <main className="grow">{children}</main>;
+    return (
+      <main className="grow">
+        <RouteContent>{children}</RouteContent>
+      </main>
+    );
   }
 
   return (
@@ -74,7 +89,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
         navLabel="Main"
       />
       <main id="main" className="grow overflow-x-clip">
-        {children}
+        <RouteContent>{children}</RouteContent>
       </main>
       <SiteFooter
         columns={footerColumns}
