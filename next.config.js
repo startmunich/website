@@ -1,6 +1,8 @@
 /** @type {import('next').NextConfig} */
 const { wgslTurbopackRule } = require('@vgpu/wgsl/next');
 
+const imageVariants = require('./lib/image-variants.json');
+
 const nextConfig = {
   // The vgpu flare shaders (`components/flare/*.wgsl`) need a loader on both
   // bundlers. Turbopack handles `next dev --turbopack` / `next build --turbopack`;
@@ -26,6 +28,18 @@ const nextConfig = {
       options: { minify: !dev },
     });
     return config;
+  },
+  async headers() {
+    return [
+      {
+        // Generated image variants. Their names aren't content-hashed (a
+        // replaced photo keeps its URL), so cache for a day, not forever.
+        source: '/_img/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' },
+        ],
+      },
+    ];
   },
   async redirects() {
     return [
@@ -53,49 +67,22 @@ const nextConfig = {
   },
   skipTrailingSlashRedirect: true,
   images: {
-    // Single format keeps the transformation count low. Each format is billed
-    // as a separate transformation across the browser mix, and AVIF also costs
-    // more compute. WebP is universally supported and ~half the transformations
-    // of avif+webp. See Vercel: managing-image-optimization-costs.
-    formats: ['image/webp'],
+    // No on-demand optimisation (#442): Vercel's Hobby quota is 5K
+    // transformations a month and ran out. `scripts/generate-images.mjs` writes
+    // WebP variants of public/ at build time and `lib/image-loader.ts` points
+    // next/image at them; Sanity resizes its own images. Both size lists come
+    // from `lib/image-variants.json`, so every srcset width has a file.
+    loader: 'custom',
+    loaderFile: './lib/image-loader.ts',
+    deviceSizes: imageVariants.deviceSizes,
+    imageSizes: imageVariants.imageSizes,
     qualities: [75, 100],
-    minimumCacheTTL: 31536000,
-    remotePatterns: [
-      // Sanity image CDN — startups, partners, network logos and news all come
-      // from the CMS. `cdn.sanity.io` is the optimised delivery host.
-      {
-        protocol: 'https',
-        hostname: 'cdn.sanity.io',
-        pathname: '/images/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'ui-avatars.com',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'nbg1.your-objectstorage.com',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'media.licdn.com',
-        pathname: '/**',
-      },
-      // Event covers are served from Luma's CDN. Without this entry, upcoming-event
-      // images fail to load while past-event cards (which pass `unoptimized`) render fine.
-      {
-        protocol: 'https',
-        hostname: 'images.lumacdn.com',
-        pathname: '/**',
-      },
-    ],
+    // Nothing may reach `/_next/image` any more. Empty pattern lists make the
+    // optimiser reject every URL, so a stray optimiser link fails instead of
+    // costing a transformation. The custom loader doesn't check hosts, so a
+    // new remote image host needs no entry here.
+    localPatterns: [],
+    remotePatterns: [],
   },
 };
 
