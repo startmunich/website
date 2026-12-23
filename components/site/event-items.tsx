@@ -42,3 +42,21 @@ export function toEventListItem(
     itemProps,
   };
 }
+
+/**
+ * Moves focus to the `index`-th event of an `event-list` inside `container`, after a "show more"
+ * control revealed it, so keyboard and screen reader users continue from the first new event
+ * instead of staying behind it (or, when the control unmounts, losing focus to the page). Focuses
+ * the event's link, or the item itself for a plain tile.
+ */
+export function focusEventItem(container: HTMLElement | null, index: number) {
+  const item = container?.querySelectorAll<HTMLLIElement>('ul > li')[index];
+  if (!item) return;
+  const link = item.querySelector<HTMLElement>('a[href]');
+  if (link) {
+    link.focus();
+    return;
+  }
+  item.tabIndex = -1;
+  item.focus();
+}

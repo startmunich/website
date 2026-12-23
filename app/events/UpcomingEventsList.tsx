@@ -1,10 +1,10 @@
 'use client';
 
 import { ChevronDownIcon } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { EventList } from '@/components/blocks/event-list';
-import { toEventListItem } from '@/components/site/event-items';
+import { focusEventItem, toEventListItem } from '@/components/site/event-items';
 import { Button } from '@/components/ui/button';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import type { StartEvent } from '@/lib/eventTypes';
@@ -19,6 +19,15 @@ const MOBILE_LIMIT = 3;
 
 export default function UpcomingEventsList({ events }: { events: StartEvent[] }) {
   const [showAll, setShowAll] = useState(false);
+  const listRef = useRef<HTMLDivElement>(null);
+  // Set by the "show more" button: it unmounts on click, so focus moves to the first revealed event.
+  const focusRevealed = useRef(false);
+
+  useEffect(() => {
+    if (!showAll || !focusRevealed.current) return;
+    focusRevealed.current = false;
+    focusEventItem(listRef.current, MOBILE_LIMIT);
+  }, [showAll]);
 
   if (events.length === 0) {
     return (
@@ -34,7 +43,7 @@ export default function UpcomingEventsList({ events }: { events: StartEvent[] })
   }
 
   return (
-    <div data-testid="upcoming-events" className="flex flex-col gap-6">
+    <div ref={listRef} data-testid="upcoming-events" className="flex flex-col gap-6">
       <EventList
         variant="compact"
         filters={false}
@@ -54,7 +63,10 @@ export default function UpcomingEventsList({ events }: { events: StartEvent[] })
           variant="outline"
           size="xl"
           className="rounded-full sm:hidden"
-          onClick={() => setShowAll(true)}
+          onClick={() => {
+            focusRevealed.current = true;
+            setShowAll(true);
+          }}
         >
           Show {events.length - MOBILE_LIMIT} more events
           <ChevronDownIcon data-icon="inline-end" />

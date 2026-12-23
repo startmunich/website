@@ -31,17 +31,18 @@ export function NetworkSection() {
             <ChapterList />
           </div>
           {/* WebGPU logo flare. Two independent breakpoints: the panel's SHAPE
-              switches at `lg` (1:1 square up to it, then at least 600px tall and
-              exactly as tall as the chapter list beside it), while the
-              MARK switches earlier, at `sm` (round icon on phones, wordmark from
-              tablet width up). Mirrored by WORDMARK_QUERY in
+              switches at `lg` (a 4:3 then 16:9 band while it is stacked under the
+              list, then exactly as tall as the chapter list beside it: the list's
+              own height sets the row, the panel has no height of its own), while
+              the MARK switches earlier, at `sm` (round icon on phones, wordmark
+              from tablet width up). Mirrored by WORDMARK_QUERY in
               components/flare/renderer.ts and pinned by tests/e2e/flare.spec.ts. */}
           <div className="col-span-full lg:col-span-5">
             <div
               data-flare-panel
               // Follows the theme: the renderer reads --background/--primary/--foreground
               // and re-reads them when the theme class changes.
-              className="relative aspect-square overflow-hidden rounded-xl shadow-border lg:aspect-auto lg:h-full lg:min-h-150"
+              className="relative aspect-4/3 overflow-hidden rounded-xl shadow-border sm:aspect-video lg:aspect-auto lg:h-full"
             >
               <LogoFlare />
             </div>
