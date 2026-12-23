@@ -46,6 +46,11 @@ function StatsRow({ items, className, ...props }: StatsRowProps) {
             items.length !== 3 && "sm:max-lg:odd:pl-0"
           )}
         >
+          {/* The term comes first in the source (valid <dl>, read as
+              "label, value"); order-first shows the number on top. */}
+          <dt className="text-label-16 text-foreground font-medium">
+            {item.label}
+          </dt>
           <dd
             className={cn(
               "text-display-56 text-foreground order-first tabular-nums",
@@ -56,9 +61,6 @@ function StatsRow({ items, className, ...props }: StatsRowProps) {
           >
             {item.value}
           </dd>
-          <dt className="text-label-16 text-foreground font-medium">
-            {item.label}
-          </dt>
           {item.description && (
             <dd className="text-copy-14 text-muted-foreground max-w-[32ch]">
               {item.description}

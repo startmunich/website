@@ -459,7 +459,7 @@ captured by their `onClick` handlers; when one of those links leaves the site (e
 ## UI
 
 The site is built on [START Munich UI](https://github.com/startmunich/ui) (docs:
-https://ui.startmunich.de; private shadcn/ui registry, pinned to `v3.2.2`: START CI colours, the
+https://ui.startmunich.de; private shadcn/ui registry, pinned to `v3.2.4`: START CI colours, the
 Geist type family, `base-nova` on Base UI, Lucide, page blocks). Its tokens are installed into
 [`app/globals.css`](app/globals.css) (Tailwind 4, CSS-first; there is no `tailwind.config.ts`), its
 components into `components/ui/` and its page blocks into `components/blocks/` (both vendored, never

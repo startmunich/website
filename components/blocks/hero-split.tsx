@@ -61,10 +61,12 @@ function HeroSplit({
     >
       <div className="page-container relative">
         {guides && (
+          // Inset 24px from the hero's edges: the crosses reach 10px past the
+          // frame and must never sit under a sticky header.
           <GridGuides
             columns={1}
             crosses={crosses}
-            className="mx-(--page-margin)"
+            className="inset-y-6 mx-(--page-margin)"
           />
         )}
         <div

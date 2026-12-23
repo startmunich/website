@@ -36,7 +36,6 @@ export default async function MemberNetworkContent() {
         title="Where our members work"
         description="The companies where START Munich members and alumni build their careers, from venture capital firms to global tech companies."
         guides
-        crosses={false}
       />
 
       <Section aria-label="Companies by sector">

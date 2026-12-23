@@ -59,7 +59,6 @@ export default async function MembersContent() {
         title="START Munich members"
         description="The students building Munich's next companies: 70+ active members and 600+ alumni from TUM, LMU, HM and other universities."
         guides
-        crosses={false}
       />
 
       <Section id="community" divider>
