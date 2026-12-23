@@ -334,6 +334,19 @@ Dashboard (#54), and wait for a human to merge. Don't hand-bump a major an agent
   `SANITY_REVALIDATE_SECRET`), otherwise within the one-hour ISR window. Never write to the Sanity
   dataset from this repo or from an agent session: content is edited in Sanity Studio (`website-cms`
   repo).
+- The Node.js version on Vercel comes from `engines.node` in `package.json`, which overrides the
+  project setting. Keep it in step with `.nvmrc`.
+
+### Vercel access for agents
+
+- The Vercel project is `start-munich` in the team `start-munichs-projects` (Hobby plan, one
+  member). Agents reach it through the `sm-vercel` MCP tools: deployments, build events, runtime
+  logs, project settings, env var names and targets, and protected preview URLs.
+- The local Vercel CLI login has no access to this team: `vercel env ls`, `vercel logs` and
+  `vercel curl` fail with "scope does not exist". Don't try to fix that by adding members; use the
+  MCP tools.
+- Runtime logs are kept for one hour on Hobby, so read them soon after the request you care about.
+- List env vars by name and target only. Never decrypt, print or copy a value.
 
 ## Gotchas
 
