@@ -8,14 +8,14 @@
 
 export const rtssConfig = {
   title: 'Road to START Summit',
-  /** Displayed large across the hero footer. */
-  dateParts: ['09.12', '2026'],
+  /** The next edition's year, displayed large above the closing call. */
+  year: '2027',
   city: 'Munich',
-  venue: 'Freiheitshalle · Munich',
-  longDate: '9 December 2026',
+  /** The next edition has no date or venue yet; set both here once they are fixed. */
+  edition: 'Winter 2027',
+  nextEdition: 'Next edition: winter 2027, date and venue coming soon',
   /** Event-specific attendee ticket booking. */
   ticketUrl: 'https://luma.com/road-to-start-summit',
-  directionsUrl: 'https://www.google.com/maps/search/?api=1&query=Freiheitshalle+Munich',
 } as const;
 
 /** In-page sections, for the top bar and the footer. */
@@ -107,7 +107,7 @@ export const faqs: FaqItem[] = [
   {
     question: 'Where and when does it take place?',
     answer:
-      'Join us on 9 December 2026 at Freiheitshalle in Munich. Doors open at 17:00 and the evening runs late. Get your ticket on Luma.',
+      'The next edition takes place in Munich in winter 2027. The date and venue are coming soon; we announce them here and on Luma.',
   },
   {
     question: 'What are the requirements for startups?',
@@ -131,7 +131,8 @@ export const faqs: FaqItem[] = [
   },
   {
     question: 'How can I attend?',
-    answer: 'Startup applications are closed. Get your ticket on Luma to attend.',
+    answer:
+      'Startup applications for the 2027 edition are not open yet. Tickets go on sale on Luma once the date and venue are set.',
     links: [{ label: 'Tickets', href: rtssConfig.ticketUrl }],
   },
 ];

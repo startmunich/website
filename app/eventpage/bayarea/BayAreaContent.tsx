@@ -175,8 +175,8 @@ export default function BayAreaContent() {
             description="Startups, labs, investors and universities that opened their doors to the group."
             align="split"
           />
-          {/* Eight marks: two or four per row, so no row is left short. */}
-          <ul className="grid-ruled grid-cols-2 md:grid-cols-4">
+          {/* Seven marks: four per row from md; on phones the last one spans the row. */}
+          <ul className="grid-ruled grid-cols-2 max-md:last-row-span-2 md:grid-cols-4">
             {visits.map((visit) => (
               <li key={visit.logo} className="flex h-28 items-center justify-center px-6 md:h-32">
                 <LogoImage

@@ -103,14 +103,13 @@ export const participantPhotos: BayAreaPhoto[] = [
   { src: `${ASSETS}/IMG_1577.jpg`, alt: 'Participants listening during a visit' },
 ];
 
-/** Last year's visits. Two marks have no confirmed company name yet. */
+/** Last year's visits. */
 export const visits = [
   { name: 'NVIDIA', logo: 'visit-1.png' },
   { name: 'Notion', logo: 'visit-2.png' },
   { name: 'Y Combinator', logo: 'visit-3.png' },
-  { name: 'Visited company (mark)', logo: 'visit-4.png' },
+  { name: 'X, the moonshot factory', logo: 'visit-4.png' },
   { name: 'Stanford University', logo: 'visit-5.png' },
-  { name: 'Visited company (wing mark)', logo: 'visit-6.png' },
   { name: 'Spherecast', logo: 'visit-7.png' },
   { name: 'Andreessen Horowitz', logo: 'visit-8.png' },
 ].map((visit) => ({ ...visit, logo: `${ASSETS}/logos/${visit.logo}` }));

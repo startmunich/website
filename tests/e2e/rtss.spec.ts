@@ -14,6 +14,15 @@ test('rtss announces the event and offers attendee tickets after applications cl
   await expect(page.locator('a[href="https://tally.so/r/5BW1Wv"]')).toHaveCount(0);
 });
 
+test('rtss announces the next edition without a past date or venue', async ({ page }) => {
+  await page.goto('/eventpage/rtss');
+  const main = page.locator('main');
+  await expect(main.getByText(/winter 2027/i).first()).toBeVisible();
+  await expect(page.locator('body')).not.toContainText('9 December 2026');
+  await expect(page.locator('body')).not.toContainText('09.12');
+  await expect(page.locator('a[href*="Freiheitshalle"]')).toHaveCount(0);
+});
+
 test('rtss loads the bundled logos in every partner tab', async ({ page }) => {
   await page.goto('/eventpage/rtss#partners');
   const partners = page.getByRole('region', { name: 'Partners', exact: true });

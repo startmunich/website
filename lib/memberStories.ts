@@ -4,8 +4,8 @@ import { getMemberStories } from '@/lib/sanityContent';
 import type { MemberStory } from '@/lib/types';
 
 /**
- * Alumni quotes from the old site, with each person's photo from START's own
- * sources (`public/`). They come first; stories added in Sanity (`memberStory`)
+ * Alumni quotes from the old site. A photo is set only where START's own
+ * sources (`public/`) have a confirmed one; the rest show initials. They come first; stories added in Sanity (`memberStory`)
  * follow. A story without a portrait shows the person's initials, never a stock
  * photo: real headshots go into the Sanity `memberStory.portrait` field.
  */
@@ -25,7 +25,6 @@ const CURATED_STORIES: MemberStory[] = [
     role: 'Early Operator, ZeitAI and CDTM',
     quote:
       'START is where things actually happen. I co-founded ISAR Unfiltered, met people who think and move the way I do, and built a network that directly led me to where I am today: Early Operator at a YC-backed AI startup.',
-    portraitUrl: '/memberJourney/alumni/Elisa-opt.png',
   },
   {
     id: 'joshua-cornelius',
@@ -33,7 +32,6 @@ const CURATED_STORIES: MemberStory[] = [
     role: 'Co-Founder, Freeletics and CDTM',
     quote:
       'Before we founded Freeletics, START Munich - in addition to CDTM - gave my co-founder and me the ideal opportunity to make first contacts in the Munich startup scene.',
-    portraitUrl: '/memberJourney/alumni/JoshuaCornelius-opt.png',
   },
 ];
 

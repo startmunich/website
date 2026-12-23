@@ -149,3 +149,27 @@ test('YC Stories reaches the annual calendar', async ({ page }) => {
 
   expect(ycStories).toBeGreaterThan(0);
 });
+
+// #443: the 2027 Labs window, the Bay Area marks and the alumni without a
+// confirmed photo (initials, never a stock portrait).
+test('labs shows the 2027 application window', async ({ page }) => {
+  await page.goto('/labs');
+  await expect(
+    page.getByText('Applications open 15 March 2027 · Deadline 16 April 2027', { exact: false }),
+  ).toBeVisible();
+  await expect(page.locator('main')).not.toContainText('30 April 2026');
+});
+
+test('bay area names every visited company', async ({ page }) => {
+  await page.goto('/eventpage/bayarea#connections');
+  const marks = page.locator('#connections li img');
+  await expect(marks).toHaveCount(7);
+  await expect(page.locator('#connections img[alt="X, the moonshot factory"]')).toHaveCount(1);
+  await expect(page.locator('#connections img[alt^="Visited company"]')).toHaveCount(0);
+});
+
+test('member journey shows initials for alumni without a confirmed photo', async ({ page }) => {
+  await gotoSettled(page, '/member-journey');
+  await expect(page.getByText('Elisabeth Goebel').first()).toBeVisible();
+  await expect(page.locator('img[src*="Elisa-opt"], img[src*="JoshuaCornelius"]')).toHaveCount(0);
+});

@@ -31,9 +31,9 @@ const { props: mobileHero } = getImageProps({
 });
 
 const facts = [
-  { label: 'Date', value: rtssConfig.longDate },
-  { label: 'Doors', value: '17:00' },
-  { label: 'Venue', value: 'Freiheitshalle, Munich' },
+  { label: 'Next edition', value: rtssConfig.edition },
+  { label: 'Date', value: 'Coming soon' },
+  { label: 'Venue', value: 'Coming soon' },
   { label: 'Format', value: 'Pitches, keynote, panel' },
 ];
 
