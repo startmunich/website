@@ -45,6 +45,7 @@ export const VENDORED = [
   "**/components/mode-toggle.tsx",
   "**/components/theme-provider.tsx",
   "**/lib/fonts.ts",
+  "**/lib/grid.ts",
   "**/lib/utils.ts",
   "**/lib/highlighter.tsx",
   "**/hooks/use-mobile.ts",

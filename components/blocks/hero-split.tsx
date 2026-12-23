@@ -15,6 +15,8 @@ export type HeroAction = {
 }
 
 export type HeroSplitProps = Omit<React.ComponentProps<"section">, "title"> & {
+  /** A short sentence-case line above the headline: the programme, a date, a category. */
+  label?: React.ReactNode
   /** The claim, ≤ 8 words, sentence case. */
   title: React.ReactNode
   /** One paragraph, 20–35 words. */
@@ -23,8 +25,10 @@ export type HeroSplitProps = Omit<React.ComponentProps<"section">, "title"> & {
   actions?: HeroAction[]
   /** Proof under the fold line: a stat, a logo row. Spans the full width. */
   children?: React.ReactNode
-  /** A hairline frame with corner crosses around the hero. */
+  /** A hairline frame around the hero. */
   guides?: boolean
+  /** Plus signs on the frame's corners (with `guides`). Default `true`; the brand prefers `false`. */
+  crosses?: boolean
   /** `h1` on a page's first section (default), `h2` elsewhere. */
   as?: "h1" | "h2"
 }
@@ -43,6 +47,8 @@ function HeroSplit({
   actions = [],
   children,
   guides = false,
+  crosses = true,
+  label,
   as: Heading = "h1",
   className,
   ...props
@@ -55,7 +61,11 @@ function HeroSplit({
     >
       <div className="page-container relative">
         {guides && (
-          <GridGuides columns={1} crosses className="mx-(--page-margin)" />
+          <GridGuides
+            columns={1}
+            crosses={crosses}
+            className="mx-(--page-margin)"
+          />
         )}
         <div
           className={cn(
@@ -63,13 +73,20 @@ function HeroSplit({
             guides && "px-4 md:px-8"
           )}
         >
-          <Heading className="text-display-40 text-foreground md:text-display-56 lg:text-display-64 col-span-full lg:col-span-7">
-            {title}
-          </Heading>
+          <div className="col-span-full flex flex-col gap-4 lg:col-span-7">
+            {label && (
+              <p className="text-label-14 text-muted-foreground flex items-center gap-2 font-medium [&_svg]:size-4">
+                {label}
+              </p>
+            )}
+            <Heading className="text-display-40 text-foreground md:text-display-56 lg:text-display-64">
+              {title}
+            </Heading>
+          </div>
           {(Boolean(description) || actions.length > 0) && (
             <div className="col-span-full flex flex-col gap-8 lg:col-span-4 lg:col-start-9 lg:self-end">
               {description && (
-                <p className="text-copy-18 text-muted-foreground">
+                <p className="text-copy-18 text-muted-foreground max-w-[65ch]">
                   {description}
                 </p>
               )}

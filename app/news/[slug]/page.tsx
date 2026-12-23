@@ -2,10 +2,10 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 
-import { BackLink } from '@/components/site/back-link';
 import { Photo } from '@/components/site/photo';
 import { PostBody } from '@/components/site/post-body';
 import { TextLink } from '@/components/site/text-link';
+import { BackLink } from '@/components/ui/back-link';
 import { Container } from '@/components/ui/section';
 import { type SubBrand, ThemeScope } from '@/components/ui/theme-scope';
 import { OG_IMAGES } from '@/lib/metadata';

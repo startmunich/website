@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { PeopleGrid } from '@/components/blocks/people-grid';
-import { BackLink } from '@/components/site/back-link';
 import { EmbedHeightReporter } from '@/components/site/embed-height-reporter';
 import { Photo } from '@/components/site/photo';
+import { BackLink } from '@/components/ui/back-link';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { Section } from '@/components/ui/section';
 import { getMemberBatch } from '@/lib/members';

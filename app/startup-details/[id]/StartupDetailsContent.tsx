@@ -1,8 +1,8 @@
 import { ArticleLayout } from '@/components/blocks/article-layout';
 import { CtaBand } from '@/components/blocks/cta-band';
-import { BackLink } from '@/components/site/back-link';
 import { LogoImage } from '@/components/site/logo-image';
-import { PersonAvatar } from '@/components/site/person-avatar';
+import { BackLink } from '@/components/ui/back-link';
+import { PersonAvatar } from '@/components/ui/person-avatar';
 import { applicationsOpen } from '@/lib/applications';
 import type { Company } from '@/lib/types';
 
@@ -123,12 +123,7 @@ export default function StartupDetailsContent({ company }: { company: Company })
             <div className="not-prose mt-6 grid gap-4 sm:grid-cols-2">
               {company.founders.map((founder) => (
                 <div key={founder.name} className="flex items-center gap-4">
-                  <PersonAvatar
-                    name={founder.name}
-                    src={founder.imageUrl}
-                    size="lg"
-                    className="size-14"
-                  />
+                  <PersonAvatar name={founder.name} src={founder.imageUrl} size="xl" />
                   <div className="flex min-w-0 flex-col">
                     <span className="text-label-16 font-medium">
                       {founder.linkedinUrl ? (

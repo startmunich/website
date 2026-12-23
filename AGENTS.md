@@ -67,7 +67,7 @@ app/            Routes (App Router), layouts, API route handlers
 components/ui/  START Munich UI components and section primitives, vendored (never edit)
 components/blocks/ START Munich UI page blocks (header, footer, heroes, …), vendored (never edit)
 components/site/ Site components (chrome, logos, photos, microsite parts, post body…)
-components/logo.tsx, components/theme-provider.tsx, lib/fonts.ts, lib/utils.ts  Vendored too
+components/logo.tsx, components/theme-provider.tsx, lib/fonts.ts, lib/grid.ts, lib/utils.ts  Vendored too
 components/flare  WebGPU brand visual on the home page (vgpu)
 lib/            Data fetching, types, shared metadata, hooks
 sanity/         Sanity client (client.ts) and GROQ queries (queries.ts)
@@ -176,16 +176,17 @@ See `docs/ui.md` for the full reference. The short version:
 ### UI: START Munich UI
 
 UI comes from [START Munich UI](https://github.com/startmunich/ui) (`startmunich/ui`, docs at
-https://ui.startmunich.de, pinned to `#v3.1.0`), a private shadcn/ui registry (base-nova on **Base
+https://ui.startmunich.de, pinned to `#v3.2.2`), a private shadcn/ui registry (base-nova on **Base
 UI**, START CI tokens, Geist, Lucide, page blocks). **Read `.claude/skills/start-ui/SKILL.md` and
 `.claude/skills/start-brand/` before writing or reviewing UI**; `docs/ui.md` covers what this site
 adds on top (light/dark, sub-brand microsites, `components/site/`).
 
 - `components/ui/`, `components/blocks/`, `components/logo.tsx`, `components/theme-provider.tsx`,
-  `lib/fonts.ts`, `lib/utils.ts`, `eslint.ui.mjs`, the START Munich UI tokens in `app/globals.css`
-  and both skills are vendored from the registry: never edit them here. Fix things in
-  `startmunich/ui`, then update with `pnpm dlx shadcn@latest add startmunich/ui/<name> --overwrite`
-  (needs `gh auth login`). Check drift with `--diff`. ESLint and Prettier skip the vendored files.
+  `lib/fonts.ts`, `lib/grid.ts`, `lib/utils.ts`, `eslint.ui.mjs`, the START Munich UI tokens in
+  `app/globals.css` and both skills are vendored from the registry: never edit them here. Fix things
+  in `startmunich/ui`, then update with
+  `pnpm dlx shadcn@latest add startmunich/ui/<name> --overwrite` (needs `gh auth login`). Check
+  drift with `--diff`. ESLint and Prettier skip the vendored files.
 - Missing component? `pnpm dlx shadcn@latest add startmunich/ui/<name>`, never plain
   `shadcn add <name>` (that pulls stock shadcn, not START's).
 - Site-specific variants go in a wrapper in `components/site/`, not in `components/ui/` or
@@ -223,8 +224,9 @@ before committing.
 `scripts/generate-images.mjs` (or `pnpm images` alone), which writes WebP variants to the gitignored
 `public/_img/`, and the custom loader `lib/image-loader.ts` points `next/image` at them. Widths live
 in `lib/image-variants.json`; don't add sizes or formats elsewhere. Don't pre-compress `-opt` copies
-by hand any more. Remote images get `unoptimized={isRemoteImage(src)}` (from `@/lib/images`) and
-load from their origin. Never reintroduce `/_next/image` URLs.
+by hand (the old `compress-images` script is gone). Remote images get
+`unoptimized={isRemoteImage(src)}` (from `@/lib/images`) and load from their origin. Never
+reintroduce `/_next/image` URLs.
 
 ## Environment variables
 

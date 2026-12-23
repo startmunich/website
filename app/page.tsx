@@ -21,10 +21,10 @@ import { StatsRow } from '@/components/blocks/stats-row';
 import { EmbedHeightReporter } from '@/components/site/embed-height-reporter';
 import { LogoImage } from '@/components/site/logo-image';
 import { newsBentoItems } from '@/components/site/news-items';
-import { PersonAvatar } from '@/components/site/person-avatar';
 import { Photo } from '@/components/site/photo';
 import { SocialLinks } from '@/components/site/social-links';
 import { TextLink } from '@/components/site/text-link';
+import { PersonAvatar } from '@/components/ui/person-avatar';
 import { Section, SectionHeader } from '@/components/ui/section';
 import { applicationsOpen, NEXT_INTAKE } from '@/lib/applications';
 import { getAllMemberStories } from '@/lib/memberStories';
@@ -270,7 +270,8 @@ export default async function HomePage() {
             />
             <Bento
               columns={3}
-              className="md:max-lg:last-row-span-2 lg:last-row-span-3"
+              mediaAspect="4/3"
+              fillLastRow
               items={newsBentoItems(news.slice(0, 3))}
             />
             {news.length > 3 && <TextLink href="/news">All news</TextLink>}
@@ -284,7 +285,7 @@ export default async function HomePage() {
           quote={story.quote}
           name={story.name}
           role={story.role}
-          media={<PersonAvatar name={story.name} src={story.portraitUrl} className="size-14" />}
+          media={<PersonAvatar name={story.name} src={story.portraitUrl} size="xl" />}
         />
       )}
 
