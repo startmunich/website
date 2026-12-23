@@ -396,3 +396,6 @@ MobileBackups.trash
 .nfs*
 # noh.out
 nohup.out
+
+# Build-time image variants (scripts/generate-images.mjs)
+/public/_img/
