@@ -1,8 +1,8 @@
 # UI
 
 The START Munich site is built on [START Munich UI](https://github.com/startmunich/ui) (private,
-docs at https://ui.startmunich.de, pinned to `v3.1.0`): a shadcn/ui registry with the START CI
-colours, the Geist type family, the `base-nova` components on Base UI, page sections and 22 page
+docs at https://ui.startmunich.de, pinned to `v3.2.2`): a shadcn/ui registry with the START CI
+colours, the Geist type family, the `base-nova` components on Base UI, page sections and 23 page
 blocks. This page is the website's reference on top of it. The brand rules (voice, one pink action
 per view, type, motion, photography, the review checklist) are in `.claude/skills/start-brand/`; the
 component rules are in `.claude/skills/start-ui/SKILL.md`. Both are installed from the registry.
@@ -21,6 +21,7 @@ All tokens live in [`app/globals.css`](../app/globals.css):
    `startmunich/ui`, then reinstall `startmunich/ui/base`.
 2. **Website layer** (end of the file): `--scrim` / `--scrim-foreground` for text over photography,
    `text-linkedin` / `text-instagram` for the two social marks, and the sub-brand body colours.
+   Nothing else: no block overrides.
 
 ### Type
 
@@ -49,15 +50,16 @@ Every page has to hold from 320 to 2560px; `pnpm audit:responsive` checks it (se
 
 - Headings balance and copy pretty-wraps from the base styles; keep proper names together with a
   non-breaking space (`'Y\u00a0Combinator'`) rather than `<br>`.
-- Grids never end on one lone item. Peer cards and photos: `last-row-span-2` / `last-row-span-3`
-  behind the breakpoints where the grid has that many columns
-  (`md:max-lg:last-row-span-2 lg:last-row-span-3`). Ruled logo walls with a data-driven count:
-  `spanRest(index, count, { base: 2, sm: 3, lg: 6 })` from `@/lib/grid` on each item. People grids
-  are the exception: portraits keep their size.
+- Grids never end on one lone item. Peer cards and photos: the registry's `last-row-span-2` / `-3` /
+  `-4` utilities behind the breakpoints where the grid has that many columns
+  (`md:max-lg:last-row-span-2 lg:last-row-span-3`); a `Bento` takes `fillLastRow` (with
+  `mediaAspect` so the widened card keeps the row's height). Ruled logo walls with a data-driven
+  count: `spanRest(index, count, { base: 2, sm: 3, lg: 6 })` from `@/lib/grid` (the registry `grid`
+  item) on each item. People grids are the exception: portraits keep their size.
 - Text that runs across a full grid keeps a measure (`max-w-[65ch]`).
-- The end of `app/globals.css` holds marked workarounds for START Munich UI blocks that don't reflow
-  cleanly yet (split section headers, stats rows, large stats, the hero lead, the footer links).
-  Remove each once the registry fixes it.
+- Block reflow (split section headers, stats rows, large stats, the hero lead, the footer links) is
+  the registry's job. When a block doesn't reflow cleanly, fix it in `startmunich/ui` rather than
+  adding a CSS override to `app/globals.css`.
 
 ### Colour
 
@@ -99,16 +101,17 @@ main site; only the palette changes. Microsites stay dark whatever the visitor p
 
 ### Vendored from the registry (never edit)
 
-- `components/ui/`: base-nova components, `section.tsx`, `theme-switcher.tsx`, `stat.tsx`, …
-- `components/blocks/`: the 22 page blocks (`site-header`, `site-footer`, `announcement`,
+- `components/ui/`: base-nova components, `section.tsx`, `theme-switcher.tsx`, `stat.tsx`,
+  `back-link.tsx` (`BackLink` on detail pages), `person-avatar.tsx` (`PersonAvatar`, `initials`), …
+- `components/blocks/`: the 22 page blocks used here (`site-header`, `site-footer`, `announcement`,
   `hero-split`, `hero-centered`, `logo-wall`, `feature-grid`, `bento`, `stats-row`, `quote`,
   `testimonial-grid`, `split-showcase`, `cta-band`, `event-list`, `people-grid`, `plan-comparison`,
   `news-list`, `article-layout`, `faq`, `microsite-header`, `microsite-footer`, `framed-video`).
 - Every block link and action takes `external` (new tab, ↗) and `linkProps`: analytics tags go there
   (`linkProps: trackClick('ticket_cta_clicked', { page, location })`), never into a fork of the
   block. Inside `ArticleLayout`, wrap embedded components in `not-prose`.
-- `components/logo.tsx`, `components/theme-provider.tsx`, `lib/fonts.ts`, `lib/utils.ts`,
-  `eslint.ui.mjs`, `.claude/skills/start-ui`, `.claude/skills/start-brand`.
+- `components/logo.tsx`, `components/theme-provider.tsx`, `lib/fonts.ts`, `lib/grid.ts`,
+  `lib/utils.ts`, `eslint.ui.mjs`, `.claude/skills/start-ui`, `.claude/skills/start-brand`.
 
 ```bash
 pnpm dlx shadcn@latest add startmunich/ui/<name>              # add one
@@ -127,7 +130,7 @@ files.
 | `LogoImage`           | Third-party logos, monochrome, with a name fallback                |
 | `Photo`               | Framed `next/image` fill box for photography                       |
 | `newsBentoItems`      | News items as `bento` cards (internal posts, external links ↗)     |
-| `EventTile`           | Compact event card (square Luma cover, thumbnail row on phones)    |
+| `toEventListItem`     | A `StartEvent` as an `event-list` item (`variant="compact"`)       |
 | `microsite.tsx`       | START parts of the microsite header/footer blocks                  |
 | `TextLink`            | Inline "Explore →" style links                                     |
 | `MarkField`           | Sparse START emblem field behind centred heroes                    |

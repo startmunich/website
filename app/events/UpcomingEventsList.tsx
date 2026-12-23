@@ -3,7 +3,8 @@
 import { ChevronDownIcon } from 'lucide-react';
 import { useState } from 'react';
 
-import { EventTile } from '@/components/site/event-tile';
+import { EventList } from '@/components/blocks/event-list';
+import { toEventListItem } from '@/components/site/event-items';
 import { Button } from '@/components/ui/button';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import type { StartEvent } from '@/lib/eventTypes';
@@ -34,16 +35,19 @@ export default function UpcomingEventsList({ events }: { events: StartEvent[] })
 
   return (
     <div data-testid="upcoming-events" className="flex flex-col gap-6">
-      <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {events.map((event, index) => (
-          <EventTile
-            key={event.id}
-            event={event}
-            data-testid="upcoming-event"
-            className={cn(!showAll && index >= MOBILE_LIMIT && 'hidden sm:block')}
-          />
-        ))}
-      </ul>
+      <EventList
+        variant="compact"
+        filters={false}
+        search={false}
+        events={events.map((event, index) =>
+          toEventListItem(event, {
+            itemProps: {
+              'data-testid': 'upcoming-event',
+              className: cn(!showAll && index >= MOBILE_LIMIT && 'hidden sm:block'),
+            },
+          }),
+        )}
+      />
 
       {!showAll && events.length > MOBILE_LIMIT && (
         <Button

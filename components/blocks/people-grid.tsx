@@ -1,7 +1,7 @@
 import type * as React from "react"
 
 import { cn } from "@/lib/utils"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { PersonAvatar } from "@/components/ui/person-avatar"
 import { type LinkAttributes, SmartLink } from "@/components/ui/smart-link"
 
 export type Person = {
@@ -20,13 +20,6 @@ export type PeopleGridProps = Omit<React.ComponentProps<"ul">, "children"> & {
   people: Person[]
   columns?: 2 | 3 | 4 | 6
 }
-
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .map((part) => part[0])
-    .slice(0, 2)
-    .join("")
 
 /**
  * People as round portraits with name and role: boards, teams, advisors,
@@ -56,14 +49,7 @@ function PeopleGrid({
       {people.map((person) => {
         const body = (
           <>
-            <Avatar className="size-20 md:size-24">
-              {person.image && <AvatarImage src={person.image} alt="" />}
-              <AvatarFallback>
-                <span className="text-heading-20 text-muted-foreground">
-                  {initials(person.name)}
-                </span>
-              </AvatarFallback>
-            </Avatar>
+            <PersonAvatar name={person.name} src={person.image} size="2xl" />
             <div className="flex flex-col gap-0.5">
               <span className="text-label-14 text-foreground font-medium underline-offset-4 group-hover:underline">
                 {person.name}

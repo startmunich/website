@@ -79,9 +79,12 @@ export function FlagshipEvents() {
             href={item.link.href}
             external={'external' in item.link}
             className="mt-auto self-start"
-            aria-label={`${item.link.label}${'external' in item.link ? ' (opens in a new tab)' : ''}`}
           >
             Learn more
+            {/* The visible text stays at the start of the name (WCAG 2.5.3). */}
+            <span className="sr-only">
+              {` about ${item.link.label}${'external' in item.link ? ' (opens in a new tab)' : ''}`}
+            </span>
           </TextLink>
         </li>
       ))}

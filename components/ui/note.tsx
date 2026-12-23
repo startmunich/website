@@ -9,7 +9,7 @@ import type * as React from "react"
 
 import { cn } from "@/lib/utils"
 
-const noteVariants = cva(
+const noteCva = cva(
   "flex w-full flex-wrap items-start gap-x-3 gap-y-2 rounded-lg px-3 py-2.5 text-copy-14 [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:shrink-0",
   {
     variants: {
@@ -36,6 +36,13 @@ const noteVariants = cva(
     defaultVariants: { variant: "default", fill: false },
   }
 )
+
+/**
+ * cva only concatenates, so the default outline's `border-border` would sit next to
+ * `border-current/30` and the CSS would pick one. Merge through START's `cn` so
+ * `noteVariants(…)` is correct on its own.
+ */
+const noteVariants: typeof noteCva = (props) => cn(noteCva(props))
 
 const ICONS = {
   default: InfoIcon,

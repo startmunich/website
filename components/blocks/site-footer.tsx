@@ -39,9 +39,12 @@ export type SiteFooterProps = Omit<
 
 function FooterLink({
   link,
+  inline = false,
   className,
 }: {
   link: SiteFooterLink
+  /** Sitemap links: inline, so a wrapped label keeps its ↗ after the last word. */
+  inline?: boolean
   className?: string
 }) {
   return (
@@ -53,7 +56,10 @@ function FooterLink({
     >
       {link.label}
       {link.external && (
-        <ArrowUpRightIcon aria-hidden="true" className="size-3.5" />
+        <ArrowUpRightIcon
+          aria-hidden="true"
+          className={cn("size-3.5", inline && "ml-1 inline align-[-0.125em]")}
+        />
       )}
     </SmartLink>
   )
@@ -98,8 +104,15 @@ function SiteFooter({
               </p>
               <ul className="flex flex-col gap-3">
                 {column.links.map((link) => (
-                  <li key={`${link.label}-${link.href}`}>
-                    <FooterLink link={link} className={linkClass} />
+                  <li
+                    key={`${link.label}-${link.href}`}
+                    className="text-label-14"
+                  >
+                    <FooterLink
+                      link={link}
+                      inline
+                      className="text-label-14 text-muted-foreground hover:text-foreground transition-colors"
+                    />
                   </li>
                 ))}
               </ul>

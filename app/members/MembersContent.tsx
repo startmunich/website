@@ -59,8 +59,7 @@ export default async function MembersContent() {
         title="START Munich members"
         description="The students building Munich's next companies: 70+ active members and 600+ alumni from TUM, LMU, HM and other universities."
         guides
-        // Light guide lines only: hide the block's corner crosses (hero-centered has no prop for it yet).
-        className="[&_[data-slot=grid-guides]>span]:hidden"
+        crosses={false}
       />
 
       <Section id="community" divider>
@@ -91,20 +90,26 @@ export default async function MembersContent() {
                 <h3 className="text-label-16 font-medium text-foreground">{group.title}</h3>
                 <dl className="flex flex-col gap-4">
                   {group.rows.map((row) => (
-                    <div key={row.label} className="flex flex-col gap-2">
-                      <div className="flex items-baseline justify-between gap-4">
-                        <dt className="min-w-0 text-copy-14 text-muted-foreground">{row.label}</dt>
-                        <dd className="text-label-14-mono text-foreground tabular-nums">
-                          {row.value}%
-                        </dd>
-                      </div>
-                      <div aria-hidden="true" className="h-1 rounded-full bg-muted">
-                        <div
-                          className="h-full rounded-full bg-foreground"
-                          // Runtime width: the share this row represents.
-                          style={{ width: `${row.value}%` }}
-                        />
-                      </div>
+                    // A `<dl>` may only hold `dt`/`dd` groups in one `div`, so the bar sits inside
+                    // the `dd` and is pinned under the row (pb-3 = the old gap-2 plus the h-1 bar).
+                    <div
+                      key={row.label}
+                      className="relative flex items-baseline justify-between gap-4 pb-3"
+                    >
+                      <dt className="min-w-0 text-copy-14 text-muted-foreground">{row.label}</dt>
+                      <dd className="text-label-14-mono text-foreground tabular-nums">
+                        {row.value}%
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-0 bottom-0 h-1 rounded-full bg-muted"
+                        >
+                          <span
+                            className="block h-full rounded-full bg-foreground"
+                            // Runtime width: the share this row represents.
+                            style={{ width: `${row.value}%` }}
+                          />
+                        </span>
+                      </dd>
                     </div>
                   ))}
                 </dl>

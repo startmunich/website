@@ -2,15 +2,63 @@ import type * as React from "react"
 
 import { cn } from "@/lib/utils"
 
+type Breakpoint = "base" | "sm" | "md" | "lg" | "xl"
+
+/** Guide columns per screen size, e.g. `{ base: 1, lg: 2 }`; a size inherits from the one below. */
+export type GridGuidesColumns = Partial<Record<Breakpoint, number>> & {
+  base: number
+}
+
+const BREAKPOINTS: Breakpoint[] = ["base", "sm", "md", "lg", "xl"]
+
+// Literal class names, so Tailwind sees every one. A layer is visible from its
+// breakpoint until the next one that sets a different count.
+const HIDE_BELOW: Record<Breakpoint, string> = {
+  base: "",
+  sm: "max-sm:hidden",
+  md: "max-md:hidden",
+  lg: "max-lg:hidden",
+  xl: "max-xl:hidden",
+}
+const HIDE_FROM: Record<Breakpoint, string> = {
+  base: "",
+  sm: "sm:hidden",
+  md: "md:hidden",
+  lg: "lg:hidden",
+  xl: "xl:hidden",
+}
+
+/** `{ base: 1, lg: 2 }` → one layer per distinct count with the classes that show it. */
+function columnLayers(columns: GridGuidesColumns) {
+  const layers: { count: number; from: Breakpoint; until?: Breakpoint }[] = []
+  for (const bp of BREAKPOINTS) {
+    const count = columns[bp]
+    if (count === undefined) continue
+    const last = layers.at(-1)
+    if (last?.count === count) continue
+    if (last) last.until = bp
+    layers.push({ count, from: bp })
+  }
+  return layers.map((layer) => ({
+    count: layer.count,
+    className: cn(
+      HIDE_BELOW[layer.from],
+      layer.until && HIDE_FROM[layer.until]
+    ),
+  }))
+}
+
 /**
  * Hairline guides on the real layout columns, drawn behind a hero or a feature
  * band: the structure made visible, never wallpaper. Put it as the first child
  * of a `relative` element whose content follows the same columns
  * (`grid-page`, or `columns` equal cells).
  *
- * Defaults to the page grid (4 columns, 6 from md, 12 from lg). `crosses` marks
- * the outer corners with small plus signs. Decorative: `aria-hidden`, no
- * pointer events. At most one per view, never nested.
+ * Defaults to the page grid (4 columns, 6 from md, 12 from lg). `columns`
+ * takes a fixed count or one per screen size (`{ base: 1, lg: 2 }` for a
+ * sign-in page that splits from lg). `crosses` marks the outer corners with
+ * small plus signs. Decorative: `aria-hidden`, no pointer events. At most one
+ * per view, never nested.
  */
 function GridGuides({
   columns,
@@ -20,16 +68,21 @@ function GridGuides({
   className,
   ...props
 }: Omit<React.ComponentProps<"div">, "children"> & {
-  /** A fixed column count; omit for the responsive page grid. */
-  columns?: number
+  /** A column count, or one per screen size; omit for the responsive page grid. */
+  columns?: number | GridGuidesColumns
   /** Horizontal bands (1 = just the top and bottom edges). */
   rows?: number
   /** Plus signs at the four outer corners. */
   crosses?: boolean
   dashed?: boolean
 }) {
-  const count = columns ?? 12
   const line = dashed ? "border-dashed" : "border-solid"
+  const layers =
+    columns === undefined
+      ? [{ count: 12, className: undefined, page: true }]
+      : typeof columns === "number"
+        ? [{ count: columns, className: undefined, page: false }]
+        : columnLayers(columns).map((layer) => ({ ...layer, page: false }))
 
   return (
     <div
@@ -41,24 +94,32 @@ function GridGuides({
       )}
       {...props}
     >
-      <div
-        className={cn(
-          "absolute inset-0 grid border-x",
-          line,
-          columns
-            ? undefined
-            : "grid-cols-4 md:grid-cols-6 lg:grid-cols-12 max-md:[&>*:nth-child(n+5)]:hidden md:max-lg:[&>*:nth-child(n+7)]:hidden"
-        )}
-        style={
-          columns
-            ? { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }
-            : undefined
-        }
-      >
-        {Array.from({ length: count }, (_, index) => (
-          <div key={index} className={cn("border-l first:border-l-0", line)} />
-        ))}
-      </div>
+      {layers.map((layer, layerIndex) => (
+        <div
+          key={layerIndex}
+          className={cn(
+            "absolute inset-0 grid border-x",
+            line,
+            layer.page &&
+              "grid-cols-4 md:grid-cols-6 lg:grid-cols-12 max-md:[&>*:nth-child(n+5)]:hidden md:max-lg:[&>*:nth-child(n+7)]:hidden",
+            layer.className
+          )}
+          style={
+            layer.page
+              ? undefined
+              : {
+                  gridTemplateColumns: `repeat(${layer.count}, minmax(0, 1fr))`,
+                }
+          }
+        >
+          {Array.from({ length: layer.count }, (_, index) => (
+            <div
+              key={index}
+              className={cn("border-l first:border-l-0", line)}
+            />
+          ))}
+        </div>
+      ))}
       <div
         className="absolute inset-0 grid"
         style={{ gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }}

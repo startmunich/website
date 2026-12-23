@@ -49,7 +49,7 @@ function Announcement({
           {badge}
         </span>
       )}
-      <span className="text-label-14 text-foreground">{text}</span>
+      <span className="text-label-14 text-foreground text-balance">{text}</span>
       {link && (
         <SmartLink
           href={link.href}

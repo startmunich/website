@@ -15,6 +15,7 @@ https://ui.startmunich.de/brand#blocks.
 | People (team, board) | site-header · hero-centered · people-grid (one per group, under SectionHeader) · site-footer                                                   |
 | Partners             | site-header · hero-split · logo-wall grid · plan-comparison · testimonial-grid · faq · cta-band · site-footer                                  |
 | Article              | site-header · article-layout · site-footer                                                                                                     |
+| App sign-in / 404    | auth-shell › AuthMessage (or a sign-in form beside a photo, on `GridGuides`)                                                                   |
 | Event microsite      | ThemeScope(theme) › microsite-header · hero-split or framed-video hero · feature-grid · event-list · faq · microsite-footer                    |
 | Product app screen   | sidebar · page title `text-heading-24` + actions (`contrast`) · StatGroup · table/chart in `material-base`                                     |
 
@@ -48,13 +49,19 @@ with `Section divider` or plain space, never coloured bands.
 | `microsite-header` | One-page event or programme microsites, in a `ThemeScope`   | The main site: `site-header`. Apps: `sidebar`            |
 | `microsite-footer` | With `microsite-header`                                     | The main site: `site-footer`                             |
 | `framed-video`     | A silent hero or showcase film, with its pause control      | Talks, anything with sound: a player with captions       |
+| `auth-shell`       | Sign-in, no-access, not-found and invite pages of an app    | The app itself: `sidebar`. Marketing: `site-header`      |
 
 Every link and action in a block takes `external` (new tab, ↗) and `linkProps` (`data-*` analytics
 hooks, `onClick`, `prefetch`, `target`/`rel`): wire analytics through them, never by forking a
 block. Lists keyed by `id` where names can repeat (`people-grid`, `bento`, `stats-row`). `faq` takes
 `defaultValue` and an optional `media`; `split-showcase` fades its media only with `fade`;
-`event-list` items take an `image`, `itemProps` (e.g. `data-testid`) and an optional `link`; inside
-`article-layout` wrap components in `not-prose`.
+`event-list` items take an `image`, `place`, `itemProps` (e.g. `data-testid`) and an optional
+`link`; `event-list variant="compact"` is the square-cover tile grid (four columns), and
+`filters={false} search={false}` drops the filter row. `hero-split` takes a `label` above the
+headline; both heroes take `crosses={false}` to draw `guides` without corner crosses (the preferred
+look). `bento` takes `mediaAspect` (media fills a fixed ratio; wide and row-filling cards keep the
+row's height) and `fillLastRow`. `article-layout` takes a `back` slot (a `BackLink`) and breadcrumb
+`icon`s; inside it wrap components in `not-prose`.
 
 ## Primitives (components/ui)
 
@@ -64,7 +71,9 @@ feature band), `Stat` / `StatGroup` (app KPIs; 1–5 columns, per size with
 `Note` (inline callouts; not toasts; `role="status"` for persistent warnings), `Snippet` (commands;
 `agentPrompt` adds "Copy for agent"), `MiddleTruncate` (ids, URLs), `ThemeSwitcher` (footer, mobile
 menu, settings only), `ThemeScope` (a sub-brand subtree, its popups included), `SmartLink` (your own
-link lists, same `external` / `linkProps` contract as the blocks).
+link lists, same `external` / `linkProps` contract as the blocks), `BackLink` (once, above a detail
+page's title), `SectionLink` ("See all" in a panel header), `PersonAvatar` (every portrait of a
+person; initials, never a stock image).
 
 ## Anatomy of a section
 

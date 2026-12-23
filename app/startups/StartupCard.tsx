@@ -4,9 +4,9 @@ import Link from 'next/link';
 import posthog from 'posthog-js';
 
 import { LogoImage } from '@/components/site/logo-image';
-import { PersonAvatar } from '@/components/site/person-avatar';
 import { AvatarGroup } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
+import { PersonAvatar } from '@/components/ui/person-avatar';
 import type { Company } from '@/lib/types';
 import { cn } from '@/lib/utils';
 

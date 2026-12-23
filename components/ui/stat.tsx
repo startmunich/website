@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 const UNIT_SIZE = {
   sm: "text-label-14",
   default: "text-label-16",
-  lg: "text-heading-24",
+  lg: "text-heading-20 sm:text-heading-24",
   xl: "text-heading-24 md:text-heading-32",
 } as const
 
@@ -15,7 +15,7 @@ const statValueVariants = cva("text-foreground tabular-nums", {
     size: {
       sm: "text-heading-24",
       default: "text-heading-32",
-      lg: "text-display-48",
+      lg: "text-display-40 sm:text-display-48",
       xl: "text-display-48 md:text-display-72",
     },
   },
@@ -217,6 +217,10 @@ function resolveColumns(columns: StatGroupColumns) {
  * `columns` (2–5) from `md`. Pass `{ mobile, tablet, desktop, wide }` to set
  * each size. When the last row is short, its last stat spans the rest of the
  * row, so there is never an empty cell.
+ *
+ * The cells have no fill of their own: they sit on whatever surface the group
+ * is on (the page, a card, a popover), like `grid-ruled`. Cells are 16px
+ * padded on phones, 24px from `sm`.
  */
 function StatGroup({
   columns = 4,
@@ -239,7 +243,7 @@ function StatGroup({
     <div
       data-slot="stat-group"
       className={cn(
-        "bg-border shadow-border *:bg-background grid gap-px overflow-hidden rounded-xl *:p-6",
+        "grid-ruled overflow-hidden rounded-xl *:p-4 sm:*:p-6",
         classes,
         className
       )}

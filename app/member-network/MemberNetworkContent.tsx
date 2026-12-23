@@ -36,8 +36,7 @@ export default async function MemberNetworkContent() {
         title="Where our members work"
         description="The companies where START Munich members and alumni build their careers, from venture capital firms to global tech companies."
         guides
-        // Light guide lines only: hide the block's corner crosses (hero-centered has no prop for it yet).
-        className="[&_[data-slot=grid-guides]>span]:hidden"
+        crosses={false}
       />
 
       <Section aria-label="Companies by sector">
