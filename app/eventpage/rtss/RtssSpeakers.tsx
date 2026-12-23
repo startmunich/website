@@ -58,8 +58,6 @@ export default function RtssSpeakers() {
 
 function PersonCard({ person }: { person: (typeof speakersAndJury)[number] }) {
   const portrait = rtssImage(person.image);
-  // These WebP portraits are already compressed and can be served directly.
-  const unoptimized = person.image.endsWith('.webp');
 
   return (
     <div className="flex flex-col gap-3">
@@ -70,7 +68,6 @@ function PersonCard({ person }: { person: (typeof speakersAndJury)[number] }) {
         >
           <Image
             src={portrait}
-            unoptimized={unoptimized}
             alt={person.name}
             fill
             sizes="(max-width: 767px) 45vw, (max-width: 1023px) 30vw, 260px"
@@ -82,7 +79,6 @@ function PersonCard({ person }: { person: (typeof speakersAndJury)[number] }) {
           <div className="flex items-center gap-4 pr-10">
             <Image
               src={portrait}
-              unoptimized={unoptimized}
               alt=""
               width={52}
               height={52}

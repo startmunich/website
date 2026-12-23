@@ -234,8 +234,8 @@ Three things to know when editing this code:
 
 - `lib/events.ts` is the only place that fetches events. `lib/eventCalendar.ts` holds the pure
   marker/legend/statistics helpers and is what the unit tests cover.
-- Event covers come from `images.lumacdn.com`, which **must** stay in the `remotePatterns` allowlist
-  in `next.config.js` — without it the upcoming-events images silently fail to load.
+- Event covers come straight from `images.lumacdn.com` (`unoptimized`, see "Images" under
+  Deployment).
 - The annual strip is windowed on the **calendar year**, shared by the marker builder and the fetch
   (`calendarYearWindow`), so the strip and the hero statistics always describe the same period.
 
@@ -393,10 +393,24 @@ hosting dependency.
 Vercel, connected to the GitHub repo. There is no `vercel.json` — routing, the permanent `/home`
 redirect and the image configuration all live in `next.config.js`.
 
-Next.js image optimization is restricted to an explicit `remotePatterns` allowlist
-(`ndb.startmunich.de`, `ui-avatars.com`, Unsplash, the object storage host, LinkedIn media). New
-image hosts must be added there. Output is WebP-only with a one-year `minimumCacheTTL` — a
-deliberate cost trade-off (each additional format is billed as a separate transformation).
+### Images
+
+Nothing uses Vercel's image optimiser: the Hobby quota (5K transformations a month) ran out (#442).
+Instead:
+
+- **Add an image to `public/` and it's processed at build.** `pnpm build` first runs
+  `scripts/generate-images.mjs` (also `pnpm images`), which writes WebP variants of every JPEG, PNG,
+  WebP and AVIF in `public/` to `public/_img/` (gitignored) at 384, 640, 1080, 1920 and 2560px wide,
+  never upscaling. Encodes are cached by content hash in `.next/cache/images`, which Vercel keeps
+  between builds, so only new or changed images are encoded.
+- `lib/image-loader.ts` is the `next/image` loader (`images.loaderFile`). It maps a local `src` and
+  width to the nearest variant (`/home/photo.jpg` → `/_img/home/photo.jpg.1080.webp`), returns SVGs
+  and GIFs unchanged and sizes Sanity CDN images with Sanity's own `?w=&auto=format`. Under
+  `pnpm dev` it serves the original file, so no generation is needed.
+- Remote images (Sanity, Luma, members platform) are rendered `unoptimized` via `isRemoteImage()`
+  and load from their origin. The loader doesn't check hosts, so a new host needs no config.
+- `/_next/image` is switched off (`localPatterns: []`, `remotePatterns: []`). The widths live in
+  `lib/image-variants.json`, shared by the loader, the generator and `next.config.js`.
 
 Analytics requests are rewritten to the EU PostHog endpoints from the browser, so no
 `api.east-*.posthog.com` calls leave the EU.
