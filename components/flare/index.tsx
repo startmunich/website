@@ -10,8 +10,8 @@
  *  - the vignette blends into `background` (the page background) instead of
  *    black, so the panel has no hard edge;
  *  - the mark is the round icon below the `sm` breakpoint and the wordmark from
- *    tablet width up, because the panel is still a 1:1 square there and the 80:36
- *    wordmark reads as a sliver in a phone-sized one;
+ *    tablet width up, because the 80:36 wordmark reads as a sliver in the small
+ *    4:3 panel a phone gets;
  *  - the mark constants come from `./logo-variants`, which imports neither `vgpu`
  *    nor the shaders, so the lazy `./renderer` import really does keep the GPU
  *    bundle out of the homepage's critical path. Importing them from `./pipeline`
@@ -208,8 +208,11 @@ export function LogoFlare() {
         className={cn(
           // No `touch-none` here: the canvas covers the whole panel, and
           // `touch-action: none` would stop a finger drag from scrolling the page
-          // across the whole square. The renderer ignores touch pointers anyway.
-          'block h-full w-full',
+          // across the whole panel. The renderer ignores touch pointers anyway.
+          // Absolute, so its backing-store size never feeds back into the panel's
+          // height: beside the chapter list the panel takes the list's height and
+          // the renderer's ResizeObserver follows it.
+          'absolute inset-0 block size-full',
           FADE_CLASSES,
           status === 'ready' ? 'opacity-100' : 'pointer-events-none opacity-0',
         )}
