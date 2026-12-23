@@ -23,8 +23,10 @@ for (const path of pages) {
         const root = section.querySelector<HTMLElement>('[data-slot="grid-guides"]')!;
         const frame = root.getBoundingClientRect();
         const style = document.createElement('style');
+        // Vercel previews overlay their toolbar (`vercel-live-feedback`) on the
+        // viewport's bottom-right corner; production has none, so hide it.
         style.textContent =
-          '[data-slot="grid-guides"], [data-slot="grid-guides"] * { pointer-events: auto !important; }';
+          '[data-slot="grid-guides"], [data-slot="grid-guides"] * { pointer-events: auto !important; } vercel-live-feedback { display: none !important; }';
         document.head.append(style);
         const result = [
           ...root.querySelectorAll<HTMLElement>('[data-slot="grid-guides-cross"]'),
