@@ -1,0 +1,35 @@
+name: Bug
+description: A page on startmunich.de renders, links or behaves wrongly.
+labels: [bug]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: Page
+      placeholder: https://www.startmunich.de/events
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw and what you expected. Browser, screen width, light or dark mode? Screenshots help. No tokens, emails or member data.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce
+      placeholder: |
+        1. Open /events at 390px
+        2. …
+  - type: dropdown
+    id: source
+    attributes:
+      label: Where does the wrong content come from (if you know)?
+      options:
+        - Not sure
+        - Code in this repo
+        - Sanity content (edit in Sanity Studio)
+        - Members platform (people, boards, batches)
+        - Luma (events)

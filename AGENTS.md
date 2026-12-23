@@ -14,6 +14,11 @@ only for the waitlist write (see "The waitlist exception" below).
   them before touching any UI; see "UI: START Munich UI" below.
 - `CLAUDE.md` only imports this file; keep agent instructions here. `.claude/settings.json`
   pre-approves the check commands below.
+- `.agents/skills/` holds third-party agent skills (SEO/AEO, web performance, Turnstile), pinned by
+  hash in `skills-lock.json` and refreshed weekly by `.github/workflows/update-skills.yml`. Don't
+  edit them by hand.
+- **This repo is public.** Issues, PRs, commit messages, screenshots and logs are world-readable: no
+  secrets, env values, member data or internal details in any of them.
 
 ## Commands
 
@@ -42,15 +47,17 @@ pnpm start                  # serve the production build
 
 ### Before you open a PR
 
-These are what CI runs (`.github/workflows/quality.yml`), in fail-fast order. They must all pass
-locally, along with the unit tests and a production build for anything that touches pages:
+These are what CI runs (`.github/workflows/quality.yml`, the `quality` check), in fail-fast order,
+plus a production build. They must all pass locally before you push:
 
 ```bash
 pnpm format:check && pnpm typecheck && pnpm lint && pnpm test && pnpm build
 ```
 
-CI additionally runs `commitlint` on every commit message and `pnpm package-manager:check`, so
-commit messages must be Conventional Commits (`feat(startups): ...`, `fix: ...`).
+CI additionally runs `commitlint` on every commit message and `pnpm package-manager:check`, and
+`.github/workflows/pr-title.yml` (the `pr-title` check) lints the PR title with the same config,
+because the title becomes the squash commit. Commit messages and PR titles must be Conventional
+Commits (`feat(startups): ...`, `fix: ...`).
 
 ## Project layout
 
@@ -95,9 +102,9 @@ platform or Luma. Conventions to copy from `lib/sanityContent.ts` and `app/api/*
   `->field` in filters — that resolves references per candidate document. Use `_ref` instead.
 - ISR is one hour everywhere: `export const revalidate = 3600` on the route/segment, and
   `next: { revalidate: 3600 }` on the `fetch` itself.
-- Data-driven pages (`/startups`, `/members`, `/about-us`, `/partners`, `/events`, `/labs`,
-  `/member-network`, `/member-journey`) opt out of static rendering with
-  `export const dynamic = 'force-dynamic'`.
+- Data-driven pages (`/startups`, `/members`, `/members/[batch]`, `/about-us`, `/partners`,
+  `/events`, `/labs`, `/member-network`, `/member-journey`, `/news/[slug]`) opt out of static
+  rendering with `export const dynamic = 'force-dynamic'`.
 - **Degrade to empty rather than throwing** so a misconfigured preview build still renders. This is
   deliberate — do not "fix" it by crashing.
 - API handlers wrap upstream calls in `try/catch` and map failures to JSON with a sensible status
@@ -234,9 +241,9 @@ Playwright is the e2e suite (`tests/e2e/`), and `vitest` runs the unit tests in 
 (`pnpm test`) — see `vitest.config.mts`. `tests/e2e/smoke.spec.ts` is deliberately narrow (2xx +
 visible main landmark per key route): it catches broken SSR, failed builds and routing breakage, but
 will not fail on content changes. Add per-page specs under `tests/e2e/` when a change needs real
-assertions. Locally, start `pnpm dev` yourself first; in CI the suite runs against a Vercel preview
-via `PLAYWRIGHT_TEST_BASE_URL`. Data-dependent specs must accept both branches, because CI
-configures no event source and takes the empty/Luma-fallback path.
+assertions. Locally, start `pnpm dev` (or `pnpm build && pnpm start`) yourself first; in CI the
+suite runs against a Vercel preview via `PLAYWRIGHT_TEST_BASE_URL`. Data-dependent specs must accept
+both branches, because CI configures no event source and takes the empty/Luma-fallback path.
 
 ### Responsive check
 
@@ -259,11 +266,49 @@ routes go into its `ROUTES`.
   bumps are the only exemption (`chore(deps)`, `fix(deps)`, and the `build`/`ci`/`*-dev` variants).
 - Husky's `pre-commit` runs lint-staged (ESLint `--fix` + Prettier) on staged files only — unstaged
   breakage will still fail CI.
-- Open PRs against `main`. The `main branch protection` ruleset gates it: the required checks are
-  `quality`, `e2e`, and `Vercel`, and merge commits are disallowed — use squash or rebase. No human
-  review is required (`required_approving_review_count` is 0), so don't wait on an approval.
+- Open PRs against `main` with `.github/pull_request_template.md` filled in: what and why, how it
+  was verified, and `Closes #N` for every issue it finishes. The title is a Conventional Commit; it
+  becomes the squash commit.
+- The `main branch protection` ruleset gates `main`: the required checks are `quality`, `e2e` and
+  `Vercel`, the branch must be up to date with `main`, review threads must be resolved, and only
+  squash merges are allowed (linear history). No approving review is required
+  (`required_approving_review_count` is 0), so don't wait on one. Merge with
+  `gh pr merge <n> --squash --auto`; when `main` moves, `gh pr update-branch <n>`; address or answer
+  every review comment and resolve its thread.
+- `.github/CODEOWNERS` requests a review from the maintainer on every PR; that request does not
+  block the merge.
 - Native build permissions and CVE pins for transitive deps go in `pnpm-workspace.yaml`
   (`allowBuilds` / `overrides`), **not** `package.json`.
+
+### Issues
+
+- Issue templates live in `.github/ISSUE_TEMPLATE/` (bug, feature request); blank issues are off.
+  Security problems go through private vulnerability reporting, never a public issue.
+- Label well-scoped work an agent can finish end to end `agent-ready`. Label work only a person can
+  do (accounts, dashboards, secrets, content decisions, manual QA) `needs-human`, and say in the
+  issue exactly what the person has to do.
+- Issue #54 is Renovate's Dependency Dashboard. It stays open by design: the npm-major gate below
+  depends on it. Don't close it.
+
+### Workflow approvals (owner policy)
+
+GitHub sometimes holds a workflow run at `action_required` until someone approves it. Agents **may**
+approve such runs only on PRs authored by `release-please` or `github-actions[bot]` in `startmunich`
+repos:
+
+```bash
+gh api -X POST repos/startmunich/<repo>/actions/runs/<id>/approve
+```
+
+For a run on any other PR (a fork, an outside contributor, any other bot or person), stop and ask a
+human. Never approve it yourself.
+
+### Dependency updates
+
+Renovate (`.github/renovate.json5`) owns npm and `.nvmrc`; Dependabot (`.github/dependabot.yml`)
+owns GitHub Actions. Never enable the same ecosystem in both. Renovate auto-merges npm minor/patch,
+Node and pnpm updates; npm majors are created only after someone ticks them on the Dependency
+Dashboard (#54), and wait for a human to merge. Don't hand-bump a major an agent wasn't asked for.
 
 ## Deployment
 
