@@ -38,14 +38,16 @@ export default function RtssContent() {
         skipTo="#about"
         action={<TicketsLink location="header" variant="contrast" size="default" />}
       />
-      <RtssHero />
-      <RtssAbout />
-      <RtssSpeakers />
-      <RtssSchedule />
-      <RtssGallery />
-      <RtssPartners />
-      <RtssFaq />
-      <RtssTickets />
+      <main id="main">
+        <RtssHero />
+        <RtssAbout />
+        <RtssSpeakers />
+        <RtssSchedule />
+        <RtssGallery />
+        <RtssPartners />
+        <RtssFaq />
+        <RtssTickets />
+      </main>
       <MicrositeFooter
         logo={<MicrositeFooterLogo />}
         name={rtssConfig.title}
