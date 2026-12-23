@@ -7,6 +7,8 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
  */
 
 vi.mock('server-only', () => ({}));
+// No Next incremental cache under vitest: run cached reads straight through.
+vi.mock('next/cache', () => ({ unstable_cache: <T>(read: () => Promise<T>) => read }));
 
 const { fetchUpcomingLumaEvents } = await import('@/lib/luma');
 

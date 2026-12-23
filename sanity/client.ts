@@ -13,6 +13,8 @@ import 'server-only';
 
 import { createClient } from 'next-sanity';
 
+import { cachedRead, UPSTREAM_TIMEOUT_MS, withRetry } from '@/lib/upstream';
+
 export const SANITY_PROJECT_ID = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'j77hk8qc';
 export const SANITY_DATASET = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production';
 
@@ -29,7 +31,10 @@ export const client = createClient({
   useCdn: true,
   // The client's default is five minutes. Every read below degrades to empty on failure, so a
   // stalled Sanity request should fail fast rather than hold a request-time render open.
-  timeout: 10_000,
+  timeout: UPSTREAM_TIMEOUT_MS,
+  // Retries are `withRetry`'s job (one, with backoff, logged once). The client's own default of
+  // five retries would multiply the timeout above.
+  maxRetries: 0,
 });
 
 /** ISR window for CMS reads, in seconds. */
@@ -43,10 +48,19 @@ export type SanityContentType =
  * Fetch CMS content, tagged by document type so `/api/revalidate` can drop the
  * cache the moment an editor publishes.
  *
+ * The read is cached with `cachedRead` (one-hour window, tag = document type)
+ * rather than through the client's per-`fetch` data cache: a stale entry is
+ * served while it refreshes, and a refresh that fails (Sanity unreachable,
+ * timeout after one retry) keeps the last good result instead of logging a bare
+ * `fetch failed` from a background request with no timeout.
+ *
  * `revalidate` is kept alongside the tag rather than set to `false` (the stock
  * Sanity pattern). With `false`, a misconfigured or missing webhook means the
  * content is stale *forever*; keeping the one-hour window means a broken
  * webhook degrades to the behaviour we had before, instead of to nothing.
+ *
+ * Still throws when there is no cached result and Sanity cannot be read; every
+ * caller catches that and degrades to empty.
  */
 export async function sanityFetch<T>({
   query,
@@ -58,7 +72,20 @@ export async function sanityFetch<T>({
   /** Document type this query reads. Becomes the cache tag. */
   type: SanityContentType;
 }): Promise<T> {
-  return client.fetch<T>(query, params, {
-    next: { revalidate: REVALIDATE_SECONDS, tags: [type] },
-  });
+  return cachedRead(
+    () =>
+      withRetry((signal) => client.fetch<T>(query, params, { cache: 'no-store', signal }), {
+        upstream: 'sanity',
+        op: type,
+      }),
+    [
+      'sanity',
+      SANITY_PROJECT_ID,
+      SANITY_DATASET,
+      SANITY_API_VERSION,
+      query,
+      JSON.stringify(params),
+    ],
+    { revalidate: REVALIDATE_SECONDS, tags: [type] },
+  );
 }
