@@ -27,6 +27,8 @@ export type HeroCenteredProps = Omit<
   background?: React.ReactNode
   /** Hairline guides around the text block. */
   guides?: boolean
+  /** Plus signs on the guides' corners (with `guides`). Default `true`; the brand prefers `false`. */
+  crosses?: boolean
   as?: "h1" | "h2"
   /** Content under the text, e.g. filters of an index page. */
   children?: React.ReactNode
@@ -45,6 +47,7 @@ function HeroCentered({
   actions = [],
   background,
   guides = false,
+  crosses = true,
   as: Heading = "h1",
   children,
   className,
@@ -67,7 +70,7 @@ function HeroCentered({
       )}
       <div className="page-container">
         <div className="relative flex flex-col items-center gap-6 px-4 py-24 text-center md:py-32">
-          {guides && <GridGuides columns={1} crosses />}
+          {guides && <GridGuides columns={1} crosses={crosses} />}
           <Heading className="text-display-40 text-foreground md:text-display-64 relative max-w-[16ch]">
             {title}
           </Heading>

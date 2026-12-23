@@ -3,9 +3,9 @@ import { HeroSplit } from '@/components/blocks/hero-split';
 import { TestimonialGrid } from '@/components/blocks/testimonial-grid';
 import { EmbedHeightReporter } from '@/components/site/embed-height-reporter';
 import { joinAction } from '@/components/site/join-action';
-import { PersonAvatar } from '@/components/site/person-avatar';
 import { Photo } from '@/components/site/photo';
 import { TextLink } from '@/components/site/text-link';
+import { PersonAvatar } from '@/components/ui/person-avatar';
 import { Section, SectionHeader } from '@/components/ui/section';
 import { getAllMemberStories } from '@/lib/memberStories';
 

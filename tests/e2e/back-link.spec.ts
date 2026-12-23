@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { gotoSettled } from './support';
 
 /**
- * The shared back link on detail pages (`components/site/back-link.tsx`): a real link to the
+ * The shared back link on detail pages (`BackLink` from `components/ui/back-link.tsx`): a real link to the
  * parent index, which goes back in history instead when the visitor came from this site.
  *
  * Both pages stream, so they are loaded with `gotoSettled()`: mid-reveal the back link exists

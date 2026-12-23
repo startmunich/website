@@ -34,6 +34,7 @@ const config = [
       'components/mode-toggle.tsx',
       'components/theme-provider.tsx',
       'lib/fonts.ts',
+      'lib/grid.ts',
       'lib/utils.ts',
       'eslint.ui.mjs',
     ],

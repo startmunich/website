@@ -48,7 +48,7 @@ The registry installs these; never hand-edit, lint or format them (`startUi.vend
 components/ui/**            components/blocks/**         components/logo.tsx
 components/mode-toggle.tsx  components/theme-provider.tsx  lib/fonts.ts
 lib/utils.ts                lib/highlighter.tsx          hooks/use-mobile.ts
-hooks/use-highlighted-code.ts  eslint.ui.mjs
+hooks/use-highlighted-code.ts  lib/grid.ts                eslint.ui.mjs
 ```
 
 Add the same paths (under `src/` if the app uses it) to `.prettierignore`, and spread
@@ -119,10 +119,18 @@ The Geist family on Geist's named scale. Every class sets size, line height, tra
 
 - `page-container` (or `<Container>`): 1400px content, 24px margins. `Container size="article"`:
   680px. `<Section>` gives 120/96/64px vertical rhythm (`section-y`); `divider` adds a hairline.
-  `<SectionHeader title description label action align size>` for every section heading.
+  `<SectionHeader title description label action align size>` for every section heading;
+  `align="split"` sits side by side from `lg` and stacks below.
 - `grid-page`: 4/6/12 columns with 24px gutters. `grid-ruled grid-cols-*`: peers divided by 1px
   lines instead of cards; cells sit on the surrounding surface, so a short last row leaves empty
-  space, never a grey block. `<GridGuides>` draws the columns (once per page at most).
+  space, never a grey block. `<GridGuides>` draws the columns (once per page at most); `columns`
+  takes a count or `{ base, sm, md, lg, xl }`.
+- Grids never end on one lone item. `last-row-span-2` / `-3` / `-4` make a lone last item span its
+  row; put them behind the breakpoints with that many columns
+  (`md:max-lg:last-row-span-2 lg:last-row-span-3`). Data-driven ruled grids (logo walls): install
+  `grid` and put `spanRest(index, count, { base: 2, sm: 3, lg: 6 })` from `@/lib/grid` on each item.
+  People grids are the exception: portraits keep their size.
+- Text that runs across a full grid keeps a measure (`max-w-[65ch]`).
 - `no-scrollbar` hides the scrollbar of a sideways scroller (tab rows, chips); keep it scrollable.
 - `h-header` is the 64px header height; `max-w-page`, `max-w-article` for widths.
 - Surfaces by height: `material-base` (= `shadow-border`, a hairline), `material-small`, `-medium`,
@@ -150,9 +158,14 @@ Install with `pnpm dlx shadcn@latest add startmunich/ui/<name>`; all land in `co
 | `middle-truncate` | Truncates ids and URLs in the middle                                     |
 | `smart-link`      | `SmartLink` (internal `next/link` or external new tab), `LinkAttributes` |
 | `theme-scope`     | `ThemeScope theme="hack"`: sub-brand subtree, popups included            |
+| `back-link`       | "Back to <parent>" above a detail page's title; goes back in history     |
+| `section-link`    | "See all ›" in a panel or section header; ↗ only when `external`         |
+| `person-avatar`   | Portrait or brand initials, `sm`–`2xl`; the one avatar for people        |
 
 - `StatGroup columns`: 1–5, or per size `{ mobile, tablet, desktop, wide }` (`sm`/`md`/`lg`). A
-  short last row is filled by its last stat, so there are no empty grey cells.
+  short last row is filled by its last stat, so there are no empty grey cells. Its cells have no
+  fill: in a card they sit on the card. Inside a flush card section drop the frame with
+  `className="rounded-none border-0"`.
 - `Note`: `role` defaults to `alert` for warning/error and `status` otherwise. Pass `role="status"`
   for a warning that is on the page from the start (alert interrupts screen readers). The `action`
   moves under the text on phones.
@@ -161,6 +174,11 @@ Install with `pnpm dlx shadcn@latest add startmunich/ui/<name>`; all land in `co
   `linkProps` (`LinkAttributes`): put analytics hooks there, e.g.
   `{ label: "Apply", href: "/apply", linkProps: { "data-ph": "hero-apply", onClick, prefetch: false } }`.
   Never fork a block to add a `data-*` attribute.
+- `BackLink href="/news" label="news"` reads "Back to news" and is a real link, but a plain click
+  returns to the previous page when it was on the same site (scroll and filters kept); pass
+  `history={false}` to always go to `href`. One per detail page, above the title.
+- `PersonAvatar name src size`: never a stock photo or a generic user icon for a person without a
+  portrait; the initials are the fallback.
 - `ArticleLayout` styles the plain Markdown elements of its body at element specificity. Wrap
   components you put in the body (cards, buttons, videos) in `<div className="not-prose">`.
 

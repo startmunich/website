@@ -59,8 +59,7 @@ export default async function MembersContent() {
         title="START Munich members"
         description="The students building Munich's next companies: 70+ active members and 600+ alumni from TUM, LMU, HM and other universities."
         guides
-        // Light guide lines only: hide the block's corner crosses (hero-centered has no prop for it yet).
-        className="[&_[data-slot=grid-guides]>span]:hidden"
+        crosses={false}
       />
 
       <Section id="community" divider>

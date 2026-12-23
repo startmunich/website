@@ -12,8 +12,19 @@ export type ArticleLayoutProps = Omit<
   "title"
 > & {
   title: string
+  /**
+   * A way back above the title, e.g. `<BackLink href="/news" label="news" />`
+   * (item `back-link`). Shown in place of the breadcrumbs, or before them.
+   */
+  back?: React.ReactNode
   /** Breadcrumb trail above the title; the last entry is the current section. */
-  breadcrumbs?: { label: string; href: string; linkProps?: LinkAttributes }[]
+  breadcrumbs?: {
+    label: string
+    href: string
+    /** A Lucide icon or other small node before the label, e.g. `<HouseIcon />`. */
+    icon?: React.ReactNode
+    linkProps?: LinkAttributes
+  }[]
   /** Author line or avatars under the title. */
   byline?: React.ReactNode
   /** Formatted date, shown in the aside. */
@@ -100,6 +111,7 @@ function CopyPage({ markdown }: { markdown: string }) {
  */
 function ArticleLayout({
   title,
+  back,
   breadcrumbs = [],
   byline,
   date,
@@ -120,6 +132,7 @@ function ArticleLayout({
     >
       <div className="page-container grid-page gap-y-10 py-16 md:py-24">
         <header className="col-span-full flex flex-col gap-6 lg:col-span-8 lg:col-start-3">
+          {back && <div className="flex">{back}</div>}
           {breadcrumbs.length > 0 && (
             <nav aria-label="Breadcrumb">
               <ol className="text-label-14 text-muted-foreground flex flex-wrap items-center gap-1">
@@ -137,8 +150,9 @@ function ArticleLayout({
                     <SmartLink
                       href={crumb.href}
                       {...crumb.linkProps}
-                      className="hover:text-foreground"
+                      className="hover:text-foreground inline-flex items-center gap-1.5 transition-colors [&_svg]:size-4 [&_svg]:shrink-0"
                     >
+                      {crumb.icon}
                       {crumb.label}
                     </SmartLink>
                   </li>

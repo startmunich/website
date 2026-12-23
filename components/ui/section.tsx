@@ -66,7 +66,8 @@ const TITLE_SIZE = {
  *
  * - `align="start"` (default): stacked, left-aligned.
  * - `align="split"`: heading left, description right from 50% (Vercel's
- *   enterprise pattern); stacks on mobile.
+ *   enterprise pattern) from `lg`; stacked below, where a half-width column
+ *   would squeeze a display heading into short lines.
  * - `align="center"`: only for a short heading with nothing beside it.
  *
  * Write the heading as the claim, 3–7 words, sentence case. A two-tone heading
@@ -101,7 +102,7 @@ function SectionHeader({
       className={cn(
         "flex flex-col gap-4",
         align === "center" && "items-center text-center",
-        align === "split" && "md:grid md:grid-cols-2 md:items-end md:gap-12",
+        align === "split" && "lg:grid lg:grid-cols-2 lg:items-end lg:gap-12",
         className
       )}
       {...props}
@@ -121,7 +122,7 @@ function SectionHeader({
           className={cn(
             "text-foreground max-w-[20ch]",
             TITLE_SIZE[size],
-            align === "split" && "max-w-none"
+            align === "split" && "lg:max-w-none"
           )}
         >
           {title}

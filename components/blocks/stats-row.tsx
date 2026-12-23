@@ -19,6 +19,8 @@ export type StatsRowProps = Omit<React.ComponentProps<"div">, "children"> & {
 /**
  * Three or four big proof numbers in a row, divided by hairlines: value in
  * light display type with tabular figures, a label, a short description.
+ * Three items sit in one row from `sm`; four go two by two until `lg`, each
+ * row starting flush with the content edge.
  *
  * Use it once per page for real, sourced numbers. Not for live metrics in apps
  * (use `Stat` / `StatGroup`), never for decorative or round invented numbers.
@@ -28,8 +30,10 @@ function StatsRow({ items, className, ...props }: StatsRowProps) {
     <div
       data-slot="stats-row"
       className={cn(
-        "grid grid-cols-1 divide-y border-y sm:grid-cols-2 sm:divide-y-0 lg:divide-x",
-        items.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4",
+        "grid grid-cols-1 divide-y border-y sm:divide-y-0",
+        items.length === 3
+          ? "sm:grid-cols-3 sm:divide-x"
+          : "sm:grid-cols-2 lg:grid-cols-4 lg:divide-x",
         className
       )}
       {...props}
@@ -37,9 +41,19 @@ function StatsRow({ items, className, ...props }: StatsRowProps) {
       {items.map((item) => (
         <dl
           key={item.id ?? item.label}
-          className="flex flex-col gap-2 py-8 sm:px-6 sm:py-10 sm:first:pl-0 lg:px-8"
+          className={cn(
+            "flex min-w-0 flex-col gap-2 py-8 sm:px-6 sm:py-10 sm:first:pl-0 lg:px-8 lg:first:pl-0",
+            items.length !== 3 && "sm:max-lg:odd:pl-0"
+          )}
         >
-          <dd className="text-display-56 text-foreground md:text-display-72 order-first tabular-nums">
+          <dd
+            className={cn(
+              "text-display-56 text-foreground order-first tabular-nums",
+              items.length === 3
+                ? "sm:text-display-40 md:text-display-56 lg:text-display-72"
+                : "md:text-display-72"
+            )}
+          >
             {item.value}
           </dd>
           <dt className="text-label-16 text-foreground font-medium">

@@ -248,7 +248,7 @@ components/    components/ui + components/blocks: START Munich UI components and
                components/site: site components (chrome, logos, photos, microsite parts, post body);
                components/flare: the WebGPU brand visual (see below)
 lib/           Data fetching (startups, partners, startNetwork), types, metadata, hooks
-scripts/       Repo scripts: pnpm enforcement/hygiene, image compression
+scripts/       Repo scripts: pnpm enforcement/hygiene, build-time image variants
 tests/e2e/     Playwright specs
 docs/          Setup guides and the UI reference (docs/ui.md)
 .github/       CI workflows, Renovate config, copilot-instructions.md
@@ -459,7 +459,7 @@ captured by their `onClick` handlers; when one of those links leaves the site (e
 ## UI
 
 The site is built on [START Munich UI](https://github.com/startmunich/ui) (docs:
-https://ui.startmunich.de; private shadcn/ui registry, pinned to `v3.1.0`: START CI colours, the
+https://ui.startmunich.de; private shadcn/ui registry, pinned to `v3.2.2`: START CI colours, the
 Geist type family, `base-nova` on Base UI, Lucide, page blocks). Its tokens are installed into
 [`app/globals.css`](app/globals.css) (Tailwind 4, CSS-first; there is no `tailwind.config.ts`), its
 components into `components/ui/` and its page blocks into `components/blocks/` (both vendored, never

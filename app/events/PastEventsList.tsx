@@ -3,13 +3,14 @@
 import { ChevronDownIcon } from 'lucide-react';
 import { useState } from 'react';
 
-import { EventTile } from '@/components/site/event-tile';
+import { EventList } from '@/components/blocks/event-list';
+import { toEventListItem } from '@/components/site/event-items';
 import { Button } from '@/components/ui/button';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import type { StartEvent } from '@/lib/eventTypes';
 
 /**
- * The past-events archive: the same `EventTile` as the upcoming grid, so the two can't drift
+ * The past-events archive: the same compact `EventList` as the upcoming grid, so the two can't drift
  * apart, revealed eight at a time. Only the "show more" control runs in the browser.
  */
 
@@ -32,12 +33,15 @@ export default function PastEventsList({ events }: { events: StartEvent[] }) {
   const remaining = events.length - visible;
 
   return (
-    <div data-testid="past-events" className="flex flex-col items-center gap-10">
-      <ul className="grid w-full grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {events.slice(0, visible).map((event) => (
-          <EventTile key={event.id} event={event} />
-        ))}
-      </ul>
+    <div className="flex flex-col items-center gap-10">
+      <EventList
+        data-testid="past-events"
+        variant="compact"
+        filters={false}
+        search={false}
+        className="w-full"
+        events={events.slice(0, visible).map((event) => toEventListItem(event))}
+      />
       {remaining > 0 && (
         <Button
           variant="outline"

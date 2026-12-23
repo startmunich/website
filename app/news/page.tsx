@@ -52,11 +52,7 @@ export default async function NewsPage() {
             align="split"
           />
           {news.length > 0 ? (
-            <Bento
-              columns={3}
-              className="md:max-lg:last-row-span-2 lg:last-row-span-3"
-              items={newsBentoItems(news)}
-            />
+            <Bento columns={3} mediaAspect="4/3" fillLastRow items={newsBentoItems(news)} />
           ) : (
             <Empty className="border">
               <EmptyHeader>
