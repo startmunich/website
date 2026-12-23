@@ -37,11 +37,12 @@ test('rtss loads the bundled logos in every partner tab', async ({ page }) => {
   }
 });
 
-test('rtss loads Theresa Treffers’s portrait directly in both lineup tabs', async ({ page }) => {
+test('rtss loads Theresa Treffers’s portrait variant in both lineup tabs', async ({ page }) => {
   await page.goto('/eventpage/rtss#speakers');
   const lineup = page.getByRole('region', { name: 'Speakers & Jury' });
   const name = 'Prof. Dr. Theresa Treffers';
-  const source = '/eventpage/rtss/theresa-treffers-portrait.webp';
+  // A build-time WebP variant (lib/image-loader.ts), never `/_next/image`.
+  const source = /^\/_img\/eventpage\/rtss\/theresa-treffers-portrait\.webp\.\d+\.webp$/;
 
   for (const group of ['Speakers', 'Jury']) {
     await lineup.getByRole('tab', { name: group, exact: true }).click();
