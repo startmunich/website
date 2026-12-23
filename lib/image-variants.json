@@ -1,0 +1,5 @@
+{
+  "outDir": "_img",
+  "imageSizes": [384],
+  "deviceSizes": [640, 1080, 1920, 2560]
+}

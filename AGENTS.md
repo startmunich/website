@@ -217,14 +217,13 @@ before committing.
 
 ## Images
 
-`next/image` with an explicit `sizes` attribute. `next.config.js` holds an explicit `remotePatterns`
-allowlist — **a new image host will render broken until you add it there**. Output is deliberately
-WebP-only with a one-year `minimumCacheTTL`; don't add formats.
-
-Remote images (Sanity CDN, Luma, members platform, ...) are served straight from their origin via
-`isRemoteImage()` from `@/lib/images` (sets `unoptimized`), so Vercel's image optimiser is bypassed
-for them. Local `/public` files keep going through `next/image` optimisation. Member portraits from
-object storage are covered by the same helper.
+`next/image` with an explicit `sizes` attribute. Vercel's image optimiser is off (quota, #442), so
+**add an image to `public/` and it's processed at build**: `pnpm build` runs
+`scripts/generate-images.mjs` (or `pnpm images` alone), which writes WebP variants to the gitignored
+`public/_img/`, and the custom loader `lib/image-loader.ts` points `next/image` at them. Widths live
+in `lib/image-variants.json`; don't add sizes or formats elsewhere. Don't pre-compress `-opt` copies
+by hand any more. Remote images get `unoptimized={isRemoteImage(src)}` (from `@/lib/images`) and
+load from their origin. Never reintroduce `/_next/image` URLs.
 
 ## Environment variables
 
