@@ -7,6 +7,8 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
  */
 
 vi.mock('server-only', () => ({}));
+// No Next incremental cache under vitest: run cached reads straight through.
+vi.mock('next/cache', () => ({ unstable_cache: <T>(read: () => Promise<T>) => read }));
 
 const KEY = 'smp_test_key_that_must_never_be_logged';
 
@@ -82,5 +84,77 @@ describe('fetchFromPlatform', () => {
     expect(await fetchFromPlatform('/api/v1/public/board?current=true')).toBeNull();
     expect(errorSpy).toHaveBeenCalled();
     expect(logged()).not.toContain(KEY);
+  });
+});
+
+describe('fetchFromPlatform resilience', () => {
+  const ok = () => Response.json({ data: [{ id: 'a' }] });
+
+  test('retries once after a dropped connection and returns the data', async () => {
+    fetchMock
+      .mockRejectedValueOnce(
+        Object.assign(new TypeError('fetch failed'), { cause: { code: 'ETIMEDOUT' } }),
+      )
+      .mockResolvedValueOnce(ok());
+    const fetchFromPlatform = await load();
+
+    expect(await fetchFromPlatform('/api/v1/public/board?current=true')).toEqual([{ id: 'a' }]);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(errorSpy).not.toHaveBeenCalled();
+  });
+
+  test('gives each attempt its own timeout and bypasses the fetch data cache', async () => {
+    fetchMock.mockResolvedValueOnce(new Response('', { status: 502 })).mockResolvedValueOnce(ok());
+    const fetchFromPlatform = await load();
+
+    await fetchFromPlatform('/api/v1/public/board?current=true');
+    const [[, first], [, second]] = fetchMock.mock.calls;
+    expect(first?.signal).toBeInstanceOf(AbortSignal);
+    expect(second?.signal).not.toBe(first?.signal);
+    expect(first?.cache).toBe('no-store');
+  });
+
+  test('gives up after one retry on 5xx and logs one structured line', async () => {
+    fetchMock.mockImplementation(async () => new Response('', { status: 503 }));
+    const fetchFromPlatform = await load();
+
+    expect(await fetchFromPlatform('/api/v1/public/members?batches=2026-WS')).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(errorSpy).toHaveBeenCalledOnce();
+    const line = JSON.parse(String(errorSpy.mock.calls[0][0]));
+    expect(line).toMatchObject({
+      event: 'upstream_failure',
+      upstream: 'platform',
+      op: '/api/v1/public/members',
+      attempts: 2,
+      status: 503,
+    });
+    expect(logged()).not.toContain('platform.test');
+  });
+
+  test('does not retry a 401', async () => {
+    fetchMock.mockResolvedValue(Response.json({ error: 'nope' }, { status: 401 }));
+    const fetchFromPlatform = await load();
+
+    expect(await fetchFromPlatform('/api/v1/public/board?current=true')).toBeNull();
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  test('keeps the key out of the cache key', async () => {
+    const cacheKeys: string[][] = [];
+    vi.doMock('next/cache', () => ({
+      unstable_cache: <T>(read: () => Promise<T>, keyParts: string[]) => {
+        cacheKeys.push(keyParts);
+        return read;
+      },
+    }));
+    fetchMock.mockResolvedValue(ok());
+    const fetchFromPlatform = await load();
+
+    await fetchFromPlatform('/api/v1/public/board?current=true', { tags: ['members-platform'] });
+    expect(cacheKeys).toHaveLength(1);
+    expect(JSON.stringify(cacheKeys)).toContain('/api/v1/public/board?current=true');
+    expect(JSON.stringify(cacheKeys)).not.toContain(KEY);
+    vi.doUnmock('next/cache');
   });
 });

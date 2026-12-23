@@ -101,8 +101,13 @@ platform or Luma. Conventions to copy from `lib/sanityContent.ts` and `app/api/*
   `"logoUrl": logo{…}`.
 - Filter on indexed attributes (`_type`, `isVisible == true`, `slug.current == $slug`). Avoid
   `->field` in filters — that resolves references per candidate document. Use `_ref` instead.
-- ISR is one hour everywhere: `export const revalidate = 3600` on the route/segment, and
-  `next: { revalidate: 3600 }` on the `fetch` itself.
+- ISR is one hour everywhere: `export const revalidate = 3600` on the route/segment, and a one-hour
+  window on every upstream read.
+- Upstream reads go through `lib/upstream.ts`: `withRetry`/`fetchWithRetry` (timeout per attempt,
+  one retry with backoff on network errors, 5xx and 429, one `upstream_failure` JSON log line)
+  inside `cachedRead` (`unstable_cache`, so a failed refresh keeps serving the last good data).
+  Don't add a bare `fetch` with `next: { revalidate }`: Next drops its `signal` on the background
+  refresh, so a hanging upstream holds the function open for minutes.
 - Data-driven pages (`/startups`, `/members`, `/members/[batch]`, `/about-us`, `/partners`,
   `/events`, `/labs`, `/member-network`, `/member-journey`, `/news/[slug]`) opt out of static
   rendering with `export const dynamic = 'force-dynamic'`.
