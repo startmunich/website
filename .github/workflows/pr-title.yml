@@ -1,0 +1,57 @@
+name: PR title
+
+# PRs are squash-merged with the PR title as the commit subject, so the title is
+# what lands on main. quality.yml lints the individual commits; this lints the
+# title with the same commitlint config (commitlint.config.mjs), including its
+# dependency-bump exemptions.
+on:
+  pull_request:
+    branches:
+      - main
+    types: [opened, edited, synchronize, reopened]
+  # Manual runs on any branch: pass the title to lint.
+  workflow_dispatch:
+    inputs:
+      title:
+        description: PR title to lint
+        required: true
+        type: string
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  pr-title:
+    runs-on: ubuntu-latest
+    # Normally done in well under a minute; anything past five is wedged.
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Setup - checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.5.0
+        with:
+          persist-credentials: false
+      - name: Setup - pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          run_install: false
+      - name: Setup - Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.5.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      # Only commitlint is needed, so skip the postinstall builds (sharp,
+      # protobufjs) and the husky/pnpm-enforcement hooks.
+      - name: Setup - dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      # Passed through env, never interpolated into the script: the title is
+      # attacker-controlled text.
+      - name: Check - PR title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title || inputs.title }}
+        run: printf '%s\n' "$PR_TITLE" | pnpm exec commitlint

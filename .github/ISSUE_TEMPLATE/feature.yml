@@ -1,0 +1,21 @@
+name: Feature request
+description: A new page, section or behaviour for startmunich.de.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What should the site do, and for whom?
+      description: The visitor or team need matters more than the design you have in mind.
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: Where does the content come from?
+      description: Sanity, the members platform, Luma, or something new. Content that editors change belongs in Sanity, not in code.
+  - type: textarea
+    id: done
+    attributes:
+      label: How do we know it is done?
+      description: Acceptance criteria an agent or a person can check.

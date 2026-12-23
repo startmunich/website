@@ -16,7 +16,19 @@
       "Bash(gh pr checks *)",
       "Bash(gh pr diff *)",
       "Bash(gh run view *)",
-      "Bash(gh run list *)"
+      "Bash(gh run list *)",
+      "Bash(pnpm install --frozen-lockfile)",
+      "Bash(pnpm dev)",
+      "Bash(pnpm start)",
+      "Bash(pnpm test:e2e)",
+      "Bash(pnpm test:e2e *)",
+      "Bash(pnpm exec playwright test *)",
+      "Bash(pnpm audit:responsive)",
+      "Bash(pnpm audit:responsive *)",
+      "Bash(pnpm exec commitlint *)",
+      "Bash(gh pr list *)",
+      "Bash(gh issue view *)",
+      "Bash(gh issue list *)"
     ],
     "deny": [
       "Read(./.env)",

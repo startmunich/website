@@ -26,11 +26,17 @@
   // Broaden CVE coverage beyond GHSA to include the OSV database.
   osvVulnerabilityAlerts: true,
 
-  // Security updates bypass schedule, stability window, and dashboard approval.
-  // These are Renovate's defaults for vulnerabilityAlerts; declared explicitly
-  // so the override is visible in this file.
+  // Security updates bypass the schedule and dashboard approval so patches
+  // ship fast.
+  //
+  // The stability window shrinks to 2 hours rather than dropping to 0 (same
+  // policy as startmunich/analytics and startmunich/ui). Zero would let a
+  // release published seconds ago auto-merge before any malware feed has had a
+  // chance to flag it, and a fake "security fix" from a compromised maintainer
+  // is exactly the payload that would exploit that. Renovate polls
+  // periodically anyway, so two hours costs little.
   vulnerabilityAlerts: {
-    minimumReleaseAge: '0 days',
+    minimumReleaseAge: '2 hours',
     schedule: [],
     dependencyDashboardApproval: false,
     labels: ['security'],
@@ -107,6 +113,17 @@
         'sharp',
       ],
       matchUpdateTypes: ['major', 'minor'],
+      enabled: false,
+    },
+    // Every other pnpm override is a CVE floor too (minimatch, smol-toml,
+    // systeminformation, undici, uuid, …): it pins a patched release inside
+    // the vulnerable package's major line, so a major bump would break the
+    // dependents it exists to protect. Catches overrides added later without
+    // anyone having to remember to list them above. Minors still flow for
+    // these, unlike the named list.
+    {
+      matchDepTypes: ['pnpm-workspace.overrides'],
+      matchUpdateTypes: ['major'],
       enabled: false,
     },
     // GitHub Actions: no rule here on purpose. Dependabot owns the

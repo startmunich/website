@@ -83,3 +83,8 @@ jobs:
       - name: Check - ESLint
         if: github.event_name == 'pull_request'
         run: pnpm run lint
+      # Vitest, pure logic only (tests/unit/): no env, no network, well under a
+      # second. Playwright stays in e2e.yml, against the Vercel preview.
+      - name: Check - unit tests
+        if: github.event_name == 'pull_request'
+        run: pnpm run test
