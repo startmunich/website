@@ -34,7 +34,9 @@ export function ChapterList() {
   }, []);
 
   return (
-    <ul className="grid-ruled grid-cols-2 sm:grid-cols-3">
+    // Beside the flare panel (lg+), the list fills the shared row and its rows split the height
+    // evenly, so both blocks end on the same line.
+    <ul className="grid-ruled grid-cols-2 sm:grid-cols-3 lg:h-full lg:auto-rows-fr">
       {START_CHAPTERS.map((chapter) => (
         <li key={chapter.city} className="flex min-h-16 flex-col justify-center px-4 py-3">
           {chapter.city === HOME_CHAPTER ? (
