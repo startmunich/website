@@ -84,7 +84,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
       <SiteHeader
         logo={
           <Link href="/" aria-label="START Munich home" className="flex items-center rounded-sm">
-            <Logo className="h-8 w-auto text-foreground" />
+            <Logo className="h-8 w-auto text-foreground" title="" />
           </Link>
         }
         items={trackedNav}
@@ -99,7 +99,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
         meta={footerMeta}
         logo={
           <Link href="/" aria-label="START Munich home" className="rounded-full">
-            <LogoMark className="size-7 text-foreground" />
+            <LogoMark className="size-7 text-foreground" title="" />
           </Link>
         }
         status={

@@ -196,7 +196,9 @@ pattern catalogue in the start-brand skill (`references/patterns.md`) or `/brand
   brand's own colour on its logo is a deliberate exception: disable the line with a reason.
 - Logo: `<Logo />` / `<LogoMark />` from `components/logo`, never an `<img>` of a downloaded file.
   CI rules: minimum width 18px, clear space equal to the cap height of the "S", and to show START on
-  its own use the circular emblem (`LogoMark`), never the wordmark alone.
+  its own use the circular emblem (`LogoMark`), never the wordmark alone. Accessible name: the logo
+  names itself ("START Munich"); inside a link that has its own `aria-label`, pass `title=""` so it
+  is decorative and the name is not announced twice.
 
 ## Base UI, not Radix
 

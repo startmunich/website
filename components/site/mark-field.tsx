@@ -28,6 +28,7 @@ export function MarkField({ className }: { className?: string }) {
       {MARKS.map((mark) => (
         <LogoMark
           key={`${mark.x}-${mark.y}`}
+          title=""
           className={cn('absolute -translate-1/2', mark.o)}
           // Runtime position and size of each mark in the fixed layout above.
           style={{ left: `${mark.x}%`, top: `${mark.y}%`, width: mark.s, height: mark.s }}

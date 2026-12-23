@@ -54,7 +54,11 @@ export type SiteHeaderProps = Omit<
   React.ComponentProps<"header">,
   "children"
 > & {
-  /** The logo, already wrapped in a link to the home page. */
+  /**
+   * The logo, already wrapped in a link to the home page. Name the link once:
+   * an `aria-label` on the link with `<Logo title="" />` inside, or no label
+   * and the logo's own title.
+   */
   logo: React.ReactNode
   /** At most five items. An item with `groups` opens a typographic mega menu. */
   items: SiteHeaderItem[]
