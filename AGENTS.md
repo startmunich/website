@@ -42,6 +42,7 @@ pnpm start                  # serve the production build
 | `pnpm test`                   | Vitest unit tests (`tests/unit/`)             |
 | `pnpm test:e2e`               | Playwright — needs a server on `:3000` first  |
 | `pnpm test:e2e:ui`            | Playwright UI mode                            |
+| `pnpm test:e2e:fixtures`      | Playwright against fixtures (after a build)   |
 | `pnpm package-manager:check`  | Asserts pnpm hygiene (e.g. no `package-lock`) |
 | `pnpm audit:responsive`       | Layout audit, 320–2560px, light + dark        |
 
@@ -243,7 +244,18 @@ visible main landmark per key route): it catches broken SSR, failed builds and r
 will not fail on content changes. Add per-page specs under `tests/e2e/` when a change needs real
 assertions. Locally, start `pnpm dev` (or `pnpm build && pnpm start`) yourself first; in CI the
 suite runs against a Vercel preview via `PLAYWRIGHT_TEST_BASE_URL`. Data-dependent specs must accept
-both branches, because CI configures no event source and takes the empty/Luma-fallback path.
+both branches there, because a preview's data is live and may be empty.
+
+`pnpm test:e2e:fixtures` (after `pnpm build`) starts `scripts/mock-members-platform.mjs` and a
+production server on `:3100` pointed at it, so events, boards and batches are fixed. Specs assert
+the exact fixture content in blocks guarded by `FIXTURES` from `tests/e2e/support.ts`;
+`.github/workflows/e2e-fixtures.yml` runs the events and members specs that way on every PR.
+
+The data-driven pages stream. Load them with `gotoSettled()` (or call `waitForStreaming()`) from
+`tests/e2e/support.ts` before you `count()`, `evaluateAll()` or use a strict locator: right after
+`load` a section can still be the loading spinner, or match twice while React reveals it. Poll
+(`expect.poll`) anything that depends on images or fonts having loaded rather than reading it once.
+Check a new or changed spec with `--repeat-each=5` against a production build.
 
 ### Responsive check
 
