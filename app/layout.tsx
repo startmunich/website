@@ -3,22 +3,14 @@ import './globals.css';
 import type { Metadata, Viewport } from 'next';
 
 import { SiteChrome } from '@/components/site/site-chrome';
-import { ThemeProvider } from '@/components/theme-provider';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { fontVariables } from '@/lib/fonts';
 import { cn } from '@/lib/utils';
+
+import { avenir, figtree, jetbrainsMono } from './fonts';
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  // Browser chrome follows the page: Stratos in dark (the default), white in light.
-  // <meta name="theme-color"> takes a literal colour, not a CSS variable.
-  themeColor: [
-    // eslint-disable-next-line no-restricted-syntax -- meta tag needs a literal colour (Stratos).
-    { media: '(prefers-color-scheme: dark)', color: '#00002c' },
-    // eslint-disable-next-line no-restricted-syntax -- meta tag needs a literal colour (white).
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-  ],
 };
 
 export const metadata: Metadata = {
@@ -27,7 +19,7 @@ export const metadata: Metadata = {
     template: '%s | START Munich',
   },
   description:
-    'START Munich is the largest student-run entrepreneurship community in Munich: students who dare to start, build companies together and belong to a network of founders.',
+    'START Munich is the largest student-run entrepreneurship community in Munich. We empower the next generation of founders to dare, build, and belong.',
   metadataBase: new URL('https://www.startmunich.de'),
   openGraph: {
     type: 'website',
@@ -79,18 +71,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       suppressHydrationWarning
-      // Dark is the default look: `dark` is on <html> from the first byte, so visitors
-      // without JS (and crawlers) get it too. ThemeProvider (next-themes) then applies
-      // the visitor's choice (theme switcher in the footer and the mobile menu)
-      // before paint. Fonts: the Geist family from START Munich UI (`lib/fonts.ts`).
-      className={cn('dark', fontVariables, 'antialiased')}
+      // The site is dark-only: `color-scheme: dark` and the semantic tokens live
+      // on `:root`. The `dark` class is what `@custom-variant dark
+      // (&:is(.dark *))` matches, so without it every `dark:` branch in
+      // components/ui/ is dead code.
+      className={cn('dark', avenir.variable, figtree.variable, jetbrainsMono.variable)}
     >
       <body className="flex min-h-screen flex-col">
-        <ThemeProvider defaultTheme="dark">
-          <TooltipProvider>
-            <SiteChrome>{children}</SiteChrome>
-          </TooltipProvider>
-        </ThemeProvider>
+        <TooltipProvider>
+          <SiteChrome>{children}</SiteChrome>
+        </TooltipProvider>
       </body>
     </html>
   );

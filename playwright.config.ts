@@ -1,45 +1,11 @@
-import { defineConfig, devices, type PlaywrightTestConfig } from '@playwright/test';
+import { defineConfig, devices } from '@playwright/test';
 
 const isCI = Boolean(process.env.CI);
-
-// Fixture mode (`pnpm test:e2e:fixtures`, after `pnpm build`): Playwright starts
-// the fake members platform (scripts/mock-members-platform.mjs) and a
-// production server pointed at it, so events, boards and batches are the
-// deterministic fixtures rather than live data. Its own port, so it never
-// reuses a dev server on :3000 that is reading the real platform.
-const fixtures = Boolean(process.env.E2E_FIXTURES);
-const FIXTURE_APP_PORT = 3100;
-const MOCK_PLATFORM_PORT = 4010;
 
 // In CI: PLAYWRIGHT_TEST_BASE_URL is the Vercel preview URL, set by the
 // workflow from the deployment_status event payload.
 // Locally: defaults to a dev server you started yourself with `pnpm dev`.
-const baseURL =
-  process.env.PLAYWRIGHT_TEST_BASE_URL ??
-  (fixtures ? `http://localhost:${FIXTURE_APP_PORT}` : 'http://localhost:3000');
-
-const webServer: PlaywrightTestConfig['webServer'] = fixtures
-  ? [
-      {
-        command: 'node scripts/mock-members-platform.mjs',
-        // Without a bearer token the stub answers 401, which counts as up.
-        url: `http://127.0.0.1:${MOCK_PLATFORM_PORT}/api/v1/public/events`,
-        env: { MOCK_PLATFORM_PORT: String(MOCK_PLATFORM_PORT) },
-        reuseExistingServer: false,
-      },
-      {
-        command: `pnpm start --port ${FIXTURE_APP_PORT}`,
-        url: `http://localhost:${FIXTURE_APP_PORT}/`,
-        // Process env wins over .env.local, so a real key there is never used.
-        env: {
-          STARTMUNICH_API_KEY: 'mock-key',
-          MEMBERS_PLATFORM_API_URL: `http://127.0.0.1:${MOCK_PLATFORM_PORT}`,
-        },
-        reuseExistingServer: false,
-        timeout: 60_000,
-      },
-    ]
-  : undefined;
+const baseURL = process.env.PLAYWRIGHT_TEST_BASE_URL ?? 'http://localhost:3000';
 
 // Vercel preview deployments are protected by default. The bypass secret is
 // generated in Vercel (Project Settings → Deployment Protection → Protection
@@ -68,7 +34,6 @@ export default defineConfig({
     ? [['github'], ['html', { open: 'never' }]]
     : [['list'], ['html', { open: 'never' }]],
   forbidOnly: isCI,
-  webServer,
   use: {
     baseURL,
     extraHTTPHeaders,

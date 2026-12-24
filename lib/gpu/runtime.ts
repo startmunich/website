@@ -1,10 +1,11 @@
 /**
  * Scaffolding shared by every vgpu renderer in the site.
  *
- * The flare (`components/flare`) is the only renderer today. Anything a future
- * renderer would share with it lives here rather than in the flare, so a second
- * feature never drags the flare's shaders into its bundle: the blue-noise
- * texture and the cleanup discipline used when handing back GPU resources. The fullscreen vertex
+ * The flare (`components/flare`) and the aura (`components/aura`) are separate
+ * features with separate lazy chunks, so neither may import from the other — that
+ * would drag one feature's shaders into the other's bundle. Everything they
+ * genuinely have in common lives here instead: the blue-noise texture and the
+ * cleanup discipline used when handing back GPU resources. The fullscreen vertex
  * stage is shared as WGSL (`fullscreen.wgsl`), not as a string, so each shader
  * stays a static import the vgpu loader can prepare at build time.
  *

@@ -1,12 +1,11 @@
 'use client';
 
 import Script from 'next/script';
-import { useTheme } from 'next-themes';
 import posthog from 'posthog-js';
 import { type FormEvent, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
+import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
@@ -20,96 +19,99 @@ declare global {
   }
 }
 
-/** Email + Turnstile captcha, posting to /api/waitlist (NocoDB, see AGENTS.md). */
+/** Email + Turnstile captcha, posting to /api/waitlist. */
 export function WaitlistForm() {
-  const { resolvedTheme } = useTheme();
-  const [email, setEmail] = useState('');
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
-  const [message, setMessage] = useState<string | null>(null);
+  const [waitlistEmail, setWaitlistEmail] = useState('');
+  const [waitlistStatus, setWaitlistStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>(
+    'idle',
+  );
+  const [waitlistMessage, setWaitlistMessage] = useState<string | null>(null);
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  const handleWaitlistSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (status === 'submitting') return;
+    if (waitlistStatus === 'submitting') return;
     const formData = new FormData(e.currentTarget);
     const turnstileToken = formData.get('cf-turnstile-response');
     if (typeof turnstileToken !== 'string' || !turnstileToken) {
-      setStatus('error');
-      setMessage('Please complete the captcha challenge.');
+      setWaitlistStatus('error');
+      setWaitlistMessage('Please complete the captcha challenge.');
       return;
     }
-    setStatus('submitting');
-    setMessage(null);
+    setWaitlistStatus('submitting');
+    setWaitlistMessage(null);
     try {
       const res = await fetch('/api/waitlist', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, turnstileToken }),
+        body: JSON.stringify({ email: waitlistEmail, turnstileToken }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setStatus('error');
-        setMessage(data?.error || 'Something went wrong. Please try again.');
+        setWaitlistStatus('error');
+        setWaitlistMessage(data?.error || 'Something went wrong. Please try again.');
         window.turnstile?.reset();
         return;
       }
       posthog.capture('waitlist_signup', { location: 'join_start_2026_closed' });
-      setStatus('success');
-      setMessage(
+      setWaitlistStatus('success');
+      setWaitlistMessage(
         data?.alreadyOnList
           ? "You're already on the list. We'll be in touch when applications reopen."
           : "You're on the list. We'll be in touch when applications reopen.",
       );
-      setEmail('');
+      setWaitlistEmail('');
     } catch {
-      setStatus('error');
-      setMessage('Something went wrong. Please try again.');
+      setWaitlistStatus('error');
+      setWaitlistMessage('Something went wrong. Please try again.');
       window.turnstile?.reset();
     }
   };
 
-  const disabled = status === 'submitting' || status === 'success';
+  const disabled = waitlistStatus === 'submitting' || waitlistStatus === 'success';
 
   return (
-    <div className="flex w-full flex-col gap-4">
-      <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-        <Field>
-          <FieldLabel htmlFor="waitlist-email">Email address</FieldLabel>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Input
-              id="waitlist-email"
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              disabled={disabled}
-              placeholder="you@example.com"
-              className="h-10 flex-1"
-            />
-            <Button type="submit" size="xl" disabled={disabled}>
-              {status === 'submitting'
-                ? 'Joining…'
-                : status === 'success'
-                  ? "You're on the list"
-                  : 'Join the waitlist'}
-            </Button>
-          </div>
-          <FieldDescription>We only use it to tell you when applications open.</FieldDescription>
+    <div className="mt-6 flex w-full max-w-2xl flex-col gap-3">
+      <form className="flex flex-col gap-3" onSubmit={handleWaitlistSubmit}>
+        <Field className="flex-col gap-2 sm:flex-row">
+          <FieldLabel htmlFor="waitlist-email" className="sr-only">
+            Email address
+          </FieldLabel>
+          <Input
+            id="waitlist-email"
+            type="email"
+            required
+            value={waitlistEmail}
+            onChange={(e) => setWaitlistEmail(e.target.value)}
+            disabled={disabled}
+            placeholder="Email address"
+            className="h-12 flex-1 bg-foreground text-background placeholder:text-background/50"
+          />
+          <Button
+            type="submit"
+            size="lg"
+            disabled={disabled}
+            className="h-12 w-full uppercase sm:w-auto"
+          >
+            {waitlistStatus === 'submitting'
+              ? 'Submitting...'
+              : waitlistStatus === 'success'
+                ? "You're on the list"
+                : '> Join the waiting list'}
+          </Button>
         </Field>
         {TURNSTILE_SITE_KEY && (
-          <div
-            className="cf-turnstile"
-            data-sitekey={TURNSTILE_SITE_KEY}
-            data-theme={resolvedTheme === 'light' ? 'light' : 'dark'}
-          />
+          <div className="cf-turnstile" data-sitekey={TURNSTILE_SITE_KEY} data-theme="dark" />
         )}
       </form>
-      {message && (
+      {waitlistMessage && (
         <p
-          className={cn('text-copy-14', status === 'success' ? 'text-success' : 'text-destructive')}
-          role={status === 'error' ? 'alert' : 'status'}
+          className={cn(
+            'text-sm',
+            waitlistStatus === 'success' ? 'text-success' : 'text-destructive',
+          )}
+          role={waitlistStatus === 'error' ? 'alert' : 'status'}
         >
-          {message}
+          {waitlistMessage}
         </p>
       )}
       {TURNSTILE_SITE_KEY && (

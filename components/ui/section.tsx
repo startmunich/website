@@ -1,152 +1,127 @@
-import type * as React from "react"
+import { cva, type VariantProps } from 'class-variance-authority';
+import * as React from 'react';
 
-import { cn } from "@/lib/utils"
+import { Eyebrow, Heading, Text } from '@/components/ui/typography';
+import { cn } from '@/lib/utils';
 
 /**
- * The page column: 1400px of content, 24px margins, centred. Every page
- * section's content sits in one. Use `size="article"` for a 680px reading
- * column (articles, legal pages, forms).
+ * Page layout primitives. Pages are a stack of <Section>s; each one owns its
+ * vertical rhythm and wraps a <Container> that owns the horizontal gutter and
+ * max width. Nothing else on a page should set outer padding or `mx-auto`.
  */
-function Container({
-  size = "page",
-  className,
-  ...props
-}: React.ComponentProps<"div"> & { size?: "page" | "article" }) {
+
+const containerVariants = cva('mx-auto w-full px-4 sm:px-6 lg:px-8', {
+  variants: {
+    size: {
+      /** Long-form reading width (legal pages, articles). */
+      prose: 'max-w-3xl',
+      narrow: 'max-w-5xl',
+      default: 'max-w-7xl',
+      wide: 'max-w-[1400px]',
+    },
+  },
+  defaultVariants: { size: 'default' },
+});
+
+type ContainerProps = React.ComponentProps<'div'> & VariantProps<typeof containerVariants>;
+
+function Container({ className, size, ...props }: ContainerProps) {
   return (
-    <div
-      data-slot="container"
-      className={cn(
-        "page-container",
-        size === "article" &&
-          "max-w-[calc(var(--article-width)+2*var(--page-margin))]",
-        className
-      )}
-      {...props}
-    />
-  )
+    <div data-slot="container" className={cn(containerVariants({ size }), className)} {...props} />
+  );
 }
 
-/**
- * One band of a page with the standard vertical rhythm (64px mobile, 96px
- * tablet, 120px desktop) and its content in a `Container`. Sections are
- * separated by space, or by one hairline with `divider`, never by alternating
- * background colours.
- */
+const sectionVariants = cva('relative', {
+  variants: {
+    spacing: {
+      none: '',
+      sm: 'py-12 md:py-16',
+      default: 'py-16 md:py-24',
+      lg: 'py-20 md:py-28',
+    },
+  },
+  defaultVariants: { spacing: 'default' },
+});
+
+type SectionProps = React.ComponentProps<'section'> &
+  VariantProps<typeof sectionVariants> & {
+    /** Container width. Pass `false` to render children full-bleed. */
+    container?: VariantProps<typeof containerVariants>['size'] | false;
+    containerClassName?: string;
+  };
+
 function Section({
-  divider = false,
-  contained = true,
   className,
+  spacing,
+  container = 'default',
+  containerClassName,
   children,
   ...props
-}: React.ComponentProps<"section"> & {
-  /** A 1px hairline across the top. */
-  divider?: boolean
-  /** Wrap children in a `Container`. Off for full-bleed content. */
-  contained?: boolean
-}) {
+}: SectionProps) {
   return (
-    <section
-      data-slot="section"
-      className={cn("section-y", divider && "border-t", className)}
-      {...props}
-    >
-      {contained ? <Container>{children}</Container> : children}
+    <section data-slot="section" className={cn(sectionVariants({ spacing }), className)} {...props}>
+      {container === false ? (
+        children
+      ) : (
+        <Container size={container} className={containerClassName}>
+          {children}
+        </Container>
+      )}
     </section>
-  )
+  );
 }
 
-const TITLE_SIZE = {
-  display: "text-display-32 md:text-display-48 lg:text-display-56",
-  app: "text-heading-24 md:text-heading-32",
-} as const
+type SectionHeaderProps = Omit<React.ComponentProps<'div'>, 'title'> & {
+  eyebrow?: React.ReactNode;
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  /** Buttons or links aligned with the title. */
+  actions?: React.ReactNode;
+  align?: 'start' | 'center' | 'end';
+  /** Heading element; the visual size is always `h2`. */
+  as?: 'h1' | 'h2' | 'h3';
+  size?: 'h2' | 'h3';
+};
 
-/**
- * The opener of a section: an optional sentence-case `label`, the heading and
- * a one-paragraph `description`.
- *
- * - `align="start"` (default): stacked, left-aligned.
- * - `align="split"`: heading left, description right from 50% (Vercel's
- *   enterprise pattern) from `lg`; stacked below, where a half-width column
- *   would squeeze a display heading into short lines.
- * - `align="center"`: only for a short heading with nothing beside it.
- *
- * Write the heading as the claim, 3–7 words, sentence case. A two-tone heading
- * puts the second half in `<span className="text-muted-foreground">`. Use
- * `label` only where it adds information the heading lacks; never in capitals.
- */
+/** Eyebrow + title + optional description and actions. Used at the top of every section. */
 function SectionHeader({
-  label,
+  eyebrow,
   title,
   description,
-  action,
-  align = "start",
-  size = "display",
-  as: Heading = "h2",
+  actions,
+  align = 'start',
+  as = 'h2',
+  size = 'h2',
   className,
   ...props
-}: Omit<React.ComponentProps<"div">, "title"> & {
-  label?: React.ReactNode
-  title: React.ReactNode
-  description?: React.ReactNode
-  /** Links or buttons under the description. */
-  action?: React.ReactNode
-  align?: "start" | "center" | "split"
-  /** `display` for marketing pages (weight 450), `app` for product UI (600). */
-  size?: keyof typeof TITLE_SIZE
-  as?: "h1" | "h2" | "h3"
-}) {
+}: SectionHeaderProps) {
   return (
     <div
       data-slot="section-header"
-      data-align={align}
       className={cn(
-        "flex flex-col gap-4",
-        align === "center" && "items-center text-center",
-        align === "split" && "lg:grid lg:grid-cols-2 lg:items-end lg:gap-12",
-        className
+        'mb-10 flex flex-col gap-6 md:mb-12',
+        actions && align === 'start' && 'md:flex-row md:items-end md:justify-between',
+        align === 'center' && 'items-center text-center',
+        align === 'end' && 'items-end text-right',
+        className,
       )}
       {...props}
     >
-      <div
-        className={cn(
-          "flex flex-col gap-3",
-          align === "center" && "items-center"
-        )}
-      >
-        {label && (
-          <p className="text-label-14 text-muted-foreground flex items-center gap-2 font-medium [&_svg]:size-4">
-            {label}
-          </p>
-        )}
-        <Heading
-          className={cn(
-            "text-foreground max-w-[20ch]",
-            TITLE_SIZE[size],
-            align === "split" && "lg:max-w-none"
-          )}
-        >
+      <div className={cn('flex flex-col gap-3', align === 'center' && 'items-center')}>
+        {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+        <Heading as={as} size={size}>
           {title}
         </Heading>
+        {description && (
+          <Text variant="body" className={cn('mt-1 max-w-3xl', align === 'end' && 'ml-auto')}>
+            {description}
+          </Text>
+        )}
       </div>
-      {(Boolean(description) || Boolean(action)) && (
-        <div
-          className={cn(
-            "flex flex-col gap-6",
-            align === "center" && "items-center"
-          )}
-        >
-          {description && (
-            <p className="text-copy-16 text-muted-foreground md:text-copy-18 max-w-[60ch]">
-              {description}
-            </p>
-          )}
-          {action && (
-            <div className="flex flex-wrap items-center gap-3">{action}</div>
-          )}
-        </div>
-      )}
+      {actions && <div className="flex flex-wrap items-center gap-3">{actions}</div>}
     </div>
-  )
+  );
 }
 
-export { Container, Section, SectionHeader }
+export { Container, containerVariants, Section, SectionHeader, sectionVariants };
+export type { ContainerProps, SectionHeaderProps, SectionProps };

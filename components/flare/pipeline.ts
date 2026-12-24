@@ -10,10 +10,8 @@
  *  - Which mark is drawn is a `LogoVariant`, not a constant, because the panel
  *    is a wide rectangle on desktop and a 1:1 square on mobile and the 80:36
  *    wordmark reads as a sliver once the canvas is square.
- *  - The flare tint, the background and the ink are the page's `--primary`,
- *    `--background` and `--foreground` tokens, read at runtime (`FlareColors`),
- *    so the panel follows light and dark mode. Light mode re-expresses the glow
- *    as ink and tint on the light background (`lightMode` in the composite).
+ *  - The flare tint and the vignette base are the `--brand-pink` and
+ *    `--brand-navy` tokens from `app/globals.css`.
  *
  * The pass graph, target ping-pong, uniform packing, and the constructor/
  * replace/dispose cleanup protocol are unchanged.
@@ -65,25 +63,10 @@ interface BoundLogo extends LogoRaster {
 const MAX_RENDER_WIDTH = 1920;
 const PULSE_TRANSITION_SECONDS = 2;
 const PULSE_FLOOR = 0.2;
-/** sRGB triples (0–1) for the composite pass; the output surface is not sRGB-encoded. */
-export interface FlareColors {
-  /** `--primary`: the light's tint. */
-  readonly flare: readonly [number, number, number];
-  /** `--background`: the panel and vignette, so the canvas blends into the page. */
-  readonly background: readonly [number, number, number];
-  /** `--foreground`: the mark's colour on a light background. */
-  readonly ink: readonly [number, number, number];
-  /** Whether the background is light (the glow is then drawn as ink and tint). */
-  readonly light: boolean;
-}
-
-/** Dark-mode defaults until the renderer has read the tokens: Razzmatazz on Stratos. */
-export const DEFAULT_FLARE_COLORS: FlareColors = {
-  flare: [208 / 255, 0, 111 / 255],
-  background: [0, 0, 44 / 255],
-  ink: [1, 1, 1],
-  light: false,
-};
+/** `--brand-pink` (`#d0006f`). The logo itself stays white; only the light is tinted. */
+const FLARE_COLOR = [208 / 255, 0, 111 / 255] as const;
+/** `--brand-navy` (`#00002c`), so the vignette blends into the page. */
+const BACKGROUND_COLOR = [0, 0, 44 / 255] as const;
 const BLUR_CENTER_WEIGHT = 0.0799404796215474;
 const BLUR_TAPS = [
   [1.48500449838059, 0.15215191554518462, 0, 0],
@@ -105,7 +88,6 @@ export class FlarePipeline {
   private size: Point = [1, 1];
   private supersample = 1;
   private disposed = false;
-  private colors: FlareColors = DEFAULT_FLARE_COLORS;
 
   /** Creates the shared sampler, blue-noise texture, and effects for the output target. */
   constructor(
@@ -206,11 +188,6 @@ export class FlarePipeline {
     }
   }
 
-  /** Sets the theme colours used by the next `setFrameUniforms`. */
-  setColors(colors: FlareColors): void {
-    this.colors = colors;
-  }
-
   /** Updates placement, lighting, blur, and pulse uniforms for the next frame. */
   setFrameUniforms(
     placement: FlarePlacement,
@@ -251,10 +228,8 @@ export class FlarePipeline {
         light,
         aspect: placement.canvasToLogo,
         logoCenter: placement.logoCenter,
-        flareColor: this.colors.flare,
-        background: this.colors.background,
-        ink: this.colors.ink,
-        lightMode: this.colors.light ? 1 : 0,
+        flareColor: FLARE_COLOR,
+        background: BACKGROUND_COLOR,
         rimIntensity: attenuation,
         extension: 0.6,
         beamIntensity: 0.8 * attenuation,

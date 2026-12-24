@@ -200,17 +200,17 @@ credentials.json
 #   .windsurfrules       .junie/guidelines.md  .specstory/README.md
 
 # --- Claude Code (Anthropic) ---
-# Shared Claude config is committed (`.claude/settings.json`, `.claude/skills/`,
-# `.claude/commands/`, `.claude/agents/`); machine-local state is not.
-.claude/settings.local.json
-.claude/.credentials.json
-.claude/backups/
-.claude/history.jsonl
-.claude/projects/
-.claude/statsig/
-.claude/todos/
-.claude/worktrees/
-.claude/__pycache__/
+# Blanket entry: the whole local setup is ignored. If this repo ever wants to
+# commit shared Claude config, delete `.claude/` and keep only these:
+#   .claude/settings.local.json
+#   .claude/.credentials.json
+#   .claude/backups/
+#   .claude/history.jsonl
+#   .claude/projects/
+#   .claude/statsig/
+#   .claude/todos/
+#   .claude/__pycache__/
+.claude/
 CLAUDE.local.md
 
 # --- gstack ---

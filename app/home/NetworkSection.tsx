@@ -1,53 +1,61 @@
-import { LogoFlare } from '@/components/flare';
+import { StatValue } from '@/components/site/stat';
 import { Section, SectionHeader } from '@/components/ui/section';
+import { Text } from '@/components/ui/typography';
 import {
   START_CHAPTER_COUNT,
   START_COUNTRY_COUNT,
   START_NETWORK_MEMBERS,
 } from '@/lib/startNetwork';
 
-import { ChapterList } from './ChapterList';
+import ChapterMarquee from './ChapterMarquee';
 
-const members = START_NETWORK_MEMBERS.toLocaleString('en');
+const stats = [
+  { label: 'Cities', value: START_CHAPTER_COUNT },
+  { label: 'Countries', value: START_COUNTRY_COUNT },
+  { label: 'Members', value: START_NETWORK_MEMBERS, suffix: '+' },
+];
 
-/** "Part of the START Network": the chapter list beside the WebGPU logo flare. */
+function Globe() {
+  return (
+    <svg viewBox="0 0 200 200" className="size-full" fill="none" stroke="currentColor" aria-hidden>
+      <circle cx="100" cy="100" r="80" strokeWidth="1.5" />
+      <ellipse cx="100" cy="100" rx="80" ry="30" strokeWidth="1" />
+      <ellipse cx="100" cy="100" rx="80" ry="55" strokeWidth="0.75" />
+      <line x1="20" y1="100" x2="180" y2="100" strokeWidth="0.75" />
+      <ellipse cx="100" cy="100" rx="30" ry="80" strokeWidth="1" />
+      <ellipse cx="100" cy="100" rx="55" ry="80" strokeWidth="0.75" />
+      <line x1="100" y1="20" x2="100" y2="180" strokeWidth="0.75" />
+    </svg>
+  );
+}
+
+/** "START Network" — chapter counts and the rolling list of chapter cities. */
 export function NetworkSection() {
   return (
-    <Section id="network" divider>
-      <div className="flex flex-col gap-12 md:gap-16">
-        <SectionHeader
-          label="START Network"
-          title={
-            <>
-              One of {START_CHAPTER_COUNT} chapters{' '}
-              <span className="text-muted-foreground">across {START_COUNTRY_COUNT} countries</span>
-            </>
-          }
-          description={`START Munich is part of the START Network: ${members}+ members in ${START_CHAPTER_COUNT} cities who share insights, ideas and events across cultures.`}
-          align="split"
-        />
-        <div className="grid-page gap-y-8">
-          <div className="col-span-full lg:col-span-7">
-            <ChapterList />
+    <Section spacing="lg">
+      <SectionHeader eyebrow="Global Community" title="START Network" />
+      <div className="grid grid-cols-1 items-center gap-16 lg:grid-cols-2">
+        <div className="relative">
+          <Text className="mb-16 max-w-md">
+            We&apos;re a part of the sprawling START Network. This interconnection multiplies our
+            potential across the world, allowing us to draw inspiration from diverse cultures, share
+            insights, and create an ecosystem that nurtures collective progress.
+          </Text>
+          <div className="absolute -bottom-10 -left-10 size-72 text-foreground opacity-15">
+            <Globe />
           </div>
-          {/* WebGPU logo flare. Two independent breakpoints: the panel's SHAPE
-              switches at `lg` (a 4:3 then 16:9 band while it is stacked under the
-              list, then exactly as tall as the chapter list beside it: the list's
-              own height sets the row, the panel has no height of its own), while
-              the MARK switches earlier, at `sm` (round icon on phones, wordmark
-              from tablet width up). Mirrored by WORDMARK_QUERY in
-              components/flare/renderer.ts and pinned by tests/e2e/flare.spec.ts. */}
-          <div className="col-span-full lg:col-span-5">
-            <div
-              data-flare-panel
-              // Follows the theme: the renderer reads --background/--primary/--foreground
-              // and re-reads them when the theme class changes.
-              className="relative aspect-4/3 overflow-hidden rounded-xl shadow-border sm:aspect-video lg:aspect-auto lg:h-full"
-            >
-              <LogoFlare />
-            </div>
-          </div>
+          <dl className="relative z-10 flex gap-8 sm:gap-16">
+            {stats.map((stat) => (
+              <div key={stat.label} className="flex flex-col-reverse gap-1">
+                <dt className="text-sm text-muted-foreground">{stat.label}</dt>
+                <dd>
+                  <StatValue value={stat.value} suffix={stat.suffix} />
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
+        <ChapterMarquee />
       </div>
     </Section>
   );

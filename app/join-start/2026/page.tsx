@@ -1,22 +1,23 @@
 import type { Metadata } from 'next';
 
-import { APPLICATIONS_CLOSED_AT, APPLICATIONS_OPENED_AT } from '@/lib/applications';
 import { OG_IMAGES } from '@/lib/metadata';
 
-import JoinStartContent, { type ApplicationState } from './JoinStartContent';
+import JoinStartClient from './JoinStartClient';
 
-const DESCRIPTION =
-  "Apply to become a START Munich member: join Munich's student entrepreneurship community at TUM, LMU and HM.";
+const LAUNCH_DATE = new Date('2026-10-01T00:00:00+02:00').getTime();
+const CLOSE_DATE = new Date('2026-10-26T00:00:00+01:00').getTime();
 
 export const metadata: Metadata = {
   title: 'Join START Munich 2026',
-  description: DESCRIPTION,
+  description:
+    "Apply to become a START Munich member in 2026. Join Munich's leading student entrepreneurship community at TUM, LMU, and HM.",
   alternates: { canonical: 'https://www.startmunich.de/join-start/2026' },
   robots: { index: false },
   openGraph: {
     url: 'https://www.startmunich.de/join-start/2026',
     title: 'Join START Munich 2026',
-    description: DESCRIPTION,
+    description:
+      "Apply to become a START Munich member in 2026. Join Munich's leading student entrepreneurship community at TUM, LMU, and HM.",
     images: OG_IMAGES,
   },
 };
@@ -27,16 +28,10 @@ interface JoinStart2026PageProps {
 
 export default async function JoinStart2026Page({ searchParams }: JoinStart2026PageProps) {
   const resolvedSearchParams = searchParams ? await searchParams : undefined;
-  // `?beta=true` previews the open state before launch (and after the close).
   const isBeta = resolvedSearchParams?.beta === 'true';
   const now = Date.now();
-  const state: ApplicationState = isBeta
-    ? 'live'
-    : now >= APPLICATIONS_CLOSED_AT
-      ? 'closed'
-      : now >= APPLICATIONS_OPENED_AT
-        ? 'live'
-        : 'upcoming';
+  const isClosed = !isBeta && now >= CLOSE_DATE;
+  const isLive = !isClosed && (isBeta || now >= LAUNCH_DATE);
 
-  return <JoinStartContent state={state} />;
+  return <JoinStartClient isLive={isLive} isClosed={isClosed} />;
 }

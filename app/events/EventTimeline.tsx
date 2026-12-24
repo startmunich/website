@@ -1,145 +1,129 @@
-import {
-  type CalendarMarker,
-  EVENT_KIND_COLORS,
-  fullMonthLabel,
-  groupMarkersByMonth,
-  monthLabels,
-} from '@/lib/eventCalendar';
-import { EVENT_KIND_LABELS, type EventKind } from '@/lib/eventTypes';
+'use client';
+
+import { useState } from 'react';
+
+import { Card } from '@/components/ui/card';
+import { groupMarkersByMonth, monthLabels } from '@/lib/eventCalendar';
 import { cn } from '@/lib/utils';
 
-/** The kinds present in this year's markers, for the legend. Nothing phantom. */
-function legendFor(markers: CalendarMarker[]) {
-  return (Object.entries(EVENT_KIND_COLORS) as Array<[EventKind, string]>).filter(([, color]) =>
-    markers.some((marker) => marker.color === color),
-  );
+import type { EventsContentProps } from './EventsContent';
+
+type Marker = EventsContentProps['markers'][number];
+
+interface TimelineMarkerProps {
+  marker: Marker;
+  hovered: boolean;
+  onHover: (eventId: string | null) => void;
 }
 
-/**
- * The last month block stretches over the empty cells of its row, so the ruled grid never shows a
- * bare gap (2 columns from sm, 4 from lg).
- */
-const LG_REST = ['', 'lg:col-span-4', 'lg:col-span-3', 'lg:col-span-2'] as const;
-function fillRow(index: number, count: number) {
-  if (index !== count - 1) return undefined;
-  return cn(count % 2 === 1 && 'sm:col-span-2', LG_REST[count % 4]);
-}
+function TimelineMarker({ marker, hovered, onHover }: TimelineMarkerProps) {
+  // Near either edge the nowrap pill anchors to that edge instead of centring,
+  // so a late-December label doesn't hang off the card.
+  const percent = Number.parseFloat(marker.left);
+  const pillAnchor =
+    !Number.isFinite(percent) || (percent > 12 && percent < 88)
+      ? 'left-1/2 -translate-x-1/2'
+      : percent <= 12
+        ? 'left-0'
+        : 'right-0';
 
-function Dot({ color, className }: { color: string; className?: string }) {
   return (
-    <span
-      aria-hidden="true"
-      className={cn('block size-2 shrink-0 rounded-full bg-(--marker)', className)}
-      // The colour follows the event's kind, so it is passed in as a variable.
-      style={{ '--marker': color } as React.CSSProperties}
-    />
+    <div
+      className={cn(
+        'absolute top-1/2 -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-all',
+        hovered ? 'z-10 scale-150' : 'hover:scale-125',
+      )}
+      // The dot is 16px and centred on `left`; clamping keeps 31 December on the
+      // line. Runtime position, hence inline.
+      style={{ left: `clamp(0.5rem, ${marker.left}, calc(100% - 0.5rem))` }}
+      onMouseEnter={() => onHover(marker.eventId)}
+      onMouseLeave={() => onHover(null)}
+    >
+      <div className="relative">
+        {/* Event colour comes from the CMS, so it is set at runtime. */}
+        <div
+          className="size-4 rounded-full transition-all"
+          style={{
+            backgroundColor: marker.color,
+            boxShadow: hovered ? `0 0 0 4px ${marker.color}80` : undefined,
+          }}
+        />
+        <div
+          className={cn(
+            'absolute whitespace-nowrap',
+            marker.side === 'top' ? '-top-10' : '-bottom-10',
+            pillAnchor,
+          )}
+        >
+          <div className="rounded-full border border-border bg-popover px-3.5 py-1.5 text-xs shadow-lg shadow-black/20">
+            <p className="font-bold text-foreground">{marker.title}</p>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 
-/**
- * The year at a glance: from md, a ruled 12-month strip with every event dotted onto it at its real
- * date (hover or focus a dot for its name); underneath, on every size, the events listed month by
- * month. Server-rendered; hover is CSS only.
- */
-export function EventTimeline({ markers }: { markers: CalendarMarker[] }) {
+/** The annual calendar strip: a 12-month line on desktop, a month list on mobile. */
+export function EventTimeline({ markers }: { markers: Marker[] }) {
+  const [hoveredEvent, setHoveredEvent] = useState<string | null>(null);
   const months = monthLabels();
   const monthGroups = groupMarkersByMonth(markers);
-  const legend = legendFor(markers);
 
   return (
-    <div className="flex flex-col gap-6">
-      {legend.length > 1 && (
-        <ul className="flex flex-wrap gap-x-6 gap-y-2" aria-label="Event types">
-          {legend.map(([kind, color]) => (
-            <li key={kind} className="flex items-center gap-2 text-label-13 text-muted-foreground">
-              <Dot color={color} />
-              {EVENT_KIND_LABELS[kind]}
-            </li>
-          ))}
-        </ul>
-      )}
+    <Card size="lg" className="bg-card/60 backdrop-blur-xs">
+      <div className="px-(--card-spacing)">
+        <div className="hidden md:block" data-testid="events-calendar">
+          <div className="mb-6 grid grid-cols-12 gap-2 text-center">
+            {months.map((month) => (
+              <div key={month} className="text-sm text-muted-foreground">
+                {month}
+              </div>
+            ))}
+          </div>
 
-      <div className="hidden border md:block" data-testid="events-calendar">
-        <div className="grid grid-cols-12 border-b">
-          {months.map((month, index) => (
-            <div
-              key={month}
-              className={cn(
-                'px-3 py-3 text-label-13 text-muted-foreground',
-                index > 0 && 'border-l',
-              )}
-            >
-              {month}
+          <div className="relative mt-16 mb-20 h-3 rounded-full bg-muted">
+            <div className="absolute inset-0 rounded-full bg-linear-to-r from-primary/30 via-primary/20 to-primary/30" />
+            {Array.from({ length: 12 }).map((_, i) => (
+              <div
+                key={i}
+                className="absolute top-1/2 h-6 w-px -translate-y-1/2 bg-foreground/20"
+                // Clamped so the final tick stays strictly inside the strip.
+                style={{ left: `clamp(0, calc(${(i + 1) * 8.33}% - 0.5px), calc(100% - 1px))` }}
+              />
+            ))}
+            {markers.map((marker) => (
+              <TimelineMarker
+                key={`${marker.eventId}-${marker.month}-${marker.day}`}
+                marker={marker}
+                hovered={hoveredEvent === marker.eventId}
+                onHover={setHoveredEvent}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-3 md:hidden" data-testid="events-calendar-mobile">
+          {monthGroups.map((group) => (
+            <div key={group.month} className="flex items-start gap-4 rounded-2xl bg-muted p-4">
+              <div className="w-14 shrink-0 text-sm font-bold text-muted-foreground">
+                {months[group.month - 1]}
+              </div>
+              <div className="flex flex-col gap-2">
+                {group.markers.map((marker) => (
+                  <div key={marker.eventId} className="flex items-center gap-2">
+                    <div
+                      className="size-3 shrink-0 rounded-full"
+                      style={{ backgroundColor: marker.color }}
+                    />
+                    <span className="text-sm text-foreground">{marker.title}</span>
+                  </div>
+                ))}
+              </div>
             </div>
           ))}
         </div>
-
-        <div className="relative h-14">
-          <div aria-hidden="true" className="absolute inset-x-0 top-1/2 h-px bg-border-strong" />
-          {markers.map((marker) => {
-            // Near either edge the label anchors to that edge instead of centring.
-            const percent = Number.parseFloat(marker.left);
-            const anchor =
-              !Number.isFinite(percent) || (percent > 10 && percent < 90)
-                ? 'left-1/2 -translate-x-1/2'
-                : percent <= 10
-                  ? 'left-0'
-                  : 'right-0';
-            return (
-              <div
-                key={`${marker.eventId}-${marker.month}-${marker.day}`}
-                tabIndex={0}
-                className="group absolute top-1/2 z-0 -translate-1/2 rounded-full p-1.5 outline-none hover:z-10 focus-visible:z-10 focus-visible:ring-3 focus-visible:ring-ring/50"
-                // Runtime position of the event's date on the strip; clamped so 31 December stays on it.
-                style={{ left: `clamp(0.5rem, ${marker.left}, calc(100% - 0.5rem))` }}
-              >
-                <Dot
-                  color={marker.color}
-                  className="size-2.5 ring-2 ring-background transition-transform group-hover:scale-150 group-focus-visible:scale-150 motion-reduce:transition-none"
-                />
-                <span
-                  className={cn(
-                    'pointer-events-none absolute top-full mt-1 rounded-md border bg-popover px-2.5 py-1 text-label-13 whitespace-nowrap text-popover-foreground opacity-0 shadow-border transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none',
-                    anchor,
-                  )}
-                >
-                  {marker.title}
-                </span>
-              </div>
-            );
-          })}
-        </div>
       </div>
-
-      <ol
-        className="grid-ruled grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
-        aria-label="Events by month"
-      >
-        {monthGroups.map((group, index) => (
-          <li
-            key={group.month}
-            className={cn('flex flex-col gap-3 p-5', fillRow(index, monthGroups.length))}
-          >
-            <span className="text-label-14 font-medium text-foreground">
-              {fullMonthLabel(group.month)}
-            </span>
-            <ul className="flex flex-col gap-2">
-              {group.markers.map((marker) => (
-                <li
-                  key={`${marker.eventId}-${marker.day}`}
-                  className="flex gap-2 text-copy-14 text-muted-foreground"
-                >
-                  <Dot color={marker.color} className="mt-1.5" />
-                  <span className="min-w-0">
-                    <span className="text-foreground tabular-nums">{marker.day}</span>{' '}
-                    {marker.title}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </li>
-        ))}
-      </ol>
-    </div>
+    </Card>
   );
 }

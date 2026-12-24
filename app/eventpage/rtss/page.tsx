@@ -12,7 +12,7 @@ const OG_IMAGE = {
 export const metadata: Metadata = {
   title: 'Road to START Summit',
   description:
-    "START Munich's DeepTech pitching competition for 300+ founders, investors and students. Next edition: winter 2027 in Munich, date and venue coming soon.",
+    "START Munich's DeepTech pitching competition. Join 300+ founders, investors and students at Freiheitshalle, Munich on 9 December 2026 — get your ticket.",
   alternates: { canonical: 'https://www.startmunich.de/eventpage/rtss' },
   openGraph: {
     url: 'https://www.startmunich.de/eventpage/rtss',

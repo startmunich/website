@@ -1,14 +1,9 @@
 import Image from 'next/image';
 
-import { Section, SectionHeader } from '@/components/ui/section';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { trackClick } from '@/lib/analytics';
-import { spanRest } from '@/lib/grid';
-import { cn } from '@/lib/utils';
 
-import { rtssImage } from './rtss-ui';
-
-const PARTNER_COLUMNS = { base: 2, md: 3, lg: 4 } as const;
+import { Pill, rtssImage } from './rtss-ui';
 
 const partners = {
   'TUM CSO': { url: 'https://www.tumcso.com', image: 'tum-cso.webp' },
@@ -105,71 +100,72 @@ const groups = [
   { name: 'Drink', partners: ['Drink Early', 'Mio Mio', 'Winzergemeinschaft Franken'] },
 ] as const;
 
-/**
- * This edition's partners by role, as a ruled logo grid per tab. The marks are
- * white on transparent, made for the dark sub-brand background.
- */
 export default function RtssPartners() {
   return (
-    <Section id="partners" divider aria-labelledby="partners-heading" className="scroll-mt-16">
-      <SectionHeader
-        title={<span id="partners-heading">Partners</span>}
-        description="The companies, investors and institutions that make this edition happen."
-      />
-      <Tabs defaultValue="Headline" className="mt-12 gap-8">
+    <section
+      id="partners"
+      aria-labelledby="partners-heading"
+      className="scroll-mt-12 px-5 py-24 text-foreground max-sm:py-16 sm:px-8 lg:px-10 lg:py-32"
+    >
+      <div className="mb-6">
+        <Pill>Partners</Pill>
+      </div>
+      <h2
+        id="partners-heading"
+        className="mb-8 text-[clamp(3.5rem,6vw,5rem)] leading-none font-medium tracking-[-0.055em] max-sm:text-[clamp(2.5rem,11vw,3.5rem)]"
+      >
+        Partners
+      </h2>
+      <Tabs defaultValue="Headline" className="flex-col gap-7">
         <TabsList
           aria-label="Partner groups"
           variant="line"
-          className="h-auto w-full flex-wrap justify-start gap-x-6 gap-y-1 border-b p-0 group-data-horizontal/tabs:h-auto"
+          className="h-auto w-full flex-wrap justify-start gap-x-5 gap-y-1 border-b border-border p-0 pb-2 group-data-horizontal/tabs:h-auto max-[375px]:grid max-[375px]:grid-cols-3 max-sm:justify-between max-sm:gap-x-1 sm:gap-x-8"
         >
           {groups.map((group) => (
-            <TabsTrigger key={group.name} value={group.name} className="h-10 flex-none px-0">
+            <TabsTrigger
+              key={group.name}
+              value={group.name}
+              className="h-11 flex-none px-0 text-base after:bg-primary aria-selected:text-primary aria-selected:after:absolute aria-selected:after:inset-x-0 aria-selected:after:bottom-0 aria-selected:after:h-0.5 aria-selected:after:opacity-100 max-sm:min-w-11 max-sm:text-sm sm:text-lg"
+            >
               {group.name}
             </TabsTrigger>
           ))}
         </TabsList>
         {groups.map((group) => (
           <TabsContent key={group.name} value={group.name}>
-            <ul className="grid grid-cols-2 border-t border-l md:grid-cols-3 lg:grid-cols-4">
-              {group.partners.map((name, index) => {
+            <h3 className="mb-4 text-2xl font-medium tracking-tight">{group.name} Partners</h3>
+            <div className="grid grid-cols-2 gap-3 motion-safe:animate-fade-in-up sm:gap-5 lg:grid-cols-3">
+              {group.partners.map((name) => {
                 const partner = partners[name];
                 return (
-                  <li
+                  <a
                     key={name}
-                    // The last mark spans what is left of its row.
-                    className={cn(
-                      'border-r border-b',
-                      spanRest(index, group.partners.length, PARTNER_COLUMNS),
-                    )}
+                    href={partner.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Visit ${name} (opens in a new tab)`}
+                    {...trackClick('partner_link_clicked', { page: 'rtss', partner: name })}
+                    className="relative grid aspect-square min-w-0 place-items-center rounded-2xl border border-transparent bg-foreground/10 p-3 transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-primary max-sm:grid-rows-[minmax(0,1fr)_auto] max-sm:gap-1 sm:p-5"
                   >
-                    <a
-                      href={partner.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      {...trackClick('partner_link_clicked', { page: 'rtss', partner: name })}
-                      className="group flex aspect-3/2 flex-col items-center justify-center gap-4 p-4 transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none focus-visible:ring-inset sm:p-6"
-                    >
-                      {/* Pre-sized 600×240 WebP marks, served as they are. */}
-                      <Image
-                        src={rtssImage(`partner-marks/${partner.image}`)}
-                        alt=""
-                        width={600}
-                        height={240}
-                        unoptimized
-                        className="h-auto w-full max-w-48 opacity-80 transition-opacity group-hover:opacity-100"
-                      />
-                      <span className="text-center text-label-13 text-muted-foreground">
-                        {name}
-                        <span className="sr-only"> (opens in a new tab)</span>
-                      </span>
-                    </a>
-                  </li>
+                    <Image
+                      src={rtssImage(`partner-marks/${partner.image}`)}
+                      alt=""
+                      width={600}
+                      height={240}
+                      unoptimized
+                      className="h-auto w-full max-sm:max-h-full max-sm:object-contain sm:absolute sm:top-1/2 sm:left-1/2 sm:w-[88%] sm:-translate-x-1/2 sm:-translate-y-1/2"
+                    />
+                    <span className="w-full text-sm leading-tight font-medium tracking-tight sm:absolute sm:inset-x-5 sm:bottom-5 sm:w-auto sm:text-base">
+                      {name}
+                    </span>
+                  </a>
                 );
               })}
-            </ul>
+            </div>
           </TabsContent>
         ))}
       </Tabs>
-    </Section>
+    </section>
   );
 }
