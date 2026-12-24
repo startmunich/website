@@ -60,6 +60,7 @@ const ROUTES = (
     '/member-journey',
     '/member-network',
     '/join-start/2026',
+    '/newsletter',
     '/labs',
     '/eventpage/rtss',
     '/eventpage/bayarea',

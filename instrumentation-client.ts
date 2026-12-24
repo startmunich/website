@@ -1,6 +1,12 @@
 import posthog from 'posthog-js';
 
 import { clickEventFor } from '@/lib/analytics';
+import { withoutSignupParam } from '@/lib/newsletter';
+
+// Newsletter invites link to /newsletter?signup=<email>. The server has already read the address
+// to prefill the form, so take it out of the URL before PostHog records the page view.
+const cleanUrl = withoutSignupParam(window.location.href);
+if (cleanUrl) window.history.replaceState(window.history.state, '', cleanUrl);
 
 if (process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN) {
   posthog.init(process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN!, {

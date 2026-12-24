@@ -711,3 +711,25 @@ body:has([data-theme-portals="summit"]) [data-sonner-toaster] {
     @apply bg-background text-foreground;
   }
 }
+
+/*
+ * The website's look before START Munich UI (#434, #439): navy, Avenir Next, outlined
+ * display type. Only /newsletter uses it, on purpose; everything else stays on the tokens above.
+ */
+.theme-classic {
+  --foreground: #ffffff;
+  --popover: var(--background);
+  --popover-foreground: #ffffff;
+  --muted-foreground: rgb(255 255 255 / 0.68);
+  --success: #10b981;
+  --destructive: #ff8a8a;
+  --radius: 0.75rem;
+  --font-sans: var(--font-avenir), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Hollow display type for the second line of a classic heading. Follows the text colour. */
+@utility text-outline {
+  -webkit-text-stroke: 2px currentColor;
+  -webkit-text-fill-color: transparent;
+  paint-order: stroke fill;
+}

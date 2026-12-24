@@ -72,6 +72,17 @@ changing one on Vercel requires a redeploy.
 table holds applicant email addresses, which is why it was not migrated to Sanity — see
 [`docs/nocodb-migration.md`](docs/nocodb-migration.md).
 
+### Brevo (newsletter sign-ups)
+
+| Variable                           | Required | Notes                                                  |
+| ---------------------------------- | -------- | ------------------------------------------------------ |
+| `BREVO_API_KEY`                    | yes³     | Server-only                                            |
+| `BREVO_NEWSLETTER_LIST_ID`         | yes³     | List that confirmed subscribers are added to           |
+| `BREVO_NEWSLETTER_DOI_TEMPLATE_ID` | yes³     | Active double opt-in template (the confirmation email) |
+
+³ Required for `/api/newsletter` to accept anything, together with the Turnstile keys below. See
+[`docs/newsletter-brevo-setup.md`](docs/newsletter-brevo-setup.md).
+
 ### Other services
 
 | Variable                             | Required | Notes                                                                                    |
@@ -123,6 +134,7 @@ Pages (App Router, `app/`):
 | `/partners`                          | Partner showcase                                     |
 | `/for-partners`                      | Redirects to `https://deals.startmunich.de`          |
 | `/apply`, `/join-start/2026`         | Application + waitlist flows                         |
+| `/newsletter`                        | Newsletter sign-up; `?signup=<email>` prefills it    |
 | `/labs`                              | Labs programme                                       |
 | `/start-goes-bay-area`               | Redirects to `/eventpage/bayarea`                    |
 | `/eventpage/rtss`, `/eventpage/rtsh` | Event sub-pages (RTSS, RTSH)                         |
@@ -139,6 +151,7 @@ API routes (`app/api/`), all read-only and ISR-cached for an hour:
 | `GET /api/member-network` | Sanity — network companies |
 | `GET /api/partners`       | Sanity — partners          |
 | `POST /api/waitlist`      | NocoDB waitlist table      |
+| `POST /api/newsletter`    | Brevo double opt-in        |
 
 `GET /api/members` was removed with the NocoDB migration: its backing table no longer existed and it
 already returned `[]` in production. `GET /api/board` and `GET /api/members/batch/[id]` were removed
@@ -512,6 +525,8 @@ To change a brand value, change it in `startmunich/ui` and reinstall
 
 ## Further Documentation
 
+- [`docs/newsletter-brevo-setup.md`](docs/newsletter-brevo-setup.md) — Brevo list, confirmation
+  email and invite links for `/newsletter`.
 - [`docs/waitlist-nocodb-setup.md`](docs/waitlist-nocodb-setup.md) — NocoDB waitlist table and
   Cloudflare Turnstile setup, including verification steps.
 - [`.github/copilot-instructions.md`](.github/copilot-instructions.md) — agent-facing project notes.

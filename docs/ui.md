@@ -21,7 +21,7 @@ All tokens live in [`app/globals.css`](../app/globals.css):
    `startmunich/ui`, then reinstall `startmunich/ui/base`.
 2. **Website layer** (end of the file): `--scrim` / `--scrim-foreground` for text over photography,
    `text-linkedin` / `text-instagram` for the two social marks, and the sub-brand body colours.
-   Nothing else: no block overrides.
+   `.theme-classic` belongs to `/newsletter` alone (see below). Nothing else: no block overrides.
 
 ### Type
 
@@ -96,6 +96,13 @@ Microsites use the `microsite-header` and `microsite-footer` blocks; `components
 supplies the START logo, the startmunich.de and legal column, the copyright row and the section-nav
 tracking. `/labs` uses the main tokens pinned to dark. Same grid, type scale and patterns as the
 main site; only the palette changes. Microsites stay dark whatever the visitor picked.
+
+## Classic look: `/newsletter`
+
+`/newsletter` deliberately keeps the look the site had before START Munich UI (navy, Avenir Next,
+outlined capitals). It is the one exception to the rules above: `.theme-classic` and `text-outline`
+in the website layer of `globals.css`, plus its own fonts, header and footer in `app/newsletter/`.
+Don't use any of these elsewhere.
 
 ## Components
 
