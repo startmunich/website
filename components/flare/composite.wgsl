@@ -6,7 +6,6 @@ struct Params {
   logoCenter: vec2f,
   flareColor: vec3f,
   background: vec3f,
-  ink: vec3f,
   rimIntensity: f32,
   extension: f32,
   beamIntensity: f32,
@@ -18,9 +17,6 @@ struct Params {
   scatter: f32,
   rimFill: f32,
   verticalEdgeFade: f32,
-  // 1 on a light page background: light can't brighten white, so the glow is
-  // re-expressed as ink (the mark and white core) and the flare tint (the rays).
-  lightMode: f32,
 }
 @group(0) @binding(0) var linearSampler: sampler;
 @group(0) @binding(1) var sceneTexture: texture_2d<f32>;
@@ -77,11 +73,7 @@ fn resolveDarkColor(radiance: vec3f) -> vec3f {
   radiance += params.flareColor * scatterSignal;
 
   let radialMask = smoothstep(1.35, 0.25, length((uv - params.logoCenter) * params.aspect));
-  let glow = resolveDarkColor(radiance * radialMask);
-  let neutral = min(glow.r, min(glow.g, glow.b));
-  let tint = max(glow.r, max(glow.g, glow.b)) - neutral;
-  let onLight = mix(mix(params.background, params.flareColor, clamp(tint, 0.0, 1.0)), params.ink, clamp(neutral * 1.5, 0.0, 1.0));
-  let color = mix(glow, onLight, params.lightMode);
+  let color = resolveDarkColor(radiance * radialMask);
   let beamSignal = scatterSignal * radialMask;
   let verticalFadeWidth = max(params.verticalEdgeFade, 0.0001);
   let horizontalFadeWidth = verticalFadeWidth * params.aspect.y / max(params.aspect.x, 0.0001);
@@ -91,9 +83,7 @@ fn resolveDarkColor(radiance: vec3f) -> vec3f {
   let edgeMask = verticalEdgeMask * horizontalEdgeMask;
   // Vignette into the page background rather than pure black, so the canvas
   // blends into the section instead of showing a dark rectangle.
-  // On dark, `glow` is light added to black, so it is mixed over the background.
-  let darkComposed = mix(params.background, glow + params.background * (vec3f(1.0) - glow), edgeMask);
-  let composed = mix(darkComposed, mix(params.background, color, edgeMask), params.lightMode);
+  let composed = mix(params.background, color, edgeMask);
 
   // A decorrelated blue-noise layer masks sparse ray-march structure only in
   // dim and mid scattering, leaving the logo and flat background untouched.

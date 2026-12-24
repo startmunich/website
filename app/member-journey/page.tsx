@@ -9,13 +9,13 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Member Journey',
   description:
-    'The START Munich member journey: how you grow from applicant to founder in two active semesters, from START Sprint to your department and the alumni network.',
+    "Discover the START Munich member journey — how you grow from applicant to founder within Europe's most vibrant student entrepreneurship community.",
   alternates: { canonical: 'https://www.startmunich.de/member-journey' },
   openGraph: {
     url: 'https://www.startmunich.de/member-journey',
     title: 'Member Journey | START Munich',
     description:
-      'The START Munich member journey: how you grow from applicant to founder in two active semesters, from START Sprint to your department and the alumni network.',
+      "Discover the START Munich member journey — how you grow from applicant to founder within Europe's most vibrant student entrepreneurship community.",
     images: OG_IMAGES,
   },
 };

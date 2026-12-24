@@ -1,70 +1,50 @@
 'use client';
 
-import { ChevronDownIcon } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 
-import { EventList } from '@/components/blocks/event-list';
-import { focusEventItem, toEventListItem } from '@/components/site/event-items';
-import { Button } from '@/components/ui/button';
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
+import { EmptyState } from '@/components/site/empty-state';
+import { EventCard } from '@/components/site/event-card';
+import { Pager } from '@/components/site/pager';
 import type { StartEvent } from '@/lib/eventTypes';
 
+import { formatEventDate } from './formatEventDate';
+
 /**
- * The past-events archive: the same compact `EventList` as the upcoming grid, so the two can't drift
- * apart, revealed eight at a time. Only the "show more" control runs in the browser.
+ * Presentational half of the past-events grid. The page fetches on the server (see `./page`), and
+ * only the page-number controls need to run in the browser. Cards are the shared `EventCard`, the
+ * same component the upcoming grid uses, so the two can't drift apart.
  */
 
-const PAGE_SIZE = 8;
+const EVENTS_PER_PAGE = 12;
 
 export default function PastEventsList({ events }: { events: StartEvent[] }) {
-  const [visible, setVisible] = useState(PAGE_SIZE);
-  const listRef = useRef<HTMLDivElement>(null);
-  // Index of the first event the last "show more" revealed, focused once it has rendered.
-  const focusIndex = useRef<number | null>(null);
-
-  useEffect(() => {
-    if (focusIndex.current === null) return;
-    focusEventItem(listRef.current, focusIndex.current);
-    focusIndex.current = null;
-  }, [visible]);
+  const [currentPage, setCurrentPage] = useState(1);
 
   if (events.length === 0) {
-    return (
-      <Empty data-testid="past-events-empty" className="border py-16">
-        <EmptyHeader>
-          <EmptyTitle>No past events to show yet</EmptyTitle>
-          <EmptyDescription>Recaps appear here once an event has happened.</EmptyDescription>
-        </EmptyHeader>
-      </Empty>
-    );
+    return <EmptyState data-testid="past-events-empty" description="No past events to show yet." />;
   }
 
-  const remaining = events.length - visible;
+  const totalPages = Math.ceil(events.length / EVENTS_PER_PAGE);
+  const page = Math.min(currentPage, totalPages);
+  const startIndex = (page - 1) * EVENTS_PER_PAGE;
+  const pageEvents = events.slice(startIndex, startIndex + EVENTS_PER_PAGE);
 
   return (
-    <div ref={listRef} className="flex flex-col items-center gap-10">
-      <EventList
-        data-testid="past-events"
-        variant="compact"
-        filters={false}
-        search={false}
-        className="w-full"
-        events={events.slice(0, visible).map((event) => toEventListItem(event))}
-      />
-      {remaining > 0 && (
-        <Button
-          variant="outline"
-          size="xl"
-          className="rounded-full"
-          onClick={() => {
-            focusIndex.current = visible;
-            setVisible(visible + PAGE_SIZE);
-          }}
-        >
-          Show {Math.min(remaining, PAGE_SIZE)} more
-          <ChevronDownIcon data-icon="inline-end" />
-        </Button>
-      )}
+    <div data-testid="past-events">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {pageEvents.map((event) => (
+          <EventCard
+            key={event.id}
+            // No registration URL means there is nothing to link to: a plain card, not href="#".
+            href={event.registrationUrl ?? undefined}
+            title={event.title}
+            date={formatEventDate(event.startAt)}
+            imageUrl={event.coverImageUrl ?? undefined}
+          />
+        ))}
+      </div>
+
+      <Pager page={page} totalPages={totalPages} onPageChange={setCurrentPage} />
     </div>
   );
 }

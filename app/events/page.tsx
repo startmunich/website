@@ -11,13 +11,13 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Events',
   description:
-    "START Munich events: hackathons, pitch competitions, START Labs, info sessions and founder talks for Munich's student founder community.",
+    "Discover START Munich events — hackathons, pitch competitions, startup labs, info sessions, and more. Connect with Munich's student entrepreneur community.",
   alternates: { canonical: 'https://www.startmunich.de/events' },
   openGraph: {
     url: 'https://www.startmunich.de/events',
     title: 'Events | START Munich',
     description:
-      "START Munich events: hackathons, pitch competitions, START Labs, info sessions and founder talks for Munich's student founder community.",
+      "Discover START Munich events — hackathons, pitch competitions, startup labs, info sessions, and more. Connect with Munich's student entrepreneur community.",
     images: OG_IMAGES,
   },
 };

@@ -1,18 +1,7 @@
-import { MicrositeFooter } from '@/components/blocks/microsite-footer';
-import { MicrositeHeader } from '@/components/blocks/microsite-header';
-import {
-  micrositeFooterColumns,
-  MicrositeFooterLogo,
-  MicrositeHomeLogo,
-  MicrositeLegal,
-  micrositeSections,
-} from '@/components/site/microsite';
-import { ThemeScope } from '@/components/ui/theme-scope';
-
-import { navItems, rtssConfig } from './rtss-data';
-import { TicketsLink } from './rtss-ui';
+import { RtssMotionProvider } from './rtss-motion-provider';
 import RtssAbout from './RtssAbout';
 import RtssFaq from './RtssFaq';
+import RtssFooter from './RtssFooter';
 import RtssGallery from './RtssGallery';
 import RtssHero from './RtssHero';
 import RtssPartners from './RtssPartners';
@@ -21,43 +10,42 @@ import RtssSpeakers from './RtssSpeakers';
 import RtssTickets from './RtssTickets';
 
 /**
- * Road to START Summit microsite, on the START Summit sub-brand
- * (`ThemeScope theme="summit"` re-maps the tokens, its dialogs included, and
- * keeps it dark whatever the visitor picked). A Server Component: the tabs, dialogs and accordion are the only
- * client islands. Static content lives in `rtss-data.ts`.
+ * Road to START Summit microsite.
+ *
+ * A Server Component: the scroll-driven sections are client islands
+ * (`RtssHero`, `RtssSpeakers`, `RtssAbout`, `RtssFaq`), while the
+ * schedule, the footer and the gallery markup stay on the server. The only
+ * thing that needed to be a client boundary was the shared `MotionConfig`,
+ * which now lives on its own in `rtss-motion-provider.tsx`.
+ *
+ * Static content lives in `rtss-data.ts`.
  */
 export default function RtssContent() {
   return (
-    <ThemeScope theme="summit" className="min-h-svh overflow-x-clip">
-      <MicrositeHeader
-        logo={<MicrositeHomeLogo />}
-        name={rtssConfig.title}
-        shortName="RTSS"
-        links={micrositeSections(navItems, 'header', 'rtss')}
-        skipTo="#about"
-        action={<TicketsLink location="header" variant="contrast" size="default" />}
-      />
-      <main id="main">
+    // `.theme-rtss` re-maps the semantic tokens and sets the Figtree display
+    // face; `overflow-x-clip` contains the full-bleed photo strip.
+    <div className="theme-rtss overflow-x-clip bg-background">
+      <RtssMotionProvider>
+        <a
+          href="#about"
+          className="fixed top-[-80px] left-5 z-100 bg-white px-4 py-4 text-brand-navy focus:top-2.5"
+        >
+          Skip to content
+        </a>
+
         <RtssHero />
-        <RtssAbout />
-        <RtssSpeakers />
-        <RtssSchedule />
-        <RtssGallery />
-        <RtssPartners />
-        <RtssFaq />
-        <RtssTickets />
-      </main>
-      <MicrositeFooter
-        logo={<MicrositeFooterLogo />}
-        name={rtssConfig.title}
-        description="START Munich’s deep tech pitching competition, on the road to START Summit in St. Gallen."
-        columns={micrositeFooterColumns(navItems, 'rtss')}
-        legal={
-          <MicrositeLegal name={rtssConfig.title}>
-            <span>{rtssConfig.nextEdition}</span>
-          </MicrositeLegal>
-        }
-      />
-    </ThemeScope>
+
+        <div className="bg-[linear-gradient(to_bottom,var(--brand-navy),var(--background)),linear-gradient(to_bottom,var(--background),var(--brand-navy))] bg-[length:100%_180px] bg-[position:center_top,center_bottom] bg-no-repeat max-sm:bg-[length:100%_100px]">
+          <RtssAbout />
+          <RtssSpeakers />
+          <RtssSchedule />
+          <RtssGallery />
+          <RtssPartners />
+          <RtssFaq />
+          <RtssTickets />
+        </div>
+        <RtssFooter />
+      </RtssMotionProvider>
+    </div>
   );
 }

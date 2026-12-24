@@ -9,13 +9,13 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Member Network',
   description:
-    'Where START Munich members and alumni work: the companies in our member network, grouped by sector.',
+    'Explore the START Munich member network — connect with fellow students, alumni, and founders from TUM, LMU, and HM who are shaping the future.',
   alternates: { canonical: 'https://www.startmunich.de/member-network' },
   openGraph: {
     url: 'https://www.startmunich.de/member-network',
     title: 'Member Network | START Munich',
     description:
-      'Where START Munich members and alumni work: the companies in our member network, grouped by sector.',
+      'Explore the START Munich member network — connect with fellow students, alumni, and founders from TUM, LMU, and HM who are shaping the future.',
     images: OG_IMAGES,
   },
 };

@@ -10,8 +10,8 @@
  *  - the vignette blends into `background` (the page background) instead of
  *    black, so the panel has no hard edge;
  *  - the mark is the round icon below the `sm` breakpoint and the wordmark from
- *    tablet width up, because the 80:36 wordmark reads as a sliver in the small
- *    4:3 panel a phone gets;
+ *    tablet width up, because the panel is still a 1:1 square there and the 80:36
+ *    wordmark reads as a sliver in a phone-sized one;
  *  - the mark constants come from `./logo-variants`, which imports neither `vgpu`
  *    nor the shaders, so the lazy `./renderer` import really does keep the GPU
  *    bundle out of the homepage's critical path. Importing them from `./pipeline`
@@ -56,8 +56,6 @@ import { ICON_LOGO, WORDMARK_LOGO } from './logo-variants';
  */
 const FALLBACK_WORDMARK_CLASSES = 'relative hidden aspect-80/36 w-[62%] max-h-[40%] sm:block';
 const FALLBACK_ICON_CLASSES = 'relative aspect-square w-1/2 max-h-1/2 sm:hidden';
-/** The SVGs are white (the GPU raster needs that); light mode inverts the static copy to ink. */
-const FALLBACK_MARK_TONE = 'object-contain invert dark:invert-0';
 
 /** The crossfade window, matching the one the canvas uses. */
 const FADE_CLASSES = 'transition-opacity duration-700 motion-reduce:transition-none';
@@ -166,7 +164,7 @@ export function LogoFlare() {
             data-flare-mark="icon"
             fill
             loading="lazy"
-            className={FALLBACK_MARK_TONE}
+            className="object-contain"
             sizes="(max-width: 640px) 50vw, 0px"
           />
         </div>
@@ -177,7 +175,7 @@ export function LogoFlare() {
             data-flare-mark="wordmark"
             fill
             loading="lazy"
-            className={FALLBACK_MARK_TONE}
+            className="object-contain"
             sizes="(max-width: 640px) 0px, 31vw"
           />
         </div>
@@ -200,6 +198,10 @@ export function LogoFlare() {
           className="object-cover object-right"
           sizes={PANEL_PHOTO.sizes}
         />
+        {/* The flare blends into the page through a vignette; the photograph gets
+            the same hand-off at the bottom edge so the panel does not end in a
+            hard line against the dark background. */}
+        <div className="absolute inset-0 bg-linear-to-t from-background/50 via-transparent to-transparent" />
       </div>
 
       <canvas
@@ -208,11 +210,8 @@ export function LogoFlare() {
         className={cn(
           // No `touch-none` here: the canvas covers the whole panel, and
           // `touch-action: none` would stop a finger drag from scrolling the page
-          // across the whole panel. The renderer ignores touch pointers anyway.
-          // Absolute, so its backing-store size never feeds back into the panel's
-          // height: beside the chapter list the panel takes the list's height and
-          // the renderer's ResizeObserver follows it.
-          'absolute inset-0 block size-full',
+          // across the whole square. The renderer ignores touch pointers anyway.
+          'block h-full w-full',
           FADE_CLASSES,
           status === 'ready' ? 'opacity-100' : 'pointer-events-none opacity-0',
         )}

@@ -115,11 +115,11 @@ test('the flare panel shows the event photo instead of the mark without WebGPU',
 
 /**
  * Three tiers, from two *independent* breakpoints: the panel's shape switches at
- * `sm` and `lg` (4:3 on phones, 16:9 on tablets, then as tall as the chapter list
- * beside it) while the mark switches at `sm` (round icon on phones, wordmark from
- * tablet width up). Both breakpoints are duplicated in CSS
- * (app/home/NetworkSection.tsx), in the renderer (WORDMARK_QUERY) and here, so
- * this test is what keeps the three from drifting apart.
+ * `lg` (1:1 square up to it, tall 600px above) while the mark switches earlier, at
+ * `sm` (round icon on phones, wordmark from tablet width up). So 640-1023px gets a
+ * large square panel with the wordmark in it. Both breakpoints are duplicated in
+ * CSS (app/home/CommunitySection.tsx), in the renderer (WORDMARK_QUERY) and here,
+ * so this test is what keeps the three from drifting apart.
  */
 test('flare panel shows the icon on phones, the wordmark from tablet width up', async ({
   page,
@@ -163,25 +163,23 @@ test('flare panel shows the icon on phones, the wordmark from tablet width up', 
     return { box: await innerBox(), marks: await markState() };
   };
 
-  // --- Phone: 4:3 panel, icon at half its height, wordmark hidden. ---
+  // --- Phone: 1:1 panel, icon at half its width, wordmark hidden. ---
   const phone = await at(390, 844);
-  expect(phone.box.width / phone.box.height).toBeCloseTo(4 / 3, 1);
+  expect(phone.box.width / phone.box.height).toBeCloseTo(1, 2);
   expect(phone.marks.find((m) => m.mark === 'icon')).toMatchObject({
     src: '/start-munich-icon.svg',
     loaded: true,
   });
-  // Half the panel wide, capped at half its height (ICON_LOGO's widthRatio and
-  // maxHeightRatio); `object-contain` then draws the 61:61 icon as a square of
-  // that height, as the GPU placement does.
+  // Half the panel, and square, since the icon's viewBox is 61:61.
   const phoneIcon = phone.marks.find((m) => m.mark === 'icon')!;
   expect(phoneIcon.width).toBe(Math.round(phone.box.width / 2));
-  expect(Math.abs(phoneIcon.height - phone.box.height / 2)).toBeLessThanOrEqual(1);
+  expect(phoneIcon.height).toBe(phoneIcon.width);
   // Hidden rather than merely smaller.
   expect(phone.marks.find((m) => m.mark === 'wordmark')!.width).toBe(0);
 
-  // --- Tablet: a 16:9 band under the list, with the wordmark. ---
+  // --- Tablet: still a 1:1 panel (shape has not switched yet) but the mark has. ---
   const tablet = await at(834, 1112);
-  expect(tablet.box.width / tablet.box.height).toBeCloseTo(16 / 9, 1);
+  expect(tablet.box.width / tablet.box.height).toBeCloseTo(1, 2);
   expect(tablet.marks.find((m) => m.mark === 'wordmark')).toMatchObject({
     src: '/startlogo.svg',
     loaded: true,
@@ -192,13 +190,9 @@ test('flare panel shows the icon on phones, the wordmark from tablet width up', 
     Math.round(tablet.box.width * 0.62),
   );
 
-  // --- Desktop: the panel sits beside the chapter list, edge to edge with it. ---
+  // --- Desktop: the panel becomes tall; the mark stays the wordmark. ---
   const desktop = await at(1440, 900);
-  const list = (await page.locator('#network ul').first().boundingBox())!;
-  const panelBox = (await panel.boundingBox())!;
-  expect(Math.abs(panelBox.y - list.y)).toBeLessThanOrEqual(0.5);
-  expect(Math.abs(panelBox.height - list.height)).toBeLessThanOrEqual(0.5);
-  expect(desktop.box.height).toBeGreaterThan(phone.box.height);
+  expect(desktop.box.height).toBeGreaterThan(phone.box.width);
   expect(desktop.marks.find((m) => m.mark === 'wordmark')).toMatchObject({
     src: '/startlogo.svg',
     loaded: true,

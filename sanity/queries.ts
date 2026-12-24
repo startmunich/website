@@ -232,15 +232,3 @@ export const POST_SLUGS_QUERY = defineQuery(/* groq */ `
     "updatedAt": _updatedAt
   }
 `);
-
-/** Member stories (`memberStory`): the testimonials on the home and member-journey pages. */
-export const MEMBER_STORIES_QUERY = defineQuery(/* groq */ `
-  *[_type == "memberStory" && defined(quote)] | order(_createdAt asc) {
-    _id,
-    name,
-    role,
-    company,
-    quote,
-    "portrait": portrait ${imageUrlFragment}
-  }
-`);

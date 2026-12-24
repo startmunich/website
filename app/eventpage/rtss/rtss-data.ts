@@ -8,27 +8,27 @@
 
 export const rtssConfig = {
   title: 'Road to START Summit',
-  /** The next edition's year, displayed large above the closing call. */
-  year: '2027',
+  /** Displayed large across the hero footer. */
+  dateParts: ['09.12', '2026'],
   city: 'Munich',
-  /** The next edition has no date or venue yet; set both here once they are fixed. */
-  edition: 'Winter 2027',
-  nextEdition: 'Next edition: winter 2027, date and venue coming soon',
+  venue: 'Freiheitshalle · Munich',
+  longDate: '9 December 2026',
   /** Event-specific attendee ticket booking. */
   ticketUrl: 'https://luma.com/road-to-start-summit',
+  directionsUrl: 'https://www.google.com/maps/search/?api=1&query=Freiheitshalle+Munich',
 } as const;
 
-/** In-page sections, for the top bar and the footer. */
 export const navItems = [
-  { label: 'About', href: '#about' },
-  { label: 'Speakers & jury', href: '#speakers' },
-  { label: 'Schedule', href: '#schedule' },
-  { label: 'Partners', href: '#partners' },
-  { label: 'FAQ', href: '#questions' },
-];
+  ['About', '#about'],
+  ['Speakers & Jury', '#speakers'],
+  ['Schedule', '#schedule'],
+  ['Partners', '#partners'],
+  ['FAQ', '#questions'],
+  ['Tickets', '#tickets'],
+] as const;
 
 export const aboutCopy = [
-  'Road to START Summit is Munich’s startup pitching night. This year it’s all about deep tech, with pitches, a keynote, a panel and booths. Around the programme you meet founders, investors and students, with food and drinks included.',
+  'Road to START Summit is Munich’s most exciting startup pitching event. This year it’s all about Deep Tech, with pitches, keynotes, panels and booths. Around the main program, you can connect with like-minded people and enjoy the evening with included food and drinks.',
 ];
 
 export type Session = {
@@ -41,7 +41,7 @@ export type Session = {
 export const schedule: Session[] = [
   {
     start: '17:00',
-    title: 'Booths and food',
+    title: 'Booth exploring & Food',
     description: 'Arrive, explore the booths, and enjoy food, drinks, Glühwein, and relaxed beats.',
   },
   {
@@ -61,7 +61,7 @@ export const schedule: Session[] = [
   },
   {
     start: '19:35',
-    title: 'Pitches, part 1',
+    title: 'Pitches Pt.1',
     description: 'Watch the first group of startups pitch live on stage.',
   },
   {
@@ -71,12 +71,12 @@ export const schedule: Session[] = [
   },
   {
     start: '20:25',
-    title: 'Pitches, part 2',
+    title: 'Pitches Pt.2',
     description: 'Watch the remaining startups pitch live on stage.',
   },
   {
     start: '21:25',
-    title: 'Jury deliberation',
+    title: 'Jury Deliberation',
     description: 'Our jury picks the winner while you mingle.',
   },
   {
@@ -107,7 +107,7 @@ export const faqs: FaqItem[] = [
   {
     question: 'Where and when does it take place?',
     answer:
-      'The next edition takes place in Munich in winter 2027. The date and venue are coming soon; we announce them here and on Luma.',
+      'Join us on 9 December 2026 at Freiheitshalle in Munich. Doors open at 17:00 and the evening runs late. Get your ticket on Luma.',
   },
   {
     question: 'What are the requirements for startups?',
@@ -115,7 +115,7 @@ export const faqs: FaqItem[] = [
       'Your startup was founded in 2024 or later, is in Seed or Pre-Seed stage, and is an independent legal entity. There are no limitations regarding the amount of funding you have already received. Your startup must have a deep tech focus.',
   },
   {
-    question: 'What does deep tech focus mean?',
+    question: 'What does Deep Tech Focus mean?',
     answer:
       'We all know the classic SaaS startups built around GPT wrappers that can now be implemented with AI in two hours. We’re looking for startups that dare to dream: scientifically backed startups building something extraordinary that cannot easily be replicated with a Claude Pro subscription.',
   },
@@ -131,8 +131,7 @@ export const faqs: FaqItem[] = [
   },
   {
     question: 'How can I attend?',
-    answer:
-      'Startup applications for the 2027 edition are not open yet. Tickets go on sale on Luma once the date and venue are set.',
+    answer: 'Startup applications are closed. Get your ticket on Luma to attend.',
     links: [{ label: 'Tickets', href: rtssConfig.ticketUrl }],
   },
 ];
