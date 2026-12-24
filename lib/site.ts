@@ -163,7 +163,7 @@ export const footerMeta: SiteFooterLink[] = [
 ];
 
 /**
- * Routes that render without the site header and footer: standalone event
- * microsites with their own chrome.
+ * Routes that render without the site header and footer because they bring their
+ * own chrome: standalone event microsites, and the newsletter page in the classic look.
  */
-export const standaloneRoutes = ['/eventpage/rtss', '/labs'];
+export const standaloneRoutes = ['/eventpage/rtss', '/labs', '/newsletter'];

@@ -89,8 +89,9 @@ const config = [
   ...startUi({
     css: 'app/globals.css',
     files: ['**/*.{ts,tsx}'],
-    // Real classes that are not Tailwind utilities: Cloudflare Turnstile's mount point.
-    ignore: ['^cf-turnstile$'],
+    // Real classes that are not Tailwind utilities: Cloudflare Turnstile's mount point and the
+    // pre-START-Munich-UI look of /newsletter (app/globals.css).
+    ignore: ['^cf-turnstile$', '^theme-classic$'],
     restrictedImports: {
       // `@/lib/utils` re-exports `cn` from shadcn's `cn` package (installed by START
       // Munich UI). App code imports it from the alias so there is one place to change;

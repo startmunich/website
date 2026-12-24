@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 
+import { readSignupRequest } from '@/lib/signupRequest';
+
 /**
  * Waitlist submissions for /join-start/2026.
  *
@@ -15,37 +17,7 @@ const NOCODB_BASE_URL = process.env.NOCODB_BASE_URL || 'https://ndb.startmunich.
 const NOCODB_WAITLIST_TABLE_ID = process.env.NOCODB_WAITLIST_TABLE_ID;
 const TURNSTILE_SECRET_KEY = process.env.TURNSTILE_SECRET_KEY;
 
-const TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-// RFC 5321 §4.5.3.1.1 caps a forward-path (mailbox) at 254 octets. Anything
-// longer is not a deliverable address, so rejecting it costs nothing.
-const MAX_EMAIL_LENGTH = 254;
-const TURNSTILE_TIMEOUT_MS = 5_000;
 const NOCODB_TIMEOUT_MS = 8_000;
-
-async function verifyTurnstile(token: string, remoteIp: string | null): Promise<boolean> {
-  if (!TURNSTILE_SECRET_KEY) return false;
-  try {
-    const params = new URLSearchParams();
-    params.set('secret', TURNSTILE_SECRET_KEY);
-    params.set('response', token);
-    if (remoteIp) params.set('remoteip', remoteIp);
-    const res = await fetch(TURNSTILE_VERIFY_URL, {
-      method: 'POST',
-      body: params,
-      signal: AbortSignal.timeout(TURNSTILE_TIMEOUT_MS),
-    });
-    if (!res.ok) return false;
-    const data = (await res.json()) as { success?: boolean; 'error-codes'?: string[] };
-    if (!data.success) {
-      console.warn('Turnstile verification failed:', data['error-codes']);
-    }
-    return data.success === true;
-  } catch (error) {
-    console.error('Turnstile verification error:', error);
-    return false;
-  }
-}
 
 async function emailAlreadyOnWaitlist(email: string): Promise<boolean> {
   const where = encodeURIComponent(`(Email,eq,${email})`);
@@ -68,50 +40,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Waitlist is not configured' }, { status: 500 });
   }
 
-  let email: string | undefined;
-  let turnstileToken: string | undefined;
-  try {
-    const body = await request.json();
-    email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : undefined;
-    turnstileToken = typeof body?.turnstileToken === 'string' ? body.turnstileToken : undefined;
-  } catch {
-    return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
-  }
-
-  // Length is checked *before* the regex on purpose. EMAIL_REGEX is flagged by
-  // CodeQL (js/polynomial-redos) because the second `[^\s@]+` can also consume
-  // `.`, so a failing input leaves the engine many equivalent ways to split the
-  // string — O(n²) backtracking. Measured on this pattern: ~75ms at 16KB,
-  // ~271ms at 32KB, ~1.1s at 64KB, ~4.3s at 128KB.
-  //
-  // That was reachable by anyone: this check runs before Turnstile verification,
-  // so the request needs no captcha token and no auth — just a long `email` in
-  // the JSON body. Capping the length bounds n at 254, which makes the
-  // quadratic term irrelevant (254² is sub-microsecond) while keeping the
-  // existing pattern and its behaviour for real addresses.
-  if (!email || email.length > MAX_EMAIL_LENGTH || !EMAIL_REGEX.test(email)) {
-    return NextResponse.json({ error: 'Please provide a valid email address.' }, { status: 400 });
-  }
-
-  if (!turnstileToken) {
-    return NextResponse.json(
-      { error: 'Captcha challenge missing. Please try again.' },
-      { status: 400 },
-    );
-  }
-
-  const remoteIp =
-    request.headers.get('cf-connecting-ip') ||
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    null;
-
-  const captchaOk = await verifyTurnstile(turnstileToken, remoteIp);
-  if (!captchaOk) {
-    return NextResponse.json(
-      { error: 'Captcha verification failed. Please try again.' },
-      { status: 403 },
-    );
-  }
+  const { email, rejected } = await readSignupRequest(request, TURNSTILE_SECRET_KEY);
+  if (rejected) return rejected;
 
   try {
     if (await emailAlreadyOnWaitlist(email)) {
